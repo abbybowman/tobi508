@@ -185,6 +185,13 @@ EXPECTED: dict[str, dict] = {
         "choice": "preserves",
         "no_signals": {"S7"},
     },
+    # A list read down two columns of three: 1 of its 5 steps goes up (0.2,
+    # under S7's 0.25, the nearest a reading order comes).
+    "f48-list-two-columns-of-three": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "no_signals": {"S7"},
+    },
     "f46-five-tags-scattered": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",

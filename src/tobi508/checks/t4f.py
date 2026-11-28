@@ -417,9 +417,12 @@ def next_column(fwd: list[StopInfo], i: int) -> bool:
 # S7 (1.18.0, #135; Abby, 2026-11-28): a group of like items Tab moves
 # through in no reading order (round 3's forum tag cloud, key Fail). Trial on
 # the three rounds' 29 pages: the cloud 0.58, every other group 0.14 or less.
+# The cloud is laid out at random on each load: 7 loads of its recording gave
+# 0.35 to 0.68 (gate 2026-11-28-135h's first run, 0.4, missed it), so the
+# share is 0.25; a list read down two columns of three is 0.2 (F48).
 SCATTER_ITEMS_MIN = 6  # items in a group
 SCATTER_PARTS_MAX = 4  # stops of one item (a card's image link and title link)
-SCATTER_SHARE = 0.4  # share of the steps between items that jump back up
+SCATTER_SHARE = 0.25  # share of the steps between items that jump back up
 _NTH = re.compile(r":nth-of-type\(\d+\)")
 
 
@@ -486,6 +489,11 @@ def scattered(fwd: list[StopInfo]) -> list[dict[str, Any]]:
                 {
                     "code": "S7",
                     "at": g[0][0].path_key,
+                    # Every stop of the group: J1 numbers them all and its
+                    # crop shows the group whole (gate 2026-11-28-135h, p08:
+                    # the tags were stops 71-90, past BADGE_MAX, and the crop
+                    # held only the posts' buttons).
+                    "members": [x.path_key for item in g for x in item],
                     "words": (
                         f"focus moves through the {len(g)} items that start "
                         f"with {_plain(g[0][0])} in no reading order: {ups} of "
@@ -882,6 +890,9 @@ def numbered(fwd: list[StopInfo], sigs: list[dict[str, Any]]) -> list[int]:
         n = at.get(sg.get("at") or "")
         if n is not None:
             out |= {n, n - 1} - {0}
+        for k in sg.get("members") or []:  # S7: the whole group
+            if k in at:
+                out.add(at[k])
     return sorted(out)
 
 
@@ -900,7 +911,22 @@ def crop_boxes(
     nums = shown if shown is not None else range(1, min(len(fwd), BADGE_MAX) + 1)
     at = {fwd[n - 1].path_key: n - 1 for n in nums}
     boxes: list[list[float]] = []
+    first: list[list[float]] = []  # S7's groups, kept when parts are cut
     for sg in sigs:
+        if sg.get("members"):
+            g = [
+                fwd[at[k]].info.get("page")
+                for k in sg["members"]
+                if k in at and k not in undrawn
+            ]
+            g = [b for b in g if b]
+            if g:
+                x0 = max(0.0, min(b[0] for b in g) - CROP_MARGIN)
+                y0 = max(0.0, min(b[1] for b in g) - CROP_MARGIN)
+                x1 = max(b[0] + b[2] for b in g) + CROP_MARGIN
+                y1 = max(b[1] + b[3] for b in g) + CROP_MARGIN
+                first.append([x0, y0, x1 - x0, y1 - y0])
+            continue
         i = at.get(sg.get("at") or "")
         if i is None or fwd[i].path_key in undrawn:
             continue
@@ -921,7 +947,9 @@ def crop_boxes(
             y1 = max(b[1] + b[3] for b in g) + CROP_MARGIN
             boxes.append([x0, y0, x1 - x0, y1 - y0])
     merged: list[list[float]] = []
-    for b in sorted(boxes, key=lambda b: (b[1], b[0])):
+    for b in sorted(first, key=lambda b: (b[1], b[0])) + sorted(
+        boxes, key=lambda b: (b[1], b[0])
+    ):
         m = next((m for m in merged if _overlap(m, b)), None)
         if m is None:
             merged.append(b)
@@ -929,7 +957,8 @@ def crop_boxes(
         x0, y0 = min(m[0], b[0]), min(m[1], b[1])
         x1, y1 = max(m[0] + m[2], b[0] + b[2]), max(m[1] + m[3], b[1] + b[3])
         m[:] = [x0, y0, x1 - x0, y1 - y0]
-    return merged[:CROP_MAX]
+    # S7's groups were merged first, so the cut keeps them; then page order.
+    return sorted(merged[:CROP_MAX], key=lambda b: (b[1], b[0]))
 
 
 def _overlap(a: list[float], b: list[float]) -> bool:

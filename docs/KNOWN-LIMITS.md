@@ -281,7 +281,7 @@ re-testing): confirm and remove, or remove the mark.
   unsure, so many cells wait for a person. A tag cloud the judge called
   "independent links" (round 3's forum page, p08, a false PASS in gate
   2026-11-23-135e) now raises S7 (4.F 1.18.0): a group of at least 6 like
-  items with 40% or more of its steps jumping back up the page, and the
+  items with a quarter or more of its steps jumping back up the page, and the
   rubric says such a group is not independent items. A scattered group of
   5 or fewer, or one placed by a transform S3 cannot see, is not caught. Since 1.16.0 (#135 step 15) opened
   content comes from the shared walk (every trigger `reveal.py` opens, not

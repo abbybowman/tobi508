@@ -1,0 +1,1172 @@
+{
+ "note": "Agent-assisted results, not certified Trusted Tester results.",
+ "rounds": {
+  "3": {
+   "tally": {
+    "not_scored": 390,
+    "agree": 157,
+    "needs_review": 51,
+    "false_fail": 4,
+    "other": 7,
+    "missed_fail": 1
+   },
+   "moved": [
+    {
+     "page": "p01",
+     "test": "19.A",
+     "key": "Pass",
+     "comment": "Navigation and breadcrumbs on child pages (e.g. https://science.data.nasa.gov/blog/omni-spotlight)",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A5",
+      "W1",
+      "W4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A5",
+      "W1",
+      "G2"
+     ]
+    },
+    {
+     "page": "p01",
+     "test": "4.A",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "k1:M3",
+      "k2:M3",
+      "t2:M11",
+      "t3:M11",
+      "t83:M11",
+      "t84:M11",
+      "t85:M11",
+      "t86:M11",
+      "t87:M11",
+      "t88:M11",
+      "t89:M11",
+      "G4"
+     ]
+    },
+    {
+     "page": "p01",
+     "test": "4.F",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "o1:M7[S3,S3,S3,S3,S3,S3]",
+      "r1:M4",
+      "r2:M4",
+      "r3:M4",
+      "r4:M4",
+      "r5:M4",
+      "G5"
+     ]
+    },
+    {
+     "page": "p01",
+     "test": "5.D",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G4",
+      "RC"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "G4"
+     ]
+    },
+    {
+     "page": "p01",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p1:N6",
+      "p2:N6",
+      "p3:N6",
+      "p4:N6",
+      "p5:N6",
+      "G4"
+     ]
+    },
+    {
+     "page": "p02",
+     "test": "19.A",
+     "key": "Pass",
+     "comment": "Navigation and breadcrumbs on child pages (e.g. https://science.data.nasa.gov/blog/omni-spotlight)",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A5",
+      "W1",
+      "W4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A5",
+      "W1",
+      "W4",
+      "G2"
+     ]
+    },
+    {
+     "page": "p02",
+     "test": "4.A",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "t2:M11",
+      "t3:M11",
+      "t51:M13",
+      "t53:M11",
+      "t54:M11",
+      "t55:M11",
+      "t56:M11",
+      "t57:M11",
+      "t58:M11",
+      "t59:M13",
+      "G4"
+     ]
+    },
+    {
+     "page": "p02",
+     "test": "4.D",
+     "key": "Fail",
+     "comment": "In the list of blog results, between a blog's title and its image alt text (which shows as a faint dashed outline of a long horizontal rectangle centered inside the larger image), the keyboard focuses on the linked image as a whole, but there is no visual indication of that focus.",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G4",
+      "RC"
+     ],
+     "new": "Fail",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "d1:M6",
+      "d2:M6",
+      "d3:M6",
+      "d4:M6",
+      "d5:M6",
+      "d6:M6",
+      "d7:M6",
+      "d8:M6",
+      "d9:M5",
+      "d10:M6",
+      "d11:M6",
+      "d12:M6",
+      "d13:M6",
+      "d14:M6",
+      "d15:M6",
+      "d16:M6",
+      "d17:M6",
+      "d18:M6",
+      "d19:M6",
+      "d20:M6",
+      "d21:M6",
+      "d22:M10",
+      "d23:M6",
+      "d24:M6",
+      "d25:M10",
+      "d26:M6",
+      "d27:M6",
+      "d28:M10",
+      "d29:M6",
+      "d30:M6",
+      "d31:M10",
+      "d32:M6",
+      "d33:M6",
+      "d34:M10",
+      "d35:M6",
+      "d36:M6",
+      "d37:M10",
+      "d38:M6",
+      "d39:M6",
+      "d40:M10",
+      "d41:M6",
+      "d42:M6",
+      "d43:M10",
+      "d44:M6",
+      "d45:M6",
+      "d46:M10",
+      "d47:M6",
+      "d48:M6",
+      "d49:M10",
+      "d50:M6",
+      "d51:M6",
+      "d52:M6",
+      "d53:M6",
+      "d54:M6",
+      "d55:M6",
+      "d56:M6",
+      "d57:M6",
+      "d58:M6",
+      "d59:M6",
+      "d60:M6",
+      "d61:M6",
+      "d62:M6",
+      "d63:M6",
+      "d64:M6",
+      "d65:M6",
+      "d66:M6",
+      "d67:M6",
+      "d68:M6",
+      "d69:M6",
+      "d70:M6",
+      "d71:M6",
+      "d72:M6",
+      "d73:M6",
+      "d74:M6",
+      "d75:M6",
+      "d76:M6",
+      "d77:M6",
+      "d78:M6",
+      "d79:M6",
+      "d80:M6",
+      "d81:M6",
+      "d82:M6",
+      "o1:M4",
+      "o2:M4",
+      "o3:M4",
+      "o4:M4",
+      "o5:M4",
+      "o6:M4",
+      "o7:M4",
+      "o8:M4",
+      "o9:M4",
+      "o10:M4",
+      "o11:M11",
+      "o12:M4",
+      "o13:M4",
+      "o14:M4",
+      "o15:M11",
+      "o16:M4",
+      "o17:M11",
+      "o18:M4",
+      "o19:M11",
+      "o20:M4",
+      "o21:M4",
+      "o22:M4",
+      "o23:M4",
+      "o24:M11",
+      "G2"
+     ]
+    },
+    {
+     "page": "p02",
+     "test": "4.F",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "o1:M7[S3,S3]",
+      "r1:M4",
+      "r2:M4",
+      "r3:M4",
+      "r4:M4",
+      "r5:M4",
+      "G5"
+     ]
+    },
+    {
+     "page": "p02",
+     "test": "5.B",
+     "key": "Pass",
+     "comment": "Visual labels are descriptive for site search and all filter checkboxes.",
+     "old": "Pass",
+     "old_verdict": "agree",
+     "old_rows": [
+      "A4",
+      "G4"
+     ],
+     "new": null,
+     "new_verdict": "needs_review",
+     "new_rows": [
+      "A4",
+      "f1.1:M1",
+      "f1.2:M1",
+      "f1.3:M1",
+      "f1.4:M1",
+      "f1.5:M1",
+      "f1.6:M1",
+      "f1.7:M1",
+      "f1.8:M1",
+      "f1.9:M1",
+      "f1.10:M1",
+      "f2.1:M4",
+      "G3"
+     ]
+    },
+    {
+     "page": "p02",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p1:N6",
+      "p2:N6",
+      "p3:N6",
+      "p4:N6",
+      "p5:N6",
+      "G4"
+     ]
+    },
+    {
+     "page": "p03",
+     "test": "19.A",
+     "key": "Pass",
+     "comment": "Navigation and content links on pages (e.g. https://science.data.nasa.gov/science-discovery-engine).",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A5",
+      "W1",
+      "W4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A5",
+      "W1",
+      "W4",
+      "G2"
+     ]
+    },
+    {
+     "page": "p03",
+     "test": "4.A",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "t2:M11",
+      "t3:M11",
+      "t18:M11",
+      "t19:M11",
+      "t20:M11",
+      "t21:M11",
+      "t22:M11",
+      "t23:M11",
+      "t24:M13",
+      "G4"
+     ]
+    },
+    {
+     "page": "p03",
+     "test": "5.D",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G4",
+      "RC"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "G4"
+     ]
+    },
+    {
+     "page": "p03",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p1:N6",
+      "p2:N6",
+      "p3:N6",
+      "p4:N6",
+      "p5:N6",
+      "G4"
+     ]
+    },
+    {
+     "page": "p04",
+     "test": "19.A",
+     "key": "Pass",
+     "comment": "Navigation and content links (e.g. on homepage when you click on a topic tag, it takes you to the search results page for that topic)",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A5",
+      "W1",
+      "W5",
+      "W9",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A5",
+      "W1",
+      "W5",
+      "G2"
+     ]
+    },
+    {
+     "page": "p04",
+     "test": "4.A",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "x1:M8",
+      "t2:M11",
+      "t3:M11",
+      "t28:M13",
+      "t29:M13",
+      "t73:M11",
+      "t74:M11",
+      "t75:M11",
+      "t76:M11",
+      "t77:M11",
+      "t78:M11",
+      "t79:M13",
+      "G4"
+     ]
+    },
+    {
+     "page": "p04",
+     "test": "4.F",
+     "key": "Pass",
+     "comment": "A little odd for the search filters (first column) to come after the search results (second column) but the meaning and operability is preserved.",
+     "old": "Fail",
+     "old_verdict": "false_fail",
+     "old_rows": [
+      "A4",
+      "G2"
+     ],
+     "new": null,
+     "new_verdict": "needs_review",
+     "new_rows": [
+      "A4",
+      "o1:M9[S3,S3,S3]",
+      "r1:M4",
+      "r2:M4",
+      "r3:M4",
+      "r4:M4",
+      "r5:M4",
+      "G3"
+     ]
+    },
+    {
+     "page": "p04",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p1:N6",
+      "p2:N6",
+      "p3:N6",
+      "p4:N6",
+      "p5:N6",
+      "G4"
+     ]
+    },
+    {
+     "page": "p05",
+     "test": "4.A",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "t2:M11",
+      "t3:M11",
+      "t32:M11",
+      "t33:M11",
+      "t34:M11",
+      "t35:M11",
+      "t36:M11",
+      "t37:M11",
+      "t38:M13",
+      "G4"
+     ]
+    },
+    {
+     "page": "p05",
+     "test": "5.B",
+     "key": "Pass",
+     "comment": "Visual labels for site search box, file upload field and show header checkbox are all descriptive.",
+     "old": "Fail",
+     "old_verdict": "false_fail",
+     "old_rows": [
+      "A4",
+      "G2"
+     ],
+     "new": null,
+     "new_verdict": "needs_review",
+     "new_rows": [
+      "A4",
+      "f1.1:M4",
+      "f1.2:M4",
+      "G3"
+     ]
+    },
+    {
+     "page": "p05",
+     "test": "5.D",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G4",
+      "RC"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "G4"
+     ]
+    },
+    {
+     "page": "p05",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p1:N6",
+      "p2:N6",
+      "p3:N6",
+      "p4:N6",
+      "p5:N6",
+      "G4"
+     ]
+    },
+    {
+     "page": "p06",
+     "test": "4.A",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "t2:M11",
+      "t3:M11",
+      "t74:M11",
+      "t75:M11",
+      "t76:M11",
+      "t77:M11",
+      "t78:M11",
+      "t79:M11",
+      "t80:M13",
+      "G4"
+     ]
+    },
+    {
+     "page": "p06",
+     "test": "4.F",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "o1:M7[S3,S3]",
+      "r1:M4",
+      "r2:M4",
+      "r3:M4",
+      "r4:M4",
+      "r5:M4",
+      "r6:M4",
+      "r7:M4",
+      "r8:M4",
+      "r9:M4",
+      "r10:M4",
+      "r11:M4",
+      "r12:M4",
+      "r13:M4",
+      "r14:M4",
+      "r15:M4",
+      "r16:M4",
+      "r17:M4",
+      "r18:M4",
+      "r19:M4",
+      "G5"
+     ]
+    },
+    {
+     "page": "p06",
+     "test": "5.D",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G4",
+      "RC"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "G4"
+     ]
+    },
+    {
+     "page": "p06",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p1:N6",
+      "p2:N6",
+      "p3:N6",
+      "p4:N6",
+      "p5:N6",
+      "G4"
+     ]
+    },
+    {
+     "page": "p07",
+     "test": "19.A",
+     "key": "Pass",
+     "comment": "Navigation and content links on other pages (e.g. https://science.data.nasa.gov/)",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A5",
+      "W1",
+      "G2"
+     ]
+    },
+    {
+     "page": "p07",
+     "test": "4.B",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G4",
+      "GU"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "p:M1",
+      "G4"
+     ]
+    },
+    {
+     "page": "p07",
+     "test": "4.F",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "o1:M7[S3,S3,S3,S3]",
+      "r1:M4",
+      "G5"
+     ]
+    },
+    {
+     "page": "p07",
+     "test": "5.C",
+     "key": "Pass",
+     "comment": "Site search and forum post buttons all have programmatic descriptions",
+     "old": "Fail",
+     "old_verdict": "false_fail",
+     "old_rows": [
+      "A3",
+      "G2"
+     ],
+     "new": null,
+     "new_verdict": "needs_review",
+     "new_rows": [
+      "A3",
+      "c1:M5",
+      "c2:M5",
+      "c3:M5",
+      "c4:M5",
+      "c5:M5",
+      "c6:M5",
+      "c7:M5",
+      "c8:M5",
+      "c9:M5",
+      "c10:M5",
+      "c11:M5",
+      "c12:M5",
+      "c13:M5",
+      "c14:M5",
+      "c15:M5",
+      "c16:M5",
+      "c17:M5",
+      "c18:M5",
+      "c19:M5",
+      "c20:M5",
+      "c21:M5",
+      "c22:M5",
+      "c23:M5",
+      "c24:M5",
+      "c25:M5",
+      "c26:M5",
+      "c27:M5",
+      "c28:M5",
+      "c29:M5",
+      "c30:M5",
+      "c31:M5",
+      "c32:M5",
+      "c33:M5",
+      "c34:M5",
+      "c35:M5",
+      "c36:M5",
+      "c37:M5",
+      "c38:M5",
+      "c39:M9",
+      "G3"
+     ]
+    },
+    {
+     "page": "p07",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "Consistent with other pages within the Data Governance Community's microsite",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p7:N6",
+      "G4"
+     ]
+    },
+    {
+     "page": "p08",
+     "test": "4.B",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G4",
+      "GU"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "p:M1",
+      "G4"
+     ]
+    },
+    {
+     "page": "p08",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "Consistent with other pages within the Data Governance Community's microsite",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p7:N6",
+      "G4"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "4.A",
+     "key": "Fail",
+     "comment": "Could not reach or select the \"Search Stories\" link in top nav.",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Fail",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "k1:M2",
+      "k2:M7",
+      "x1:M8",
+      "x2:M8",
+      "x3:M8",
+      "x4:M10",
+      "x5:M10",
+      "x6:M10",
+      "x7:M10",
+      "x8:M10",
+      "G2"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "4.C",
+     "key": "Pass",
+     "comment": "The popup menu when you select \"?\" has an \"X\" close icon that can be focused via keyboard but not activated. However, pressing Esc exited the popup help menu, so it passes.",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "G4"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "4.E",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G4",
+      "RC"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "G4"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "4.F",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Fail",
+     "new_verdict": "false_fail",
+     "new_rows": [
+      "A4",
+      "o1:M4",
+      "r1:M6[S6]",
+      "G2"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "5.B",
+     "key": "Pass",
+     "comment": "The \"All\" category dropdown is an edge case (weird non-common icon, not \"All Categories\") but landed on the side of pass as there's only one dropdown and it's clearly modifying the user's search in some way.",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "f1.1:M1",
+      "f1.2:M1",
+      "G4"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "5.C",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "c1:M5",
+      "c2:M5",
+      "c3:M5",
+      "c4:M5",
+      "c5:M6",
+      "c6:M5",
+      "c7:M5",
+      "G4"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "9.A",
+     "key": "Fail",
+     "comment": "No skip link to bypass header",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Does Not Apply",
+     "new_verdict": "missed_fail",
+     "new_rows": [
+      "A4",
+      "G1"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "Consistent with other pages within the Science Discovery Engine microsite",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Does Not Apply",
+     "new_verdict": "other",
+     "new_rows": [
+      "A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p09",
+     "test": "9.C",
+     "key": "Pass",
+     "comment": "Consistent with other pages within the Science Discovery Engine microsite",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Does Not Apply",
+     "new_verdict": "other",
+     "new_rows": [
+      "A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p10",
+     "test": "5.C",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A3",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A3",
+      "c1:M5",
+      "c2:M5",
+      "c3:M5",
+      "c4:M5",
+      "c5:M5",
+      "G4"
+     ]
+    },
+    {
+     "page": "p10",
+     "test": "9.B",
+     "key": "Pass",
+     "comment": "Consistent with other pages within the Science Discovery Engine microsite",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "p9:N6",
+      "G4"
+     ]
+    }
+   ],
+   "live": []
+  }
+ }
+}
