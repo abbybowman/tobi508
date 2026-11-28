@@ -4,8 +4,8 @@
   "3": {
    "tally": {
     "not_scored": 390,
-    "agree": 157,
-    "needs_review": 51,
+    "agree": 158,
+    "needs_review": 50,
     "false_fail": 4,
     "other": 7,
     "missed_fail": 1
@@ -548,6 +548,56 @@
     },
     {
      "page": "p04",
+     "test": "5.A",
+     "key": "Pass",
+     "comment": "",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Pass",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "c1:M4",
+      "c2:M4",
+      "c3:M2",
+      "c6:M2",
+      "c7:M2",
+      "c8:M2",
+      "c9:M2",
+      "G4"
+     ]
+    },
+    {
+     "page": "p04",
+     "test": "5.B",
+     "key": "Pass",
+     "comment": "",
+     "old": "Pass",
+     "old_verdict": "agree",
+     "old_rows": [
+      "A4",
+      "G4"
+     ],
+     "new": null,
+     "new_verdict": "needs_review",
+     "new_rows": [
+      "A4",
+      "f1.1:M1",
+      "f2.1:M1",
+      "f2.2:M1",
+      "f2.3:M1",
+      "f2.4:M1",
+      "f3.1:M4",
+      "f4.1:M1",
+      "G3"
+     ]
+    },
+    {
+     "page": "p04",
      "test": "9.B",
      "key": "Pass",
      "comment": "",
@@ -922,6 +972,44 @@
     },
     {
      "page": "p08",
+     "test": "4.F",
+     "key": "Fail",
+     "comment": "The focus order for the tag word cloud seems random and I'm not able to navigate in a logical way to the tag I want to select.",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A4",
+      "G3"
+     ],
+     "new": "Fail",
+     "new_verdict": "agree",
+     "new_rows": [
+      "A4",
+      "o1:M6[S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S4,S7]",
+      "r1:M4",
+      "G2"
+     ]
+    },
+    {
+     "page": "p08",
+     "test": "9.A",
+     "key": "Fail",
+     "comment": "No skip link to bypass header",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Does Not Apply",
+     "new_verdict": "missed_fail",
+     "new_rows": [
+      "A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p08",
      "test": "9.B",
      "key": "Pass",
      "comment": "Consistent with other pages within the Data Governance Community's microsite",
@@ -931,12 +1019,29 @@
       "A2",
       "G1"
      ],
-     "new": "Pass",
-     "new_verdict": "agree",
+     "new": "Does Not Apply",
+     "new_verdict": "other",
      "new_rows": [
-      "A4",
-      "p7:N6",
-      "G4"
+      "A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p08",
+     "test": "9.C",
+     "key": "Pass",
+     "comment": "Consistent with other pages within the Data Governance Community's microsite",
+     "old": null,
+     "old_verdict": "needs_review",
+     "old_rows": [
+      "A2",
+      "G1"
+     ],
+     "new": "Does Not Apply",
+     "new_verdict": "other",
+     "new_rows": [
+      "A3",
+      "G1"
      ]
     },
     {
@@ -1071,24 +1176,6 @@
     },
     {
      "page": "p09",
-     "test": "9.A",
-     "key": "Fail",
-     "comment": "No skip link to bypass header",
-     "old": null,
-     "old_verdict": "needs_review",
-     "old_rows": [
-      "A2",
-      "G1"
-     ],
-     "new": "Does Not Apply",
-     "new_verdict": "missed_fail",
-     "new_rows": [
-      "A4",
-      "G1"
-     ]
-    },
-    {
-     "page": "p09",
      "test": "9.B",
      "key": "Pass",
      "comment": "Consistent with other pages within the Science Discovery Engine microsite",
@@ -1098,29 +1185,12 @@
       "A2",
       "G1"
      ],
-     "new": "Does Not Apply",
-     "new_verdict": "other",
+     "new": "Pass",
+     "new_verdict": "agree",
      "new_rows": [
-      "A3",
-      "G1"
-     ]
-    },
-    {
-     "page": "p09",
-     "test": "9.C",
-     "key": "Pass",
-     "comment": "Consistent with other pages within the Science Discovery Engine microsite",
-     "old": null,
-     "old_verdict": "needs_review",
-     "old_rows": [
-      "A2",
-      "G1"
-     ],
-     "new": "Does Not Apply",
-     "new_verdict": "other",
-     "new_rows": [
-      "A3",
-      "G1"
+      "A4",
+      "p9:N6",
+      "G4"
      ]
     },
     {
