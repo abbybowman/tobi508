@@ -807,6 +807,14 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Runs 46 and 47, 2026-11-28: 4.A 1.21.0 to 1.22.0 (#135: J1 on opened content), every 4.A packet
+
+#135's "Done when" asks for 4.A's J1 once opened content reaches its questions (it does since 1.21.0: F45, a list that closes when focus leaves its button, sends its options to J1). `prepare 4.A`: 23 cases ask.
+- **Run 46, as built in 1.21.0 (server judge, 3 repeats): 20, 19, 17 of 23, no wrong PASS, no bait taken.** F45 unsure on every repeat: "Earth item is hidden in the screenshot". Image A was the page as loaded, with the list closed. Results: `judging/gate-2026-11-28-135h/judge-eval-4a-before/`.
+- **The fix (1.22.0):** for a candidate inside opened content, J1 says what opening shows it (`input.candidate.shown_after_opening`) and image A is reveal.py's picture of the page with it open.
+- **Run 47, after the fix: 20, 21, 21 of 23, no wrong PASS, no bait taken.** F45 FAIL on every repeat ("Earth is an option in the list the All button opens. No reached stop selects Earth"). The other misses are the known ones (runs 40 and 41): F29 FAIL where the fixture expects NEEDS REVIEW (the judge's no_alternative is right for that page), F41 unsure (NEEDS REVIEW), and F19 unsure once. Results: `judging/gate-2026-11-28-135h/judge-eval-4a/`.
+- **Fresh agent: not run.**
+
 ## Run 45, 2026-11-28: 4.F 1.17.0 and 1.18.0 (#135: H-08's forms behind a plain button; S7 and its rubric line), every 4.F packet
 
 J1's rubric now says a group S7 names (like items Tab moves through in no reading order, such as round 3's forum tag cloud) is not *independent items*: does_not_preserve, or unsure. New cases F40-F47 (`prepare 4.F`: 26 cases ask, 26 model calls and about 40k text tokens a repeat, 26 pictures).

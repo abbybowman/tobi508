@@ -319,7 +319,9 @@ J1_QUESTION = (
     "what clicking it did, and input.candidate.goes_to the address it goes to, "
     "when it goes anywhere) that keyboard focus never reaches. shared_inputs.stops lists, "
     "numbered, every element keyboard focus does reach, with role, name and link "
-    "address. Image A shows the page. Is there an element in shared_inputs.stops that "
+    "address. Image A shows the page (when input.candidate.shown_after_opening "
+    "is given, the candidate is inside what opening that control shows, and "
+    "image A shows the page with it open). Is there an element in shared_inputs.stops that "
     "does the same thing, so a keyboard user loses nothing? Answer alternative "
     "(with element: its number), no_alternative or unsure, with your reasons in "
     "a few plain words."
@@ -1199,6 +1201,10 @@ def _opener(trig) -> dict[str, Any]:
         # A person looks for the words on the page (`text`), not what a
         # screen reader hears.
         "name": trig.text or trig.name or "the control",
+        # The page with it open (reveal.py's picture): J1's image A for a
+        # candidate inside it (1.22.0; judge eval run 46: with the page as
+        # loaded, the judge could not see the options it was asked about).
+        "picture": trig.picture,
     }
 
 
@@ -1722,6 +1728,8 @@ def questions_for(st: State4A, evidence_refs: list[str]) -> list[OpenQuestion]:
     for inst in st.instances:
         if inst.j is not None:
             continue
+        opened_pic = (inst.opened or {}).get("picture")
+        img = [f"{base}/{opened_pic}"] if opened_pic and base else images
         if _needs_j1(inst, len(st.stop_list)):
             out.append(
                 OpenQuestion(
@@ -1743,11 +1751,23 @@ def questions_for(st: State4A, evidence_refs: list[str]) -> list[OpenQuestion]:
                             if inst.click
                             else ["native control"],
                             **_goes_to(inst),
+                            **(
+                                {
+                                    "shown_after_opening": {
+                                        "name": inst.opened.get("name"),
+                                        "by": "a click"
+                                        if inst.opened.get("by") == "a click"
+                                        else "pressing Enter",
+                                    }
+                                }
+                                if inst.opened
+                                else {}
+                            ),
                         },
-                        "image_a": images[0] if images else None,
+                        "image_a": img[0] if img else None,
                     },
                     shared=["stops"],
-                    evidence_paths=evidence_refs + images,
+                    evidence_paths=evidence_refs + img,
                 )
             )
         elif inst.kind == "T" and inst.elsewhere is False:
