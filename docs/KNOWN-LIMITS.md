@@ -275,11 +275,12 @@ re-testing): confirm and remove, or remove the mark.
   unsure in one rerun and a false FAIL in the next, came from elements
   placed out of line while the page scrolled, a sidebar that scrolls by
   itself and a player's new id on each load: fixed in 4.F 1.11.0.) The judge is often
-  unsure, so many cells wait for a person. The judge can call a tag cloud
-  "independent links" and answer preserves where a tester finds its order
-  random: round 3's forum page (p08), a false PASS in gate
-  2026-11-23-135e (the rubric's "independent items" invites it; Abby
-  accepted it for now, 2026-11-23). Since 1.16.0 (#135 step 15) opened
+  unsure, so many cells wait for a person. A tag cloud the judge called
+  "independent links" (round 3's forum page, p08, a false PASS in gate
+  2026-11-23-135e) now raises S7 (4.F 1.18.0): a group of at least 6 like
+  items with 40% or more of its steps jumping back up the page, and the
+  rubric says such a group is not independent items. A scattered group of
+  5 or fewer, or one placed by a transform S3 cannot see, is not caught. Since 1.16.0 (#135 step 15) opened
   content comes from the shared walk (every trigger `reveal.py` opens, not
   the first six); S6 is raised when Tab reaches a menu only after other
   stops (F85; round 3's SDE "All" menu, a FAIL against a Pass key, Abby's

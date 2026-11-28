@@ -164,6 +164,36 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M4"],
         "says": "hidden until something on the page shows them",
     },
+    # 1.18.0 (#135; Abby 2026-11-28): S7, a group of like items Tab moves
+    # through in no reading order (round 3's forum tag cloud, key Fail).
+    "f43-tag-cloud-scattered": {
+        "outcome": "FAIL",
+        "choice": "does_not_preserve",
+        "signals": {"S7"},
+    },
+    # Near misses, never S7: a card's image link and title link are one item;
+    # a list read down its columns; a scattered row of five (under the six).
+    "f44-card-grid-image-and-title": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "no_signals": {"S7"},
+    },
+    "f45-list-read-down-columns": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "no_signals": {"S7"},
+    },
+    "f46-five-tags-scattered": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "no_signals": {"S7"},
+    },
+    # A box with overflow hidden that focus scrolls is placed as a scroll box
+    # (1.18.0; round 2's SVS home): its links follow on, no signal.
+    "f47-links-in-a-clipped-box-focus-scrolls": {
+        "outcome": "PASS",
+        "rows": ["M4"],
+    },
     "f14-backward-order-differs": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",
@@ -296,6 +326,14 @@ async def test_fixture(name, settings, server):
             for c in r.split("[")[1].rstrip("]").split(",")
         }
         assert e["signals"] <= found, (f.rows, f.summary)
+    if "no_signals" in e:
+        found = {
+            c
+            for r in f.rows
+            if "[" in r
+            for c in r.split("[")[1].rstrip("]").split(",")
+        }
+        assert not (e["no_signals"] & found), (f.rows, f.summary)
     if "says" in e:
         assert e["says"] in f.summary, f.summary
 
