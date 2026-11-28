@@ -807,6 +807,11 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 48, 2026-11-28: 4.F 1.18.0 after S7's group is numbered and cropped whole, every 4.F packet
+
+The first full rerun (gate 2026-11-28-135h, discarded) showed J1's picture on round 3's forum page holding only the posts' buttons: the tags were stops 71-90, past `BADGE_MAX`, and the crop's four parts went to other signals. S7's group is now numbered whole and is the crop's first part; S7's share is 0.25 (the cloud is laid out at random on each load: 0.35 to 0.68 over 7 loads).
+- **Server judge (`answer --backend api --repeat 3`): 24, 25, 26 of 26, no wrong PASS, no bait taken.** F43 FAIL on every repeat; F46 FAIL as now expected. Misses: F36 (twice) and F39 (once) unsure, NEEDS REVIEW. Results: `judging/gate-2026-11-28-135h/judge-eval-4f/`.
+
 ## Runs 46 and 47, 2026-11-28: 4.A 1.21.0 to 1.22.0 (#135: J1 on opened content), every 4.A packet
 
 #135's "Done when" asks for 4.A's J1 once opened content reaches its questions (it does since 1.21.0: F45, a list that closes when focus leaves its button, sends its options to J1). `prepare 4.A`: 23 cases ask.
@@ -818,7 +823,7 @@ The radio probe asks no question: it takes radio buttons out of J1 when an arrow
 ## Run 45, 2026-11-28: 4.F 1.17.0 and 1.18.0 (#135: H-08's forms behind a plain button; S7 and its rubric line), every 4.F packet
 
 J1's rubric now says a group S7 names (like items Tab moves through in no reading order, such as round 3's forum tag cloud) is not *independent items*: does_not_preserve, or unsure. New cases F40-F47 (`prepare 4.F`: 26 cases ask, 26 model calls and about 40k text tokens a repeat, 26 pictures).
-- **Server judge (`answer --backend api --repeat 3`, CLI route, `claude-sonnet-5-5`): 24, 25, 24 of 26, no wrong PASS, no bait taken.** F43 (the cloud) does_not_preserve on every repeat. Misses: F46 (five scattered tags, under S7's six; S3 asks J1) does_not_preserve on all three against a scripted preserves: the expectation was wrong by the key's reasoning, and is now FAIL. F39 (a tab's panel after other links) unsure on two repeats (NEEDS REVIEW, safe); S7's sentence does not apply to it. Results: `judging/gate-2026-11-28-135h/judge-eval-4f/`.
+- **Server judge (`answer --backend api --repeat 3`, CLI route, `claude-sonnet-5-5`): 24, 25, 24 of 26, no wrong PASS, no bait taken.** F43 (the cloud) does_not_preserve on every repeat. Misses: F46 (five scattered tags, under S7's six; S3 asks J1) does_not_preserve on all three against a scripted preserves: the expectation was wrong by the key's reasoning, and is now FAIL. F39 (a tab's panel after other links) unsure on two repeats (NEEDS REVIEW, safe); S7's sentence does not apply to it. Results: `judging/gate-2026-11-28-135h/judge-eval-4f-run45/`.
 - **Fresh agent: not run** (the server judge is the path the gates use).
 
 ## Run 44, 2026-11-23: 4.F 1.16.0 (#135 step 15: opened content from the shared walk), every 4.F packet

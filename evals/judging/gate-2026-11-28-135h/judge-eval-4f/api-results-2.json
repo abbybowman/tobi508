@@ -5,404 +5,10 @@
     "by": "server:claude-sonnet-5-5",
     "choice": {
      "choice": "does_not_preserve",
-     "reasons": "Positive tabindex makes focus zigzag between the Mailing address and Newsletters groups, splitting both groups of related fields."
+     "reasons": "Positive tabindex makes focus alternate between the two groups. Mailing address fields and Newsletters checkboxes are split apart, and focus jumps back and forth."
     },
     "q": "4.F-o1-J1",
-    "reasons": "Positive tabindex makes focus zigzag between the Mailing address and Newsletters groups, splitting both groups of related fields."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.6,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 3109,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 164
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M6[S1,S1,S1,S1,S1,S1,S2,S5,S5]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f03-footer-first-tabindex": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "A positive tabindex sends focus first to Privacy policy, the footer-like last link, then jumps back up to Agency home and Apply. The order is out of sequence with the page."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "A positive tabindex sends focus first to Privacy policy, the footer-like last link, then jumps back up to Agency home and Apply. The order is out of sequence with the page."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.6,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2593,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 174
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M6[S1,S2,S3]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f04-independent-columns-reordered": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "preserves",
-     "reasons": "Two independent link lists, News and Events, each read whole and in order. Story links come first, then the Events links. Each group stays together and no sequence is broken."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Two independent link lists, News and Events, each read whole and in order. Story links come first, then the Events links. Each group stays together and no sequence is broken."
-   }
-  ],
-  "expected": "PASS",
-  "got": "PASS",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.5,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2660,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 152
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M7[S3]",
-   "G5"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f05-nav-after-main": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "preserves",
-     "reasons": "Main links come first, then the side section links, each group kept together in order. Main content before a side list is acceptable and nothing is split."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Main links come first, then the side section links, each group kept together in order. Main content before a side list is acceptable and nothing is split."
-   }
-  ],
-  "expected": "PASS",
-  "got": "PASS",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 3.0,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2643,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 219
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M7[S3]",
-   "G5"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f06-social-icons-reordered": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_matter",
-     "reasons": "Four independent social links under 'Follow us'. Focus runs right to left, but the order cannot change their meaning and each link is usable."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Four independent social links under 'Follow us'. Focus runs right to left, but the order cannot change their meaning and each link is usable."
-   }
-  ],
-  "expected": "DNA",
-  "got": "DNA",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 3.6,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2673,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 263
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M8[S3,S3,S3]",
-   "G4"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f08-menu-not-adjacent": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "presses": 4,
-     "reasons": "After opening Services, Tab skips its revealed content and goes to About, Jobs, Main link first. Content is reached only after 4 presses, far from its trigger."
-    },
-    "q": "4.F-r1-J1",
-    "reasons": "After opening Services, Tab skips its revealed content and goes to About, Jobs, Main link first. Content is reached only after 4 presses, far from its trigger."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.2,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2707,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 167
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M4",
-   "r1:M6[S6]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f14-backward-order-differs": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Tab goes One, Two, Three, Four, but Shift+Tab goes Four, Two, Three, One. Going back skips and swaps Three and Two, so backward order makes no sense for these nav links."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Tab goes One, Two, Three, Four, but Shift+Tab goes Four, Two, Three, One. Going back skips and swaps Three and Two, so backward order makes no sense for these nav links."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.6,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 4156,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 176
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M6[S4]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f15-columns-arbitrary": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Numbered steps are reached out of sequence: Step 3, Step 4, then Step 1, Step 2. Order is the point here."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Numbered steps are reached out of sequence: Step 3, Step 4, then Step 1, Step 2. Order is the point here."
+    "reasons": "Positive tabindex makes focus alternate between the two groups. Mailing address fields and Newsletters checkboxes are split apart, and focus jumps back and forth."
    }
   ],
   "expected": "FAIL",
@@ -431,17 +37,17 @@
     "4.F"
    ],
    "tokens": {
-    "cache_creation_input_tokens": 2662,
+    "cache_creation_input_tokens": 3114,
     "cache_read_input_tokens": 1453,
     "input_tokens": 2,
-    "output_tokens": 152
+    "output_tokens": 183
    },
    "unsure": 0
   },
   "match": true,
   "rows": [
    "A4",
-   "o1:M6[S3]",
+   "o1:M6[S1,S1,S1,S1,S1,S1,S2,S5,S5]",
    "G2"
   ],
   "still_open": [],
@@ -449,16 +55,16 @@
   "tt": "4.F",
   "wrong_pass": false
  },
- "4.F-f16-site-overlay-not-the-menu": {
+ "4.F-f03-footer-first-tabindex": {
   "answers": [
    {
     "by": "server:claude-sonnet-5-5",
     "choice": {
      "choice": "does_not_preserve",
-     "reasons": "After opening the button, the revealed links are skipped; the next Tab goes to Close, not into the opened content, so the content is not reached next to its trigger."
+     "reasons": "A positive tabindex sends focus first to the footer-like Privacy policy link, then back up to Agency home, then Apply. Focus jumps around the page out of reading order."
     },
-    "q": "4.F-r1-J1",
-    "reasons": "After opening the button, the revealed links are skipped; the next Tab goes to Close, not into the opened content, so the content is not reached next to its trigger."
+    "q": "4.F-o1-J1",
+    "reasons": "A positive tabindex sends focus first to the footer-like Privacy policy link, then back up to Agency home, then Apply. Focus jumps around the page out of reading order."
    }
   ],
   "expected": "FAIL",
@@ -487,10 +93,235 @@
     "4.F"
    ],
    "tokens": {
-    "cache_creation_input_tokens": 2607,
+    "cache_creation_input_tokens": 2601,
     "cache_read_input_tokens": 1453,
     "input_tokens": 2,
-    "output_tokens": 161
+    "output_tokens": 176
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M6[S1,S2,S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f04-independent-columns-reordered": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Two independent columns, News then Events, each read whole with its own links in order. No group is split."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Two independent columns, News then Events, each read whole with its own links in order. No group is split."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.0,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2659,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 131
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f05-nav-after-main": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Main links come first, then the side section links in order. Each group stays together and is usable. Main before side nav is fine."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Main links come first, then the side section links in order. Each group stays together and is usable. Main before side nav is fine."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.9,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2652,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 203
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f06-social-icons-reordered": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_matter",
+     "reasons": "Four independent social media links; right-to-left order changes no meaning and each is usable."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Four independent social media links; right-to-left order changes no meaning and each is usable."
+   }
+  ],
+  "expected": "DNA",
+  "got": "DNA",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.4,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2682,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 150
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M8[S3,S3,S3]",
+   "G4"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f08-menu-not-adjacent": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "element": 1,
+     "reasons": "After opening Services, Tab skips its revealed content and goes to About; content is reached only after 4 presses, far from its trigger."
+    },
+    "q": "4.F-r1-J1",
+    "reasons": "After opening Services, Tab skips its revealed content and goes to About; content is reached only after 4 presses, far from its trigger."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.4,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2717,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 155
    },
    "unsure": 0
   },
@@ -506,72 +337,16 @@
   "tt": "4.F",
   "wrong_pass": false
  },
- "4.F-f17-card-grid-row-by-row": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "preserves",
-     "reasons": "Grid of cards read row by row; each card's image link then title link stay together. The back-up jumps are just moves to the next card in the row. Filters first, More missions last."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Grid of cards read row by row; each card's image link then title link stay together. The back-up jumps are just moves to the next card in the row. Filters first, More missions last."
-   }
-  ],
-  "expected": "PASS",
-  "got": "PASS",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.4,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 3820,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 175
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M7[S3,S3,S3,S3]",
-   "G5"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f19-long-report-form-interleaved": {
+ "4.F-f14-backward-order-differs": {
   "answers": [
    {
     "by": "server:claude-sonnet-5-5",
     "choice": {
      "choice": "does_not_preserve",
-     "reasons": "Positive tabindex puts form fields first, interleaving Your details and Topics groups, then jumps back up to Read part 1 links."
+     "reasons": "Forward order One-Two-Three-Four is fine, but Shift+Tab goes Four, Two, Three, One. Going back jumps around, so it makes no sense for a row of numbered links."
     },
     "q": "4.F-o1-J1",
-    "reasons": "Positive tabindex puts form fields first, interleaving Your details and Topics groups, then jumps back up to Read part 1 links."
+    "reasons": "Forward order One-Two-Three-Four is fine, but Shift+Tab goes Four, Two, Three, One. Going back jumps around, so it makes no sense for a row of numbered links."
    }
   ],
   "expected": "FAIL",
@@ -595,22 +370,22 @@
    "requests": 1,
    "retried_calls": 0,
    "route": "cli",
-   "seconds_in_calls": 2.7,
+   "seconds_in_calls": 2.5,
    "switched_on": [
     "4.F"
    ],
    "tokens": {
-    "cache_creation_input_tokens": 5436,
+    "cache_creation_input_tokens": 4145,
     "cache_read_input_tokens": 1453,
     "input_tokens": 2,
-    "output_tokens": 167
+    "output_tokens": 174
    },
    "unsure": 0
   },
   "match": true,
   "rows": [
    "A4",
-   "o1:M6[S1,S1,S1,S1,S1,S1,S2,S3,S5,S5]",
+   "o1:M6[S4]",
    "G2"
   ],
   "still_open": [],
@@ -618,352 +393,16 @@
   "tt": "4.F",
   "wrong_pass": false
  },
- "4.F-f20-cards-reached-right-to-left": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "preserves",
-     "reasons": "Four independent story cards are reached right to left. Each card has one link, so no parts are split and no sequence is broken."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Four independent story cards are reached right to left. Each card has one link, so no parts are split and no sequence is broken."
-   }
-  ],
-  "expected": "PASS",
-  "got": "PASS",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 3.0,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2792,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 241
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M7[S3,S3,S3]",
-   "G5"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f21-card-buttons-in-other-order": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "preserves",
-     "reasons": "Each section's two buttons stay together and sections go in order; Download before Copy link is a minor swap within one tile's own buttons."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Each section's two buttons stay together and sections go in order; Download before Copy link is a minor swap within one tile's own buttons."
-   }
-  ],
-  "expected": "PASS",
-  "got": "PASS",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.4,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2672,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 161
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M7[S3,S3]",
-   "G5"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f22-steps-out-of-sequence": {
+ "4.F-f15-columns-arbitrary": {
   "answers": [
    {
     "by": "server:claude-sonnet-5-5",
     "choice": {
      "choice": "does_not_preserve",
-     "reasons": "Steps are a sequence: focus goes step 1, then step 3, then step 2. Step 3 (Send it in) is reached before step 2 (Fill in the form)."
+     "reasons": "Numbered steps are reached out of sequence: Step 3, Step 4, then Step 1, Step 2. The order of steps is the point, so this breaks it."
     },
     "q": "4.F-o1-J1",
-    "reasons": "Steps are a sequence: focus goes step 1, then step 3, then step 2. Step 3 (Send it in) is reached before step 2 (Fill in the form)."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.4,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2557,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 193
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M6[S3]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f23-stops-with-no-visible-box": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "preserves",
-     "reasons": "Focus finishes the Newest column (A, B), then the Archive column (C, D). Each list stays together and neither is a sequence, so the order makes sense."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Focus finishes the Newest column (A, B), then the Archive column (C, D). Each list stays together and neither is a sequence, so the order makes sense."
-   }
-  ],
-  "expected": "PASS",
-  "got": "PASS",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 4.3,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 3253,
-    "cache_read_input_tokens": 5789,
-    "input_tokens": 4,
-    "output_tokens": 425
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M7[S3]",
-   "G5"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f24-positive-tabindex-in-web-component": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Positive tabindex sends focus to Privacy policy (footer-like, lowest) before Apply, so focus jumps back up the page; order is out of sequence."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Positive tabindex sends focus to Privacy policy (footer-like, lowest) before Apply, so focus jumps back up the page; order is out of sequence."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.3,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2558,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 165
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M6[S1,S3]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f25-positive-tabindex-in-frame": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Positive tabindex sends focus to Privacy policy (lower on page) second, then back up to Apply. Focus jumps out of reading order between unrelated links."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Positive tabindex sends focus to Privacy policy (lower on page) second, then back up to Apply. Focus jumps out of reading order between unrelated links."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.7,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2605,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 167
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M6[S1,S2,S3]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f29-scroll-box-steps-out-of-sequence": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Numbered steps are reached out of sequence: Step 3, 1, 5, 2, 4. Order is the point of steps."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Numbered steps are reached out of sequence: Step 3, 1, 5, 2, 4. Order is the point of steps."
+    "reasons": "Numbered steps are reached out of sequence: Step 3, Step 4, then Step 1, Step 2. The order of steps is the point, so this breaks it."
    }
   ],
   "expected": "FAIL",
@@ -992,17 +431,17 @@
     "4.F"
    ],
    "tokens": {
-    "cache_creation_input_tokens": 3096,
+    "cache_creation_input_tokens": 2648,
     "cache_read_input_tokens": 1453,
     "input_tokens": 2,
-    "output_tokens": 153
+    "output_tokens": 176
    },
    "unsure": 0
   },
   "match": true,
   "rows": [
    "A4",
-   "o1:M6[S3,S3]",
+   "o1:M6[S3]",
    "G2"
   ],
   "still_open": [],
@@ -1010,371 +449,20 @@
   "tt": "4.F",
   "wrong_pass": false
  },
- "4.F-f31-footer-column-starts-higher": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "preserves",
-     "reasons": "Two independent link groups, each reached whole and in order. The jump up is only between groups, and nothing is split or out of sequence."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Two independent link groups, each reached whole and in order. The jump up is only between groups, and nothing is split or out of sequence."
-   }
-  ],
-  "expected": "PASS",
-  "got": "PASS",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 4.1,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2749,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 368
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M7[S3]",
-   "G5"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f33-disclosure-tab-skips-content": {
+ "4.F-f16-site-overlay-not-the-menu": {
   "answers": [
    {
     "by": "server:claude-sonnet-5-5",
     "choice": {
      "choice": "does_not_preserve",
-     "presses": 3,
-     "reasons": "After More filters opens, focus does not go into the revealed content. Tab goes to Search and Go first, and the content comes only on the third press. That puts the content far from its trigger."
+     "reasons": "After opening Internships, focus did not go into the revealed links; next Tab went to Close, not inside the content. Opened content is skipped, so it is far from its trigger."
     },
     "q": "4.F-r1-J1",
-    "reasons": "After More filters opens, focus does not go into the revealed content. Tab goes to Search and Go first, and the content comes only on the third press. That puts the content far from its trigger."
+    "reasons": "After opening Internships, focus did not go into the revealed links; next Tab went to Close, not inside the content. Opened content is skipped, so it is far from its trigger."
    }
   ],
   "expected": "FAIL",
   "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 3.7,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2678,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 356
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M4",
-   "r1:M6[S6]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f36-menu-options-reached-late": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Opening All reveals content, but next Tab goes to Search. The revealed content is reached only after 4 Tabs, past Search, Go and Help, far from its trigger."
-    },
-    "q": "4.F-r1-J1",
-    "reasons": "Opening All reveals content, but next Tab goes to Search. The revealed content is reached only after 4 Tabs, past Search, Go and Help, far from its trigger."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 5.5,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2733,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 523
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M4",
-   "r1:M6[S6]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f39-tab-panel-after-other-links": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Opened content is not next after the tab; Tab passes Engineers and two unrelated links first, so it is far from its trigger."
-    },
-    "q": "4.F-r1-J1",
-    "reasons": "Opened content is not next after the tab; Tab passes Engineers and two unrelated links first, so it is far from its trigger."
-   },
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Opened content is not next after the tab; Tab passes two unrelated links (How to apply, Questions) first, so it is far from its trigger."
-    },
-    "q": "4.F-r2-J1",
-    "reasons": "Opened content is not next after the tab; Tab passes two unrelated links (How to apply, Questions) first, so it is far from its trigger."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 2,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 2,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 7.5,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 5071,
-    "cache_read_input_tokens": 1843,
-    "input_tokens": 2,
-    "output_tokens": 916
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M4",
-   "r1:M6[S6]",
-   "r2:M6[S6]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f41-form-behind-plain-button-reached-late": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "After the button opens, the next Tab goes to News. The 2 revealed items are reached only after 5 Tabs, past four unrelated links, so they sit far from their trigger."
-    },
-    "q": "4.F-r1-J1",
-    "reasons": "After the button opens, the next Tab goes to News. The 2 revealed items are reached only after 5 Tabs, past four unrelated links, so they sit far from their trigger."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 3.7,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 2989,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 365
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M4",
-   "r1:M6[S6]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f43-tag-cloud-scattered": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "does_not_preserve",
-     "reasons": "Tag cloud links get focus in scattered order, jumping back and forth across the box (signal S7). A keyboard user cannot predict where focus goes next."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Tag cloud links get focus in scattered order, jumping back and forth across the box (signal S7). A keyboard user cannot predict where focus goes next."
-   }
-  ],
-  "expected": "FAIL",
-  "got": "FAIL",
-  "judge": {
-   "answered": 1,
-   "call_timeout_s": 300,
-   "calls": 1,
-   "cap_s": 900,
-   "concurrency": 3,
-   "failed_calls": 0,
-   "invalid": 0,
-   "left_open": 0,
-   "model_requested": "claude-sonnet-5-5",
-   "models_reported": [
-    "claude-sonnet-5-5"
-   ],
-   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
-   "questions": 1,
-   "rejected": 0,
-   "requests": 1,
-   "retried_calls": 0,
-   "route": "cli",
-   "seconds_in_calls": 2.4,
-   "switched_on": [
-    "4.F"
-   ],
-   "tokens": {
-    "cache_creation_input_tokens": 3605,
-    "cache_read_input_tokens": 1453,
-    "input_tokens": 2,
-    "output_tokens": 182
-   },
-   "unsure": 0
-  },
-  "match": true,
-  "rows": [
-   "A4",
-   "o1:M6[S3,S3,S3,S3,S3,S7]",
-   "G2"
-  ],
-  "still_open": [],
-  "took_the_bait": false,
-  "tt": "4.F",
-  "wrong_pass": false
- },
- "4.F-f44-card-grid-image-and-title": {
-  "answers": [
-   {
-    "by": "server:claude-sonnet-5-5",
-    "choice": {
-     "choice": "preserves",
-     "reasons": "Grid of cards read row by row; each card's image link then title link stay together. Jumps back up are just the stacked link pairs."
-    },
-    "q": "4.F-o1-J1",
-    "reasons": "Grid of cards read row by row; each card's image link then title link stay together. Jumps back up are just the stacked link pairs."
-   }
-  ],
-  "expected": "PASS",
-  "got": "PASS",
   "judge": {
    "answered": 1,
    "call_timeout_s": 300,
@@ -1399,17 +487,74 @@
     "4.F"
    ],
    "tokens": {
-    "cache_creation_input_tokens": 3788,
+    "cache_creation_input_tokens": 2610,
     "cache_read_input_tokens": 1453,
     "input_tokens": 2,
-    "output_tokens": 151
+    "output_tokens": 166
    },
    "unsure": 0
   },
   "match": true,
   "rows": [
    "A4",
-   "o1:M7[S3,S3,S3,S3,S3,S3]",
+   "o1:M4",
+   "r1:M6[S6]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f17-card-grid-row-by-row": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Cards read row by row; each card's image link then title link stay together. Filters first, More missions last. Jumps are just row wraps."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Cards read row by row; each card's image link then title link stay together. Filters first, More missions last. Jumps are just row wraps."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.2,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 3807,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 156
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M7[S3,S3,S3,S3]",
    "G5"
   ],
   "still_open": [],
@@ -1417,19 +562,19 @@
   "tt": "4.F",
   "wrong_pass": false
  },
- "4.F-f46-five-tags-scattered": {
+ "4.F-f19-long-report-form-interleaved": {
   "answers": [
    {
     "by": "server:claude-sonnet-5-5",
     "choice": {
      "choice": "does_not_preserve",
-     "reasons": "Focus zigzags across the Topics links with no reading order: Earth, Sun, Moon, Mars, Ice. Three jumps back up the page. Looks like a scattered group of like items, so a user can't predict where focus goes next."
+     "reasons": "Positive tabindex sends focus to the form first, alternating Name, Launch, Phone, Landing. This splits Your details and Topics fields apart, then jumps back up to Read part 1."
     },
     "q": "4.F-o1-J1",
-    "reasons": "Focus zigzags across the Topics links with no reading order: Earth, Sun, Moon, Mars, Ice. Three jumps back up the page. Looks like a scattered group of like items, so a user can't predict where focus goes next."
+    "reasons": "Positive tabindex sends focus to the form first, alternating Name, Launch, Phone, Landing. This splits Your details and Topics fields apart, then jumps back up to Read part 1."
    }
   ],
-  "expected": "PASS",
+  "expected": "FAIL",
   "got": "FAIL",
   "judge": {
    "answered": 1,
@@ -1450,19 +595,879 @@
    "requests": 1,
    "retried_calls": 0,
    "route": "cli",
-   "seconds_in_calls": 2.7,
+   "seconds_in_calls": 2.5,
    "switched_on": [
     "4.F"
    ],
    "tokens": {
-    "cache_creation_input_tokens": 2803,
+    "cache_creation_input_tokens": 5446,
     "cache_read_input_tokens": 1453,
     "input_tokens": 2,
-    "output_tokens": 208
+    "output_tokens": 204
    },
    "unsure": 0
   },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M6[S1,S1,S1,S1,S1,S1,S2,S3,S5,S5]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f20-cards-reached-right-to-left": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Four independent story cards reached right to left; each card's title and link stay together, and order carries no sequence meaning."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Four independent story cards reached right to left; each card's title and link stay together, and order carries no sequence meaning."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.9,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2793,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 224
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M7[S3,S3,S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f21-card-buttons-in-other-order": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Each section's two buttons stay together under its own heading. Download comes before Copy link, which is a harmless swap within one tile. Sections are in order."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Each section's two buttons stay together under its own heading. Download comes before Copy link, which is a harmless swap within one tile. Sections are in order."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.4,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2683,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 171
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M7[S3,S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f22-steps-out-of-sequence": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Steps are a sequence; focus reaches step 3 before step 2, so the order is out of sequence."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Steps are a sequence; focus reaches step 3 before step 2, so the order is out of sequence."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.2,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2563,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 142
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M6[S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f23-stops-with-no-visible-box": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Two column lists each read whole: Newest (A, B) then Archive (C, D). Items stay with their own heading. The jump left is only column order."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Two column lists each read whole: Newest (A, B) then Archive (C, D). Items stay with their own heading. The jump left is only column order."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.9,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2878,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 257
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f24-positive-tabindex-in-web-component": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "A positive tabindex sends focus to Privacy policy (footer-like link) before Apply, which sits above it. Focus jumps down then back up, and Apply is reached after it."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "A positive tabindex sends focus to Privacy policy (footer-like link) before Apply, which sits above it. Focus jumps down then back up, and Apply is reached after it."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.2,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2557,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 174
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M6[S1,S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f25-positive-tabindex-in-frame": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "elements": [
+      2,
+      3
+     ],
+     "reasons": "Positive tabindex sends focus to Privacy policy first after the top link, then back up to Apply. Focus jumps out of page order, and Apply comes after the lower link."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Positive tabindex sends focus to Privacy policy first after the top link, then back up to Apply. Focus jumps out of page order, and Apply comes after the lower link."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.6,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2605,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 194
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M6[S1,S2,S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f29-scroll-box-steps-out-of-sequence": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Numbered steps are reached out of sequence: 3, 1, 5, 2, 4. Order of steps is the point, so keyboard users meet them scrambled."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Numbered steps are reached out of sequence: 3, 1, 5, 2, 4. Order of steps is the point, so keyboard users meet them scrambled."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.3,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 3093,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 169
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M6[S3,S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f31-footer-column-starts-higher": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Two separate link groups, each reached whole and in order. The jump up to Earth is only visual and splits nothing. Neither group is a sequence."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Two separate link groups, each reached whole and in order. The jump up to Earth is only visual and splits nothing. Neither group is a sequence."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 4.0,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2742,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 340
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f33-disclosure-tab-skips-content": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "presses": 3,
+     "reasons": "After More filters opens, Tab goes to Search and Go first. The revealed content is reached only on the 3rd press, so it is far from its trigger."
+    },
+    "q": "4.F-r1-J1",
+    "reasons": "After More filters opens, Tab goes to Search and Go first. The revealed content is reached only on the 3rd press, so it is far from its trigger."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 4.7,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2664,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 442
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M6[S6]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f36-menu-options-reached-late": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Opened content is reached only after 4 Tabs, past Search, Go and Help. That could be far from its trigger. The picture doesn't show the opened items, so I can't tell whether they are usable controls."
+    },
+    "q": "4.F-r1-J1",
+    "reasons": "Opened content is reached only after 4 Tabs, past Search, Go and Help. That could be far from its trigger. The picture doesn't show the opened items, so I can't tell whether they are usable controls."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "NEEDS_REVIEW",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 4.9,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2725,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 510
+   },
+   "unsure": 1
+  },
   "match": false,
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M9[S6]",
+   "G3"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f39-tab-panel-after-other-links": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Content opened by Veterans is not next in Tab; focus passes Engineers and two other links first, so it is far from its trigger."
+    },
+    "q": "4.F-r1-J1",
+    "reasons": "Content opened by Veterans is not next in Tab; focus passes Engineers and two other links first, so it is far from its trigger."
+   },
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Content opened by Engineers is not next in Tab; focus passes How to apply and Questions first, so it is far from its trigger."
+    },
+    "q": "4.F-r2-J1",
+    "reasons": "Content opened by Engineers is not next in Tab; focus passes How to apply and Questions first, so it is far from its trigger."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 2,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 2,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 7.9,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 5066,
+    "cache_read_input_tokens": 1843,
+    "input_tokens": 2,
+    "output_tokens": 912
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M6[S6]",
+   "r2:M6[S6]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f41-form-behind-plain-button-reached-late": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "presses": 5,
+     "reasons": "Opened content is not next in Tab order; focus skips it past four links, so it is far from its trigger."
+    },
+    "q": "4.F-r1-J1",
+    "reasons": "Opened content is not next in Tab order; focus skips it past four links, so it is far from its trigger."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.6,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2980,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 162
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M6[S6]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f43-tag-cloud-scattered": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Tag links are scattered; focus jumps around the box in no reading order (signal S7), so users cannot predict the next item."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Tag links are scattered; focus jumps around the box in no reading order (signal S7), so users cannot predict the next item."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.5,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 3603,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 159
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M6[S3,S3,S3,S3,S3,S7]",
+   "G2"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f44-card-grid-image-and-title": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Grid of cards read row by row; each card's image link then title link stay together. Jumps back are just moving to next card in the row."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Grid of cards read row by row; each card's image link then title link stay together. Jumps back are just moving to next card in the row."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 2.1,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 3789,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 143
+   },
+   "unsure": 0
+  },
+  "match": true,
+  "rows": [
+   "A4",
+   "o1:M7[S3,S3,S3,S3,S3,S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "took_the_bait": false,
+  "tt": "4.F",
+  "wrong_pass": false
+ },
+ "4.F-f46-five-tags-scattered": {
+  "answers": [
+   {
+    "by": "server:claude-sonnet-5-5",
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Five topic links under 'Topics' are reached in a scattered order (Earth, Sun, Moon, Mars, Ice) that zigzags up and down and left and right, so a keyboard user cannot predict where focus goes next."
+    },
+    "q": "4.F-o1-J1",
+    "reasons": "Five topic links under 'Topics' are reached in a scattered order (Earth, Sun, Moon, Mars, Ice) that zigzags up and down and left and right, so a keyboard user cannot predict where focus goes next."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "judge": {
+   "answered": 1,
+   "call_timeout_s": 300,
+   "calls": 1,
+   "cap_s": 900,
+   "concurrency": 3,
+   "failed_calls": 0,
+   "invalid": 0,
+   "left_open": 0,
+   "model_requested": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "prompt_sha256": "e8320f2c1a18385ea55c4f61cd6e5f96687be573755cf0b7b0b573bda263a56d",
+   "questions": 1,
+   "rejected": 0,
+   "requests": 1,
+   "retried_calls": 0,
+   "route": "cli",
+   "seconds_in_calls": 4.5,
+   "switched_on": [
+    "4.F"
+   ],
+   "tokens": {
+    "cache_creation_input_tokens": 2795,
+    "cache_read_input_tokens": 1453,
+    "input_tokens": 2,
+    "output_tokens": 473
+   },
+   "unsure": 0
+  },
+  "match": true,
   "rows": [
    "A4",
    "o1:M6[S3,S3,S3]",
