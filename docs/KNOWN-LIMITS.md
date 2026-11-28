@@ -250,9 +250,12 @@ re-testing): confirm and remove, or remove the mark.
   small focus pictures, so many cells wait for a person.
 - **4.D and 4.E:** a control that blurs itself as it gets focus is FAIL
   on a plain page and inside a web component, but inside a frame from
-  another site the walk never reaches it: NEEDS REVIEW (row WK). 4.E
-  also leaves a menu whose controls the Tab key does not reach, or that
-  could not be opened, NEEDS REVIEW.
+  another site the walk never reaches it: NEEDS REVIEW (row WK). 4.C and
+  4.E count a menu's controls the Tab key reaches only after other stops
+  (the onward Tabs; 4.C 1.21.0, 4.E 1.11.0, #135); a menu whose controls
+  no Tab reaches (one that closes when focus leaves, one the arrow keys
+  enter), or that could not be opened, stays NEEDS REVIEW, and so does
+  4.C when the onward Tabs loop or stick.
 - **4.E:** an address change the page makes on its own soon after load
   was read as caused by focus when it landed on an early key press
   (round 3: 3 false FAILs). Step 23 moved all three (the walk now starts

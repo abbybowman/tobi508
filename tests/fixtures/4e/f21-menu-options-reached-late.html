@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F21 Search</title>
+<style>#m { position: absolute; top: 90px; left: 8px; background: #fff; border: 1px solid #333; list-style: none; padding: 4px; }</style></head><body>
+<main><h1>Search</h1>
+<button id="b" type="button" aria-expanded="false" aria-haspopup="true">All</button>
+<label>Search <input id="q"></label> <button type="button">Go</button> <a href="#help">Help</a>
+<ul id="m" hidden><li><a href="#earth" id="o1">Earth</a></li><li><a href="#sun" id="o2">Sun</a></li></ul>
+</main>
+<script>
+// The list stays open when focus leaves; it sits after the search box in the Tab order.
+const b = document.getElementById("b"), m = document.getElementById("m");
+b.addEventListener("click", () => { const open = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", String(!open)); m.hidden = open; });
+
+</script></body></html>

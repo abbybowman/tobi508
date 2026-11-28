@@ -390,31 +390,40 @@ async def collect(ctx: RunContext, walk: KeyboardWalk) -> State4E:
             "name": trig.name or "the control",
         }
         prev = None
-        for i, step in enumerate(w.steps):
-            sig, unreliable = classify(step, prev, p1.start_url or "", p1.start_pages)
-            prev = step
-            if sig is None:
-                continue
-            target = _target(step, sig)
-            ident = (target.get("css_path") or "", sig.kind)
-            if ident in seen:
-                continue
-            seen.add(ident)
-            st.instances.append(
-                Inst4E(
-                    id=f"e{len(st.instances) + 1}",
-                    pass_name="P8",
-                    step=i + 1,
-                    key="Tab",
-                    keys=["Tab"] * (i + 1),
-                    target=target,
-                    signal=sig,
-                    unreliable=unreliable,
-                    after_shot=(step.extras.get(HOOK) or {}).get("after_shot"),
-                    since_load_s=step.since_load_s,
-                    opened=opener,
+        # P8's steps, then the onward Tabs' (1.11.0, #135; Abby 2026-11-28):
+        # both start from the opening, on a load of their own.
+        runs = [("P8", w.steps)]
+        if w.onward:
+            runs.append(("P8o", w.onward))
+        for pass_name, steps in runs:
+            prev = None
+            for i, step in enumerate(steps):
+                sig, unreliable = classify(
+                    step, prev, p1.start_url or "", p1.start_pages
                 )
-            )
+                prev = step
+                if sig is None:
+                    continue
+                target = _target(step, sig)
+                ident = (target.get("css_path") or "", sig.kind)
+                if ident in seen:
+                    continue
+                seen.add(ident)
+                st.instances.append(
+                    Inst4E(
+                        id=f"e{len(st.instances) + 1}",
+                        pass_name=pass_name,
+                        step=i + 1,
+                        key="Tab",
+                        keys=["Tab"] * (i + 1),
+                        target=target,
+                        signal=sig,
+                        unreliable=unreliable,
+                        after_shot=(step.extras.get(HOOK) or {}).get("after_shot"),
+                        since_load_s=step.since_load_s,
+                        opened=opener,
+                    )
+                )
     replays = 0
     for inst in st.instances:
         if inst.unreliable:

@@ -20,8 +20,9 @@ the page, and Tab moves focus and often closes a menu, so neither can follow
 the other on one load. Either way it is walked however it was opened (Enter,
 or a click when Enter showed nothing), and the record says which.
 
-*Onward* (4.A 1.21.0, 4.F 1.16.0; #135 step 15): when the walk left before
-reaching everything that opened, and 4.A or 4.F runs, a fresh load opened
+*Onward* (4.A 1.21.0, 4.F 1.16.0, 4.C 1.21.0, 4.E 1.11.0; #135 step 15):
+when the walk left before reaching everything that opened, and 4.A, 4.C,
+4.E or 4.F runs, a fresh load opened
 the same way is Tabbed from the opening with P1's rules until every opened
 element is reached, focus is back on the trigger, the page's stops + 3
 presses (at most ONWARD_MAX), or the deadline. Its steps are kept apart
@@ -82,6 +83,19 @@ class Walked(BaseModel):
     # made again on a fresh load (4.C's confirmation and probes).
     source_all: list[str] = Field(default_factory=list)
     source_focusable: list[str] = Field(default_factory=list)
+
+    @property
+    def complete_onward(self) -> bool:
+        """`complete`, or the onward Tabs reached every opened element Tab is
+        expected to reach and then left it, with no stuck or looping end
+        (4.C 1.21.0, 4.E 1.11.0: guard RC's `reveal-walk-onward`)."""
+        if self.complete:
+            return True
+        return (
+            self.end != "error"
+            and self.onward_end == "reached"
+            and set(self.opened) <= set(self.reached) | set(self.reached_onward)
+        )
 
     @property
     def complete(self) -> bool:
@@ -220,7 +234,11 @@ async def onward(
 
     def done(own: list[Step], first: str | None):
         got = {x.stop.path_key for x in own} & targets
-        if targets <= got | ({w.start} & targets):
+        # Reached, and focus has stepped out of it again (4.C 1.21.0: a loop
+        # among the opened controls ends as a loop, not as reached).
+        if targets <= got | ({w.start} & targets) and (
+            own[-1].stop.path_key not in targets
+        ):
             return "reached", []
         st = own[-1].stop
         if st.kind == "element" and st.path_key == trigger_key:

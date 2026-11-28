@@ -248,6 +248,15 @@ class Reveal(BaseModel):
                 and t.new_focusable > 0
                 and (t.walked is None or not t.walked.complete)
             ],
+            # The same for 4.C and 4.E (1.21.0, 1.11.0; #135, Abby
+            # 2026-11-28): the onward Tabs reaching a control counts.
+            "not_walked_onward": [
+                t.name or t.css_path
+                for t in self.triggers
+                if t.status == OPENED
+                and t.new_focusable > 0
+                and (t.walked is None or not t.walked.complete_onward)
+            ],
         }
 
 
@@ -538,7 +547,7 @@ async def _open_one(ctx, walk, out: Reveal, n: int, stop, why, hooks) -> None:
     # 5.D fills the fields it reached (pass FO, 5.D 1.13.0); 4.A and 4.F
     # read it too (4.A 1.21.0, 4.F 1.16.0), with the onward Tabs.
     walking = bool({"4.A", "4.C", "4.D", "4.E", "4.F", "5.D"} & set(ctx.selected))
-    onward = bool({"4.A", "4.F"} & set(ctx.selected))
+    onward = bool({"4.A", "4.C", "4.E", "4.F"} & set(ctx.selected))
     cap = int(getattr(walk, "stops", 0) or 0) + 3
     rec = Opened(
         n=n,

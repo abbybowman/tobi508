@@ -87,6 +87,12 @@ EXPECTED: dict[str, dict] = {
     # it gets focus fails like any other.
     "f16-menu-focuses-first-item": {"outcome": "PASS", "rows": [], "not": ["RC"]},
     "f17-menu-link-navigates-on-focus": {"outcome": "FAIL", "rows": ["M4"]},
+    # 1.11.0 (#135; Abby 2026-11-28): a list that stays open, its options
+    # reached by Tab only after other stops (round 3's SDE "All"): the onward
+    # Tabs reach them, so guard RC lets the PASS stand...
+    "f21-menu-options-reached-late": {"outcome": "PASS", "rows": [], "not": ["RC"]},
+    # ...and an option that goes to another page on focus fails.
+    "f22-menu-option-navigates-on-focus": {"outcome": "FAIL", "rows": ["M4"]},
     # A modal dialog keeping focus inside it (TT p. 23, 4.F HtT 3) is not
     # focus moving on its own; a field inside it that sends focus elsewhere
     # in the dialog still is (1.8.0; round 2's Search, Bootstrap's trap).
@@ -105,7 +111,7 @@ EXPECTED: dict[str, dict] = {
         "page_rows": ["G3"],
     },
 }
-HELPERS = {"f02-other"}
+HELPERS = {"f02-other", "f22-other"}
 # Pages from other tests that prove a "not an instance" rule for 4.E.
 REUSED = {
     "../no_trap.html": {"outcome": "PASS", "rows": []},
@@ -115,10 +121,11 @@ REUSED = {
     # control the walk did not reach holds RC; a trigger that opens nothing
     # holds RV.
     "../4c/f47-menu-opens-plain.html": {"outcome": "PASS", "rows": [], "not": ["RC"]},
+    # 1.11.0 (#135): reached by the onward Tabs, no change on focus.
     "../4c/f49-panel-unreached-control.html": {
-        "outcome": "NEEDS_REVIEW",
+        "outcome": "PASS",
         "rows": [],
-        "page_rows": ["RC"],
+        "not": ["RC"],
     },
     "../4c/f50-trigger-opens-nothing.html": {
         "outcome": "NEEDS_REVIEW",

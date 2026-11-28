@@ -25,6 +25,7 @@ KNOWN_GUARDS = (
     "reveal",
     "reveal-content",
     "reveal-walk",
+    "reveal-walk-onward",  # 4.C 1.21.0, 4.E 1.11.0: RC counts the onward Tabs
     "drawn-past-wait",
 )
 _FILENAME = re.compile(r"^(?P<id>[0-9]+[a-z])-(?P<short>[a-z0-9-]+)\.md$")

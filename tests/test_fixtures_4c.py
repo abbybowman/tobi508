@@ -97,6 +97,12 @@ EXPECTED: dict[str, dict] = {
     "f45-menu-panel-traps": {"outcome": "FAIL", "rows": ["M12"], "not": ["RC"]},
     # 1.20.0 (#135 H-08): a form a plain button shows is opened and walked;
     # once shown, Tab only moves between its field and its button.
+    # 1.21.0 (#135; Abby 2026-11-28): options Tab reaches only after other
+    # stops (round 3's SDE "All"), reached by the onward Tabs: no trap, RC
+    # lets the PASS stand. The near miss: once in the list, Tab loops between
+    # its options; no probes on that load yet, so a person looks.
+    "f56-menu-options-reached-late": {"outcome": "PASS", "rows": [], "not": ["RC"]},
+    "f57-menu-options-reached-late-loop": {"outcome": "NEEDS_REVIEW", "rows": []},
     # J2: nothing needs filling in before focus may move on.
     "f55-form-behind-plain-button-traps": {
         "outcome": "FAIL",
@@ -106,11 +112,11 @@ EXPECTED: dict[str, dict] = {
     "f46-menu-panel-escape": {"outcome": "PASS", "rows": ["M3"], "not": ["RC"]},
     "f47-menu-opens-plain": {"outcome": "PASS", "rows": [], "not": ["RC", "RV"]},
     "f48-modal-dialog-escape": {"outcome": "PASS", "rows": ["M3"], "not": ["RC"]},
-    "f49-panel-unreached-control": {
-        "outcome": "NEEDS_REVIEW",
-        "rows": [],
-        "page": ["RC"],
-    },
+    # 1.21.0 (#135, Abby 2026-11-28): the footer link the menu also shows is
+    # reached by the onward Tabs, after the rest of the page; no trap, so RC
+    # lets the PASS stand (4.D and 5.D, which do not read the onward Tabs,
+    # still hold it).
+    "f49-panel-unreached-control": {"outcome": "PASS", "rows": [], "not": ["RC"]},
     "f50-trigger-opens-nothing": {
         "outcome": "NEEDS_REVIEW",
         "rows": [],

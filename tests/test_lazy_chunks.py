@@ -186,8 +186,11 @@ def test_the_specs_that_press_keys_or_type_declare_the_guard():
     # 4.B and 5.F-5.H add nothing.
     want = {t: ("unrecorded-code",) for t in GUARDED}
     want |= {
-        t: ("unrecorded-code", "reveal", "reveal-walk")
-        for t in ("4.A", "4.C", "4.D", "4.E", "5.D")
+        t: ("unrecorded-code", "reveal", "reveal-walk") for t in ("4.A", "4.D", "5.D")
+    }
+    # 4.C 1.21.0 and 4.E 1.11.0 (#135): RC counts the onward Tabs too.
+    want |= {
+        t: ("unrecorded-code", "reveal", "reveal-walk-onward") for t in ("4.C", "4.E")
     }
     want["4.F"] = ("unrecorded-code", "reveal")
     # Row WL (#134): a load still drawing when its wait ended decides

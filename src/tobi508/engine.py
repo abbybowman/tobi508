@@ -199,19 +199,23 @@ def apply_guards(
     # RC narrowed (`reveal-walk`): for a test
     # whose walk goes through opened content, only the opened content the
     # walk did not reach holds a PASS. A trigger not opened or read is RV's.
-    if "reveal-walk" in guards and f.outcome is Outcome.PASS and rv.get("not_walked"):
+    key = "not_walked_onward" if "reveal-walk-onward" in guards else "not_walked"
+    if (
+        ("reveal-walk" in guards or "reveal-walk-onward" in guards)
+        and f.outcome is Outcome.PASS
+        and rv.get(key)
+    ):
         f.outcome = Outcome.NEEDS_REVIEW
         f.rows = [*f.rows, "RC"]
         f.summary = (
             f"{REVIEW_HEAD} The page has menus or sections that open to show "
             "more controls, and the Tab key did not reach every control inside "
-            f"some of them ({_names(rv['not_walked'])}), so a person needs to "
+            f"some of them ({_names(rv[key])}), so a person needs to "
             "check what they hold."
         )
         f.note = TEST_NOT_PERFORMED_NOTE
         f.rationale += (
-            f" Guard RC: {len(rv['not_walked'])} opened section(s) were not "
-            "walked to the end."
+            f" Guard RC: {len(rv[key])} opened section(s) were not walked to the end."
         )
     return _count_guard(f, report, state, count)
 
