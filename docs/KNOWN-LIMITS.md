@@ -80,13 +80,19 @@ re-testing): confirm and remove, or remove the mark.
   what opened (`opened.py`, step 6g), 4.D pictures it (4.D 1.13.0,
   step 15; a menu that closes when focus leaves it gives no before
   picture, so its items go to the judge), and 5.D fills the fields in it
-  (5.D 1.13.0, step 15). Not opened: a form behind a button
-  with no ARIA marker (H-08; its hidden fields keep 5.A to 5.H at NEEDS
-  REVIEW through guard CN, and so does an editable text area). 4.A and
-  4.C to 4.F do not see the controls inside such a form, so on a page
-  whose only form opens from a plain button they can PASS (read, not
-  run). 4.A and 4.F read opened content since 4.A 1.21.0 and 4.F 1.16.0
-  (step 15, [#135](https://github.com/abbybowman/tobi508/issues/135)).
+  (5.D 1.13.0, step 15). 4.A and 4.F read opened content since 4.A
+  1.21.0 and 4.F 1.16.0 (step 15, [#135](https://github.com/abbybowman/tobi508/issues/135)).
+  A form behind a plain button (no ARIA marker) is opened too since
+  #135 H-08 (4.A 1.22.0, 4.C 1.20.0, 4.D 1.14.0, 4.E 1.10.0, 4.F 1.17.0,
+  5.A 1.17.0, 5.B 1.15.0, 5.C 1.17.0, 5.D 1.14.0): guard CN's sweep finds
+  the button that shows it, and that button is opened as a menu is. Not
+  opened: a plain button that shows something other than a form field
+  (links, text), and one that is not a Tab stop (4.A's pointer scan finds
+  it; the other tests hold a PASS, guard RV). On a page with more than 40
+  things to press the sweep does not run, so a hidden form no menu showed
+  holds a PASS too. 5.F and 5.G do not read opened content: guard CN
+  keeps them at NEEDS REVIEW there, and an editable text area is not
+  read by any test.
 - **Guard CN matches hidden fields by their place in the page:** a page
   that rebuilds its elements when a section opens can make a field that
   was read look unread, so a test is NEEDS REVIEW when it need not be.

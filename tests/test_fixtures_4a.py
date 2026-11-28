@@ -227,6 +227,14 @@ EXPECTED: dict[str, dict] = {
         "outcome": "NEEDS_REVIEW",
         "rows": ["M8r", "M8r"],
     },
+    # 1.22.0 (#135 H-08): a form a plain button shows (no ARIA marker) is
+    # opened like a menu: its controls are reached, so 4.A decides on them.
+    "f50-form-behind-plain-button": {"outcome": "PASS", "rows": []},
+    # The near miss: the form's Subscribe answers the mouse only.
+    "f51-form-behind-plain-button-mouse-only-submit": {
+        "outcome": "FAIL",
+        "rows": ["M10"],
+    },
 }
 
 ACT = {

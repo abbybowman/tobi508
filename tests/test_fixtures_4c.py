@@ -95,6 +95,14 @@ EXPECTED: dict[str, dict] = {
     # behind it are not held by guard RC; a link the walk did not reach outside
     # a non-modal panel holds RC, and a trigger that opens nothing holds RV.
     "f45-menu-panel-traps": {"outcome": "FAIL", "rows": ["M12"], "not": ["RC"]},
+    # 1.20.0 (#135 H-08): a form a plain button shows is opened and walked;
+    # once shown, Tab only moves between its field and its button.
+    # J2: nothing needs filling in before focus may move on.
+    "f55-form-behind-plain-button-traps": {
+        "outcome": "FAIL",
+        "rows": ["M12"],
+        "j2": {"gate": "no", "fields": []},
+    },
     "f46-menu-panel-escape": {"outcome": "PASS", "rows": ["M3"], "not": ["RC"]},
     "f47-menu-opens-plain": {"outcome": "PASS", "rows": [], "not": ["RC", "RV"]},
     "f48-modal-dialog-escape": {"outcome": "PASS", "rows": ["M3"], "not": ["RC"]},

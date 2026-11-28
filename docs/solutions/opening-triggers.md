@@ -48,6 +48,15 @@
   reachable, that Enter and Space did nothing, and that Space's "effect"
   was the open list re-setting its class on each scroll step. Pages can
   reuse ids (two `#button-basic` there): select by more than the id.
+- **A form behind a plain button (#135 H-08):** guard CN's sweep
+  (`hidden.py` step 1b) already clicked every opener and saw which hidden
+  fields appeared; it only lacked *which* button. Recording the opener
+  (`opened_by`) and opening it as a reveal trigger (`plain_openers`,
+  `open_more`) gave the walk, 4.A, 5.D's fill and ANDI the form for free,
+  and guard RV holds one that could not be opened. Run the sweep's step 1b
+  alone (`openers_only`) when no 5.x test is selected: its 15 s watch is
+  5.x's. Check a twin on `main` before trusting a PASS fixture: a form
+  never opened PASSes too.
 - **Name what a person sees:** sentences name an element by its visible
   text, with what a screen reader hears when that differs (`reveal.named`;
   the "All" button is heard as "All All", its icon's alt beside the word).

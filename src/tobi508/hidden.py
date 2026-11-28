@@ -200,6 +200,12 @@ class HiddenCheck(BaseModel):
     why_not: str = ""  # plain words, when it did not run or decided nothing
     never_shown: list[str] = Field(default_factory=list)  # paths
     shown_by: dict[str, str] = Field(default_factory=dict)  # path -> step
+    # Step 1b: the opener (path, top document) whose press first showed each
+    # field. reveal.py opens these as triggers (#135 H-08): a plain button
+    # that shows a form.
+    opened_by: dict[str, str] = Field(default_factory=dict)  # field -> opener
+    # Fields no trigger of the reveal pass showed (what step 1b looked for).
+    after_triggers: list[str] = Field(default_factory=list)
     kept: dict[str, str] = Field(default_factory=dict)  # path -> why counted
     seconds: float = 0.0
 
@@ -215,12 +221,17 @@ def _reveal_complete(rv: Any) -> str:
     return ""
 
 
-async def check(ctx: Any, hidden_paths: list[str], rv: Any) -> HiddenCheck:
-    """Steps 1 to 3 on the inventory's hidden-field paths. Never raises."""
+async def check(
+    ctx: Any, hidden_paths: list[str], rv: Any, openers_only: bool = False
+) -> HiddenCheck:
+    """Steps 1 to 3 on the inventory's hidden-field paths. Never raises.
+    `openers_only`: step 1 alone, for a run whose tests need only the
+    buttons that show a form (4.A, 4.C-4.F; #135 H-08), not which fields
+    are hidden from everyone."""
     t0 = time.monotonic()
     out = HiddenCheck()
     try:
-        await _check(ctx, list(dict.fromkeys(hidden_paths)), rv, out)
+        await _check(ctx, list(dict.fromkeys(hidden_paths)), rv, out, openers_only)
     except Exception as exc:  # anything unexpected: every field stays counted
         out.never_shown = []
         out.why_not = f"the check failed ({type(exc).__name__})"
@@ -228,7 +239,9 @@ async def check(ctx: Any, hidden_paths: list[str], rv: Any) -> HiddenCheck:
     return out
 
 
-async def _check(ctx: Any, paths: list[str], rv: Any, out: HiddenCheck) -> None:
+async def _check(
+    ctx: Any, paths: list[str], rv: Any, out: HiddenCheck, openers_only: bool = False
+) -> None:
     why = _reveal_complete(rv)
     if why:
         out.why_not = why
@@ -240,6 +253,7 @@ async def _check(ctx: Any, paths: list[str], rv: Any, out: HiddenCheck) -> None:
             if p in left:
                 left.discard(p)
                 out.shown_by[p] = f'opening "{t.name or "a control"}"'
+    out.after_triggers = sorted(left)
     if not left:
         return
     # 1b. Press every opener, not only the reveal pass's triggers: a plain
@@ -249,7 +263,7 @@ async def _check(ctx: Any, paths: list[str], rv: Any, out: HiddenCheck) -> None:
         out.ran = False
         out.why_not = out.why_not or "not everything that could show a field was tried"
         return
-    if not left:
+    if not left or openers_only:
         return
     # 2. Wait and scroll.
     context, page = await ctx.new_page()
@@ -326,6 +340,7 @@ async def _press_openers(ctx: Any, left: set[str], out: HiddenCheck) -> bool:
             for q in shown:
                 left.discard(q)
                 out.shown_by[q] = "pressing a button or link"
+                out.opened_by[q] = p
         return True
     finally:
         await context.close()
@@ -390,13 +405,13 @@ async def _sweep(
 
 
 async def bounded(
-    ctx: Any, hidden_paths: list[str], rv: Any, hard: float
+    ctx: Any, hidden_paths: list[str], rv: Any, hard: float, openers_only: bool = False
 ) -> HiddenCheck:
     """`check` within `hard` seconds (monotonic deadline)."""
     left = hard - time.monotonic()
     if left <= 0:
         return HiddenCheck(why_not="there was no time left in this run")
     try:
-        return await asyncio.wait_for(check(ctx, hidden_paths, rv), left)
+        return await asyncio.wait_for(check(ctx, hidden_paths, rv, openers_only), left)
     except TimeoutError:
         return HiddenCheck(why_not="there was no time left in this run")

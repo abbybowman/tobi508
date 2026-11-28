@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F42 Topics</title></head><body>
+<main><h1>Topics</h1>
+<ul>
+<li><button type="button" class="t">Topic 1</button></li>
+<li><button type="button" class="t">Topic 2</button></li>
+<li><button type="button" class="t">Topic 3</button></li>
+<li><button type="button" class="t">Topic 4</button></li>
+<li><button type="button" class="t">Topic 5</button></li>
+<li><button type="button" class="t">Topic 6</button></li>
+<li><button type="button" class="t">Topic 7</button></li>
+<li><button type="button" class="t">Topic 8</button></li>
+<li><button type="button" class="t">Topic 9</button></li>
+<li><button type="button" class="t">Topic 10</button></li>
+<li><button type="button" class="t">Topic 11</button></li>
+<li><button type="button" class="t">Topic 12</button></li>
+<li><button type="button" class="t">Topic 13</button></li>
+<li><button type="button" class="t">Topic 14</button></li>
+<li><button type="button" class="t">Topic 15</button></li>
+<li><button type="button" class="t">Topic 16</button></li>
+<li><button type="button" class="t">Topic 17</button></li>
+<li><button type="button" class="t">Topic 18</button></li>
+<li><button type="button" class="t">Topic 19</button></li>
+<li><button type="button" class="t">Topic 20</button></li>
+<li><button type="button" class="t">Topic 21</button></li>
+<li><button type="button" class="t">Topic 22</button></li>
+<li><button type="button" class="t">Topic 23</button></li>
+<li><button type="button" class="t">Topic 24</button></li>
+<li><button type="button" class="t">Topic 25</button></li>
+<li><button type="button" class="t">Topic 26</button></li>
+<li><button type="button" class="t">Topic 27</button></li>
+<li><button type="button" class="t">Topic 28</button></li>
+<li><button type="button" class="t">Topic 29</button></li>
+<li><button type="button" class="t">Topic 30</button></li>
+<li><button type="button" class="t">Topic 31</button></li>
+<li><button type="button" class="t">Topic 32</button></li>
+<li><button type="button" class="t">Topic 33</button></li>
+<li><button type="button" class="t">Topic 34</button></li>
+<li><button type="button" class="t">Topic 35</button></li>
+<li><button type="button" class="t">Topic 36</button></li>
+<li><button type="button" class="t">Topic 37</button></li>
+<li><button type="button" class="t">Topic 38</button></li>
+<li><button type="button" class="t">Topic 39</button></li>
+<li><button type="button" class="t">Topic 40</button></li>
+<li><button type="button" class="t">Topic 41</button></li>
+</ul>
+<p><button id="open" type="button">Sign up for updates</button></p>
+<div id="panel" hidden><form onsubmit="return false"><label for="m">Email</label> <input id="m" type="email" name="m"> <button>Subscribe</button></form></div>
+<p id="out"></p></main>
+<script>
+for (const b of document.querySelectorAll(".t")) b.addEventListener("click", () => { document.getElementById("out").textContent = b.textContent; });
+document.getElementById("open").addEventListener("click", () => { document.getElementById("panel").hidden = false; });
+</script></body></html>

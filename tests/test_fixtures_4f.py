@@ -147,6 +147,23 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M4", "M4"],
         "says": "keyboard access (TT 4.A) reports it",
     },
+    # 1.17.0 (#135 H-08): a form a plain button shows is opened like a
+    # menu. Tab goes from the button into the form: in order.
+    "f40-form-behind-plain-button-in-order": {"outcome": "PASS"},
+    # The near miss: the form sits at the end of the page, so Tab reaches it
+    # only after every other link (F85).
+    "f41-form-behind-plain-button-reached-late": {
+        "outcome": "FAIL",
+        "choice": "does_not_preserve",
+        "signals": {"S6"},
+    },
+    # More things to press than the sweep tries: the button that shows the
+    # form is not found, so a PASS is held (guard RV).
+    "f42-form-behind-button-too-many-openers": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M4"],
+        "says": "hidden until something on the page shows them",
+    },
     "f14-backward-order-differs": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",

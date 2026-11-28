@@ -9,7 +9,10 @@ collapsed control (`aria-expanded` false, a closed `<summary>`), one with
 `aria-haspopup`, one that names a region in `aria-controls` that is hidden, or
 a tab that is not the selected one. Form fields (including the parts of a
 native date input) are not triggers. Nor are the controls of a video or audio
-element's built-in player (the browser's, not the page's). A plain button with no such hint is not a trigger.
+element's built-in player (the browser's, not the page's). A plain button with no
+such hint is not a trigger here; one that shows a hidden form field is found
+by hidden.py's sweep and opened after these (`plain_openers`, `open_more`;
+#135 H-08).
 Each is opened on its own fresh load: focus is put on it directly and Enter is
 pressed (a click when Enter did nothing). What was not visible before and is
 now is what it opened. When the opened content holds sets of check boxes or
@@ -52,6 +55,10 @@ NAVIGATED = "navigated"
 NOT_FOUND = "not_found"  # could not be found or focused again
 ERROR = "error"
 NOT_TRIED = "not_tried"  # over the cap or out of time
+
+# Why a plain opener is a trigger (#135 H-08): pressing it showed a form
+# field that was hidden (hidden.py step 1b), though it carries no marker.
+SHOWS_FORM = "shows-form"
 
 # Plain words for each reason a trigger was not opened (the evidence and the
 # guard's sentence use them).
@@ -195,6 +202,12 @@ class Reveal(BaseModel):
     triggers: list[Opened] = Field(default_factory=list)
     over_cap: int = 0
     incomplete: list[str] = Field(default_factory=list)
+    # #135 H-08: form fields hidden on load that no trigger showed, when what
+    # shows them could not be found (hidden.py's step 1b could not try every
+    # button, or the button is not a Tab stop): why, in plain words. Guard RV
+    # holds a PASS for it, as for a trigger not opened.
+    forms_unopened: str = ""
+    forms_unopened_n: int = 0
 
     def summary(self) -> dict[str, Any]:
         """What the guards read (Report.reveal)."""
@@ -210,6 +223,12 @@ class Reveal(BaseModel):
                 [{"name": f"{self.over_cap} more", "why": WHY[NOT_TRIED]}]
                 if self.over_cap
                 else []
+            ),
+            # Kept apart from not_opened: guard RV says it in its own words.
+            "forms_unopened": (
+                {"fields": self.forms_unopened_n, "why": self.forms_unopened}
+                if self.forms_unopened
+                else None
             ),
             "read_failed": [
                 t.name or t.css_path
@@ -462,6 +481,58 @@ async def collect(ctx, walk, hooks: list | None = None) -> Reveal:
     with ANDI, and up to two options of each opened set are chosen."""
     trigs = triggers(walk)
     out = Reveal(over_cap=max(0, len(trigs) - MAX_TRIGGERS))
+    for n, (stop, why) in enumerate(trigs[:MAX_TRIGGERS], 1):
+        await _open_one(ctx, walk, out, n, stop, why, hooks)
+    if out.over_cap:
+        out.incomplete.append(
+            f"The page has {len(trigs)} things that open; only the first "
+            f"{MAX_TRIGGERS} were opened."
+        )
+    return out
+
+
+def plain_openers(walk, rv: Reveal, opener_paths: list[str]) -> list[Any]:
+    """The walk's stops (top document) at the openers hidden.py's step 1b
+    found showing a hidden form field (#135 H-08): plain buttons and links,
+    with no marker that says they open something. One already opened as a
+    trigger is left out; the order is the Tab order."""
+    have = {(tuple(t.frame_chain), t.css_path) for t in rv.triggers}
+    want = set(opener_paths)
+    seen: set[str] = set()
+    out = []
+    for step in walk.p1.steps:
+        st = step.stop
+        if st.kind != "element" or st.unresolved or st.path_key in seen:
+            continue
+        if st.frame_chain or st.css_path not in want:
+            continue
+        if ((), st.css_path) in have:
+            continue
+        seen.add(st.path_key)
+        out.append(st)
+    return out
+
+
+async def open_more(ctx, walk, rv: Reveal, stops: list[Any], hooks=None) -> None:
+    """Open the plain openers (`plain_openers`) as triggers of `rv`, after
+    the ones `collect` opened, within the same cap: each is opened, walked,
+    read and filled as any trigger is, and one not opened holds a PASS
+    (guard RV)."""
+    room = max(0, MAX_TRIGGERS - len(rv.triggers))
+    if len(stops) > room:
+        rv.over_cap += len(stops) - room
+        rv.incomplete.append(
+            f"{len(stops) - room} button(s) that show a form were not opened "
+            f"(over the limit of {MAX_TRIGGERS})."
+        )
+    for stop in stops[:room]:
+        await _open_one(ctx, walk, rv, len(rv.triggers) + 1, stop, [SHOWS_FORM], hooks)
+
+
+async def _open_one(ctx, walk, out: Reveal, n: int, stop, why, hooks) -> None:
+    """Open one trigger on a fresh load, record what it showed (in `out`),
+    walk it for the tests that read opened content, and read its opened
+    states for 5.A-5.C."""
     read = labels.wanted(ctx)
     # The Tab walk through opened content, for the tests that read it.
     # 5.D fills the fields it reached (pass FO, 5.D 1.13.0); 4.A and 4.F
@@ -469,134 +540,127 @@ async def collect(ctx, walk, hooks: list | None = None) -> Reveal:
     walking = bool({"4.A", "4.C", "4.D", "4.E", "4.F", "5.D"} & set(ctx.selected))
     onward = bool({"4.A", "4.F"} & set(ctx.selected))
     cap = int(getattr(walk, "stops", 0) or 0) + 3
-    for n, (stop, why) in enumerate(trigs[:MAX_TRIGGERS], 1):
-        rec = Opened(
-            n=n,
-            name=(stop.name or "")[:80],
-            role=stop.role,
-            tag=stop.tag,
-            css_path=stop.css_path or "",
-            frame_chain=list(stop.frame_chain),
-            why=why,
-            controls=getattr(stop, "controls", None),
+    rec = Opened(
+        n=n,
+        name=(stop.name or "")[:80],
+        role=stop.role,
+        tag=stop.tag,
+        css_path=stop.css_path or "",
+        frame_chain=list(stop.frame_chain),
+        why=why,
+        controls=getattr(stop, "controls", None),
+    )
+    out.triggers.append(rec)
+    if ctx.out_of_time():
+        rec.status, rec.reason = NOT_TRIED, WHY[NOT_TRIED]
+        return
+    s = None
+    try:
+        s, info = await _open_to(
+            ctx, stop, hooks=hooks if walking else None, tag=f"O{n}"
         )
-        out.triggers.append(rec)
-        if ctx.out_of_time():
-            rec.status, rec.reason = NOT_TRIED, WHY[NOT_TRIED]
-            continue
-        s = None
+        if "status" in info:
+            rec.status = info["status"]
+            rec.reason = WHY.get(rec.status, "")
+            return
+        rec.by = info["by"]
+        rec.text = info.get("text", "")
+        rec.new_elements, rec.new_focusable, rec.new_fields = _counts(info)
+        rec.new_field_paths = _top_fields(info["new"], info["after"])
+        rec.dialog = bool(info["dialog"])
+        if not (info["new"] or info["dialog"] or info["flipped"]):
+            rec.status, rec.reason = NOTHING, WHY[NOTHING]
+            return
+        rec.status = OPENED
+        if rec.controls:
+            rec.in_region = await _in_region(s, info["new"], rec.controls)
+        sets = await _sets(s, info["new"]) if read else []
         try:
-            s, info = await _open_to(
-                ctx, stop, hooks=hooks if walking else None, tag=f"O{n}"
+            shot = ctx.shots / f"reveal-{n}.png"
+            ctx.shots.mkdir(parents=True, exist_ok=True)
+            await screenshot(s.page, path=str(shot), animations="disabled")
+            rec.picture = shot.resolve().relative_to(ctx.rel.resolve()).as_posix()
+        except Exception:
+            pass
+        new_foc = [k for k in info["new"] if info["after"][k][0]]
+        if walking and new_foc and not read:
+            # Nothing reads this load after the walk: walk it here.
+            rec.walked = await opened.walk(
+                s,
+                info["new"],
+                new_foc,
+                stop.path_key,
+                rec.by,
+                True,
+                ctx.deadline,
+                ctx.quiet_ms,
             )
-            if "status" in info:
-                rec.status = info["status"]
-                rec.reason = WHY.get(rec.status, "")
+            await _after_walk(s)
+        if read:
+            # Last on this session: ANDI changes the page.
+            rec.read = await labels.read_revealed(
+                ctx, s, f'press Enter on "{rec.name or "the control"}"'
+            )
+    except Exception as exc:
+        rec.status, rec.reason = ERROR, f"{WHY[ERROR]} ({type(exc).__name__})"
+        return
+    finally:
+        if s is not None:
+            await s.close()
+    if walking and read and rec.status == OPENED and rec.new_focusable:
+        # ANDI changed the load it read: the walk opens its own.
+        rec.walked = await _walk_own_load(ctx, stop, rec, hooks, f"O{n}")
+    if onward and rec.walked is not None and opened.needs_onward(rec.walked):
+        await _onward(ctx, stop, rec, hooks, f"C{n}", cap)
+    if not read or rec.status != OPENED:
+        return
+    # Options: choosing one can add controls (Home's filter adds a remove
+    # button for each choice), so each set is chosen from on its own fresh
+    # load, two options together, and the page read once after.
+    for st in sets[:MAX_SETS]:
+        opts = [
+            Option(
+                set_label=st.get("label", ""),
+                label=o["label"],
+                css_path=o["css"],
+            )
+            for o in st["options"][:MAX_OPTIONS]
+        ]
+        rec.options += opts
+        if ctx.out_of_time():
+            break
+        s2 = None
+        try:
+            s2, info2 = await _open_to(
+                ctx, stop, [(st["chain"], o.css_path) for o in opts]
+            )
+            if "status" in info2 or not info2.get("chosen"):
                 continue
-            rec.by = info["by"]
-            rec.text = info.get("text", "")
-            rec.new_elements, rec.new_focusable, rec.new_fields = _counts(info)
-            rec.new_field_paths = _top_fields(info["new"], info["after"])
-            rec.dialog = bool(info["dialog"])
-            if not (info["new"] or info["dialog"] or info["flipped"]):
-                rec.status, rec.reason = NOTHING, WHY[NOTHING]
-                continue
-            rec.status = OPENED
-            if rec.controls:
-                rec.in_region = await _in_region(s, info["new"], rec.controls)
-            sets = await _sets(s, info["new"]) if read else []
-            try:
-                shot = ctx.shots / f"reveal-{n}.png"
-                ctx.shots.mkdir(parents=True, exist_ok=True)
-                await screenshot(s.page, path=str(shot), animations="disabled")
-                rec.picture = shot.resolve().relative_to(ctx.rel.resolve()).as_posix()
-            except Exception:
-                pass
-            new_foc = [k for k in info["new"] if info["after"][k][0]]
-            if walking and new_foc and not read:
-                # Nothing reads this load after the walk: walk it here.
-                rec.walked = await opened.walk(
-                    s,
-                    info["new"],
-                    new_foc,
-                    stop.path_key,
-                    rec.by,
-                    True,
-                    ctx.deadline,
-                    ctx.quiet_ms,
+            gained_keys = set(info2["after_choice"]) - set(info2["after"])
+            gained = len(gained_keys)
+            rec.new_field_paths += [
+                p
+                for p in _top_fields(list(gained_keys), info2["after_choice"])
+                if p not in rec.new_field_paths
+            ]
+            for o in opts:
+                o.chosen = True
+                o.new_elements = gained  # of the set's choices together
+            read_ok = bool(
+                await labels.read_revealed(
+                    ctx,
+                    s2,
+                    f'press Enter on "{rec.name or "the control"}", then '
+                    "Space on " + " and ".join(f'"{o.label}"' for o in opts),
                 )
-                await _after_walk(s)
-            if read:
-                # Last on this session: ANDI changes the page.
-                rec.read = await labels.read_revealed(
-                    ctx, s, f'press Enter on "{rec.name or "the control"}"'
-                )
-        except Exception as exc:
-            rec.status, rec.reason = ERROR, f"{WHY[ERROR]} ({type(exc).__name__})"
+            )
+            for o in opts:
+                o.read = read_ok
+        except Exception:
             continue
         finally:
-            if s is not None:
-                await s.close()
-        if walking and read and rec.status == OPENED and rec.new_focusable:
-            # ANDI changed the load it read: the walk opens its own.
-            rec.walked = await _walk_own_load(ctx, stop, rec, hooks, f"O{n}")
-        if onward and rec.walked is not None and opened.needs_onward(rec.walked):
-            await _onward(ctx, stop, rec, hooks, f"C{n}", cap)
-        if not read or rec.status != OPENED:
-            continue
-        # Options: choosing one can add controls (Home's filter adds a remove
-        # button for each choice), so each set is chosen from on its own fresh
-        # load, two options together, and the page read once after.
-        for st in sets[:MAX_SETS]:
-            opts = [
-                Option(
-                    set_label=st.get("label", ""),
-                    label=o["label"],
-                    css_path=o["css"],
-                )
-                for o in st["options"][:MAX_OPTIONS]
-            ]
-            rec.options += opts
-            if ctx.out_of_time():
-                break
-            s2 = None
-            try:
-                s2, info2 = await _open_to(
-                    ctx, stop, [(st["chain"], o.css_path) for o in opts]
-                )
-                if "status" in info2 or not info2.get("chosen"):
-                    continue
-                gained_keys = set(info2["after_choice"]) - set(info2["after"])
-                gained = len(gained_keys)
-                rec.new_field_paths += [
-                    p
-                    for p in _top_fields(list(gained_keys), info2["after_choice"])
-                    if p not in rec.new_field_paths
-                ]
-                for o in opts:
-                    o.chosen = True
-                    o.new_elements = gained  # of the set's choices together
-                read_ok = bool(
-                    await labels.read_revealed(
-                        ctx,
-                        s2,
-                        f'press Enter on "{rec.name or "the control"}", then '
-                        "Space on " + " and ".join(f'"{o.label}"' for o in opts),
-                    )
-                )
-                for o in opts:
-                    o.read = read_ok
-            except Exception:
-                continue
-            finally:
-                if s2 is not None:
-                    await s2.close()
-    if out.over_cap:
-        out.incomplete.append(
-            f"The page has {len(trigs)} things that open; only the first "
-            f"{MAX_TRIGGERS} were opened."
-        )
-    return out
+            if s2 is not None:
+                await s2.close()
 
 
 async def _after_walk(s: Session) -> None:

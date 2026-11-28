@@ -162,6 +162,20 @@ def apply_guards(
             )
             f.note = TEST_NOT_PERFORMED_NOTE
             f.rationale += " Guard RV: something that opens was not opened or read."
+    # RV, a form behind a plain button (#135 H-08): hidden form fields that
+    # no trigger showed, and what shows them was not found.
+    fu = rv.get("forms_unopened") if rv else None
+    if "reveal" in guards and f.outcome is Outcome.PASS and fu:
+        n = fu["fields"]
+        f.outcome = Outcome.NEEDS_REVIEW
+        f.rows = [*f.rows, "RV"]
+        f.summary = (
+            f"{REVIEW_HEAD} The page has {n} form field{'s' if n != 1 else ''} "
+            "hidden until something on the page shows them, and what shows "
+            f"them could not be found ({fu['why']}), so they were not checked."
+        )
+        f.note = TEST_NOT_PERFORMED_NOTE
+        f.rationale += " Guard RV: a hidden form whose opener was not found."
     # RC (`reveal-content`): opened content holds things this test checks,
     # and the keyboard walk and the fields' fill do not go through opened
     # content until phase 2 and 3 of fix 9b are built.

@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F41 Updates</title>
+<style>#panel { position: absolute; top: 110px; left: 8px; background: #fff; border: 1px solid #333; padding: 6px; }</style></head><body>
+<nav aria-label="Site"><a href="#about">About</a> <a href="#contact">Contact</a></nav>
+<main><h1>Updates</h1>
+<p><button id="open" type="button">Sign up for updates</button></p>
+<p><a href="#news">News</a> <a href="#events">Events</a> <a href="#jobs">Jobs</a></p>
+</main>
+<footer><a href="#privacy">Privacy</a></footer>
+<div id="panel" hidden><form onsubmit="return false"><label for="m">Email</label> <input id="m" type="email" name="m"> <button>Subscribe</button></form></div>
+<script>
+// The form is drawn under its button but sits at the end of the page, so Tab
+// reaches it only after every other link (F85).
+document.getElementById("open").addEventListener("click", () => { document.getElementById("panel").hidden = false; });
+</script></body></html>

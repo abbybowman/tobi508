@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F51 Updates</title>
+<style>.send { cursor: pointer; border: 1px solid #333; padding: 4px; display: inline-block; }</style></head><body>
+<nav aria-label="Site"><a href="#about">About</a> <a href="#contact">Contact</a></nav>
+<main><h1>Updates</h1>
+<p><button id="open" type="button">Sign up for updates</button></p>
+<div id="panel" hidden><form onsubmit="return false"><label for="m">Email</label> <input id="m" type="email" name="m">
+<div class="send" role="button" tabindex="0">Subscribe</div></form></div>
+<p id="out"></p></main>
+<script>
+document.getElementById("open").addEventListener("click", () => { document.getElementById("panel").hidden = false; });
+// Subscribe answers the mouse only: Enter and Space do nothing.
+document.querySelector(".send").addEventListener("click", () => { document.getElementById("out").textContent = "Thanks, you are signed up."; });
+</script></body></html>
