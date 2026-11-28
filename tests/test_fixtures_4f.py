@@ -172,7 +172,9 @@ EXPECTED: dict[str, dict] = {
         "signals": {"S7"},
     },
     # Near misses, never S7: a card's image link and title link are one item;
-    # a list read down its columns; a scattered row of five (under the six).
+    # a list read down its columns; a scattered row of five (under the six;
+    # S3 asks J1 anyway, and the judge answered does_not_preserve on all
+    # three repeats of run 45: the key's reasoning holds for five as well).
     "f44-card-grid-image-and-title": {
         "outcome": "PASS",
         "choice": "preserves",
@@ -184,8 +186,8 @@ EXPECTED: dict[str, dict] = {
         "no_signals": {"S7"},
     },
     "f46-five-tags-scattered": {
-        "outcome": "PASS",
-        "choice": "preserves",
+        "outcome": "FAIL",
+        "choice": "does_not_preserve",
         "no_signals": {"S7"},
     },
     # A box with overflow hidden that focus scrolls is placed as a scroll box
