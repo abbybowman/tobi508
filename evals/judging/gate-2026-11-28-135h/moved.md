@@ -59,3 +59,25 @@ Now: agree 158, false_fail 4, missed_fail 1, needs_review 50, not_scored 390, ot
 | p10 | 5.C | Pass |  | None (needs_review; A3 G3) | Pass (agree; c1:M5 c2:M5 c3:M5 c4:M5 c5:M5 G4) |
 | p10 | 9.B | Pass | Consistent with other pages within the Science Discovery Engine microsite | None (needs_review; A2 G1) | Pass (agree; A4 p9:N6 G4) |
 
+## Round 1
+
+Loaded live: none (every page from the freeze)
+
+Now: agree 85, false_fail 5, needs_review 63, not_scored 396
+
+| Page | Test | Key | Key's comment | Gate 9c (verdict, rows) | Now (verdict, rows) |
+| --- | --- | --- | --- | --- | --- |
+| p01 | 2.C | None |  | None (not_scored; A2 G1) | Fail (not_scored; A5 r1:K3/E1 G2) |
+| p01 | 2.D | None |  | None (not_scored; A1 2.C-A2 G1) | Fail (not_scored; A3 r1:N5 G2) |
+| p02 | 4.D | Pass |  | None (needs_review; A3 G4 RC) | Pass (agree; o35:M6 o36:M6 o37:M6 o38:M6 o39:M6 G4) |
+| p03 | 4.D | Pass |  | None (needs_review; A3 G4 RC) | Pass (agree; o35:M6 o36:M6 o37:M6 o38:M6 o39:M6 G4) |
+| p04 | 4.C | Pass |  | None (needs_review; A3 G4 RC) | Pass (agree; A3 G4) |
+| p04 | 4.E | Pass |  | None (needs_review; A3 G4 RC) | Pass (agree; A3 G4) |
+| p05 | 4.C | Pass |  | None (needs_review; A3 G3) | Pass (agree; A3 G4) |
+| p06 | 4.A | Pass |  | None (needs_review; A3 G3) | Fail (false_fail; x2:M8 x3:M8 x4:M8 x5:M8 t35:M11 G2) |
+| p06 | 4.F | Pass |  | Pass (agree; A4 G5) | Fail (false_fail; r4:M4 r7:M4 r8:M4 r9:M9[S6] r10:M4 G2) |
+| p07 | 4.F | Pass |  | Pass (agree; A4 G5) | None (needs_review; o1:M9[S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S3] r1:M4 r2:M4 r3:M4 r4:M4 G3) |
+| p08 | 4.A | Pass |  | None (needs_review; A3 G3) | Pass (agree; A3 G4) |
+| p09 | 19.A | Pass | Reachable from site search and content links on KSC History pages (e.g. https://www.nasa.gov/kennedy/kennedy-space-center-history/). | None (needs_review; W1 W9 W2 G3) | Pass (agree; A5 W1 W2 G2) |
+| p09 | 4.A | Pass |  | None (needs_review; A3 G3) | Pass (agree; A3 G4) |
+
