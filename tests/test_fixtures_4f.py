@@ -421,3 +421,46 @@ def test_j1_is_shown_every_element_a_signal_names_past_60():
     )
     (q2,) = t4f.questions_for(short, [])
     assert len(q2.input["order"]) == 30 and "jump in n" not in q2.question
+
+
+# 1.20.0 (#135 follow-up; gate 2026-11-28-135h, round 1's Artemis III): a
+# model's J1 answer whose reasons hedge is unsure (M9); a sure one decides; a
+# person's answer is taken as given.
+@pytest.mark.parametrize(
+    ("choice", "reasons", "by", "row"),
+    [
+        (
+            "does_not_preserve",
+            "The order is confusing, but I am not certain.",
+            "model",
+            "M9",
+        ),
+        (
+            "does_not_preserve",
+            "The address fields are split by the checkboxes.",
+            "model",
+            "M6",
+        ),
+        ("preserves", "Probably fine: the columns are independent.", "model", "M9"),
+        ("preserves", "Two independent columns, read in either order.", "model", "M7"),
+        ("does_not_matter", "These icons may be in any order; maybe.", "model", "M9"),
+        (
+            "does_not_preserve",
+            "Not certain, but I tabbed it: the steps are out of order.",
+            "human",
+            "M6",
+        ),
+    ],
+)
+def test_hedged_j1_is_unsure(choice, reasons, by, row):
+    from tobi508.engine import first_match
+
+    sig = {"code": "S3", "at": "#a", "words": "focus jumps back up the page"}
+    inst = t4f.Inst4F(
+        id="o1",
+        kind="O",
+        label="the page",
+        signals=[sig],
+        j1={"choice": choice, "reasons": reasons, "decided_by": by},
+    )
+    assert first_match(t4f.INSTANCE_ROWS, inst).id == row

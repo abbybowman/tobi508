@@ -1248,6 +1248,20 @@ def apply_answers(st: State4F, report) -> None:
 
 # ── Rules ────────────────────────────────────────────────────────────────────
 
+
+def _j1(i: Inst4F, choice: str) -> bool:
+    """J1 answered `choice`, and, when a model answered, with reasons that do
+    not hedge (1.20.0; 4.A's Terms, hedged reasons): round 1's Artemis III,
+    "does not preserve" with "The order is confusing, but I am not certain".
+    A person's answer is theirs as given."""
+    from tobi508.judgment import hedged
+
+    j = i.j1 or {}
+    if j.get("choice") != choice:
+        return False
+    return j.get("decided_by") == "human" or not hedged(j.get("reasons"))
+
+
 APPLICABILITY = [
     Row(
         "A1",
@@ -1291,19 +1305,19 @@ INSTANCE_ROWS = [
     # M5: signals, so J1 decides (M6-M9).
     Row(
         "M6",
-        lambda i: (i.j1 or {}).get("choice") == "does_not_preserve",
+        lambda i: _j1(i, "does_not_preserve"),
         Outcome.FAIL,
         "p. 23 ER 1-2",
     ),
     Row(
         "M7",
-        lambda i: (i.j1 or {}).get("choice") == "preserves",
+        lambda i: _j1(i, "preserves"),
         Outcome.PASS,
         "p. 23 ER 1-2",
     ),
     Row(
         "M8",
-        lambda i: (i.j1 or {}).get("choice") == "does_not_matter",
+        lambda i: _j1(i, "does_not_matter"),
         Outcome.DNA,
         "p. 23 Note 2",
     ),

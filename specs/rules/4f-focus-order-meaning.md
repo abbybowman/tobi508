@@ -1,7 +1,7 @@
 ---
 tt_test: 4.F
 tt_name: 2.4.3-focus-order-meaning
-spec_version: 1.19.0
+spec_version: 1.20.0
 guards: unrecorded-code, reveal, drawn-past-wait
 count: focusable@dna
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -104,10 +104,12 @@ The tool gives each page one 4.F outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 | M3 | D: focus stays in the dialog both ways (or leaves only for the browser's own controls) | PASS | p. 23 HtT 3 |
 | M4 | O or R: no signal | PASS (focus follows the document order, which follows the reading order, both ways) | p. 23 ER 1–2; G59, C27 |
 | M5 | O or R: one or more signals | Ask J1 (M6–M9) | p. 23 HtT 2 |
-| M6 | J1 = does not preserve | FAIL | p. 23 ER 1–2 |
-| M7 | J1 = preserves | PASS | p. 23 ER 1–2 |
-| M8 | J1 = does not matter | DOES NOT APPLY | p. 23 Note 2 |
-| M9 | J1 = unsure, or not answered yet | NEEDS REVIEW | Spec rule |
+| M6 | J1 = does not preserve, with reasons that are not *hedged* (1.20.0) | FAIL | p. 23 ER 1–2 |
+| M7 | J1 = preserves, with reasons that are not *hedged* (1.20.0) | PASS | p. 23 ER 1–2 |
+| M8 | J1 = does not matter, with reasons that are not *hedged* (1.20.0) | DOES NOT APPLY | p. 23 Note 2 |
+| M9 | J1 = unsure, or not answered yet, or answered with *hedged* reasons (1.20.0) | NEEDS REVIEW | Spec rule |
+
+**Hedged reasons** (1.20.0; #135 follow-up, Abby approved 2026-11-29; gate 2026-11-28-135h, round 1's Artemis III rerun after the fixes, key Pass). A model's J1 answer whose reasons are *hedged* (the words listed in [4a-keyboard-access.md](4a-keyboard-access.md), Terms, hedged reasons; `judgment.HEDGES`) is treated as unsure (M9): the rubric already asks for unsure whenever the evidence does not settle it, and a reason that says it is not certain has not settled it. The YouTube player's controls (Play video in the middle, then the controls along the video's top edge) raised S3; J1 answered does not preserve with "The order is confusing, but I am not certain", where gate 9c had answered preserves and gate 2026-11-23-135e unsure. Careful testers can differ on such an order, so it goes to a person. A person's answer (`decided_by` human) is taken as given. Measured before the change: of 225 saved 4.F J1 answers in judge eval runs 44, 45 and 48 none is hedged with a decided choice, and of the gate's 26 only that one, so no answer the eval scores right moves.
 
 **Who decides.** Whether an order makes sense is a call a careful tester makes by looking, and most cases are clear (two independent columns, navigation after main content). The calling agent decides them, and only answers *unsure* that go to a person (M9). Every decision is explained in the finding, and a person's answer overrides the agent's (`tobi_answer_questions` with decided_by "human"; tool renamed in 1.1.1). This is the exception CLAUDE.md principle 8 allows for spec-designated look-and-decide questions.
 
