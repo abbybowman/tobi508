@@ -216,6 +216,14 @@ EXPECTED: dict[str, dict] = {
         "5.B": {"outcome": "FAIL"},
         "5.C": {"outcome": "PASS", "rows": ["M5"]},
     },
+    # #137 (5.A 1.18.0): on a page that scrolls smoothly, pass L scrolls at
+    # once, so its read and picture of a field far down agree (round 3's FITS
+    # verifier: the checkbox's own label read as not shown, the picture taken
+    # of the file button above it).
+    "f66-smooth-scroll-checkbox-in-label": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2"]},
+        "5.C": {"outcome": "PASS", "rows": ["M5", "M5"]},
+    },
     # f51's twin for 5.C: the text above the field is not its name.
     "f53-frame-other-site-unnamed": {
         "5.A": {"outcome": "PASS", "rows": ["M4"], "answers": labeled("Email address")},

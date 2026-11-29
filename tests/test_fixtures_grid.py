@@ -133,7 +133,10 @@ def _frame_cells() -> dict[str, Cell]:
         # (5.A, 5.C 1.11.0; part D): both fields are labelled.
         "5.A": passes("5a/f52-frame-other-site-placeholder-only.html"),
         "5.B": nr(),
-        "5.C": passes("5a/f53-frame-other-site-unnamed.html"),
+        # 5.C 1.18.0 (#137 step 37): the page's sentence above the frame is
+        # read beside its fields, so J1 asks whether their names are
+        # complete; no answers in the grid.
+        "5.C": nr(),
         "5.D": passes("5d/f09-field-in-iframe.html"),
         # Part D, 8b (5.F 1.10.0, 5.G 1.8.0, 5.H 1.8.0): pass E reads the form
         # in its frame; it checks nothing and is a plain contact form.

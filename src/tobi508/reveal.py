@@ -113,7 +113,7 @@ FOCUS_FN = (
   const el = find(css);
   if (!el || !vis(el)) return { found: false };
   if (!peek) {  // peek: read it where it is, focus left where it was
-    el.scrollIntoView({ block: 'center', inline: 'center' });
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     el.focus({ preventScroll: true });
   }
   const r = el.getBoundingClientRect();

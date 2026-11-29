@@ -229,7 +229,7 @@ FOCUS_JS = (
   const els = window.__a11yLabelEls || [];
   const el = els[i];
   if (!el) return null;
-  el.scrollIntoView({ block: 'center', inline: 'nearest' });
+  el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
   try { el.focus({ preventScroll: true }); } catch (e) {}
   const vw = innerWidth, vh = innerHeight;
   // A checkbox or radio button the page's style hides and draws itself
@@ -241,7 +241,7 @@ FOCUS_JS = (
   if (isOpt(el) && (!shown(el) || off(el.getBoundingClientRect()))) {
     const lab = Array.from(el.labels || []).find((l) => shown(l));
     if (lab) {
-      lab.scrollIntoView({ block: 'center', inline: 'nearest' });
+      lab.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       if (!off(lab.getBoundingClientRect())) anchor = lab;
     }
   }

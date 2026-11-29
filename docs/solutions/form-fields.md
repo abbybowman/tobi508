@@ -88,3 +88,15 @@ one-time listener to the field from the window capture listener; it runs
 after the page's own listeners there and records `defaultPrevented`
 (`null` when propagation was stopped, counted as not shown). Fixture
 `5f/f15-cancelled-browser-message.html`.
+
+## A page that scrolls smoothly moves after the read (#137, 2026-11-29)
+
+`html { scroll-behavior: smooth }` (the Drupal sites of round 3) turns every
+`scrollIntoView` into an animation: a rect read right after it is where the
+element was, and a screenshot taken a moment later shows where it went. Pass L
+read the FITS verifier's checkbox label as not shown and pictured the file
+button above it. Every `scrollIntoView` in `src/` now passes
+`behavior: 'instant'`, which overrides the page's CSS. Fixture
+`5a/f66-smooth-scroll-checkbox-in-label` (NEEDS REVIEW before, PASS after). A
+new scroll call must do the same; `grep -rn "scrollIntoView(" src/ | grep -v
+instant` should print nothing.
