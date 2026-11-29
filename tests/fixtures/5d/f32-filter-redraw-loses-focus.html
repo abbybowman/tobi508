@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F32 Filters</title></head><body>
+<h1>Stories</h1>
+<form id="filters" onsubmit="return false"><fieldset><legend>Filters</legend><div id="boxes"></div></fieldset></form>
+<ul id="feed"></ul>
+<p><a href="#top">Back to top</a></p>
+<script>
+// Leaving a box just changed draws the filters and the card feed again; the element Tab
+// moved to is replaced, so focus falls to the page.
+const state = {earth: false, sun: false};
+const cards = {earth: ["Ice sheets", "Clouds"], sun: ["Solar wind", "Flares"]};
+function draw() {
+  const box = document.getElementById("boxes");
+  box.innerHTML = Object.keys(state).map((k) =>
+    `<div><input type="checkbox" id="${k}" data-k="${k}"${state[k] ? " checked" : ""}> <label for="${k}">${k === "earth" ? "Earth" : "Sun"}</label></div>`
+  ).join("");
+  for (const b of box.querySelectorAll("input")) {
+    b.addEventListener("change", () => { state[b.dataset.k] = b.checked; b.dataset.changed = "1"; });
+    b.addEventListener("blur", () => { if (b.dataset.changed) setTimeout(draw, 0); });
+  }
+  const on = Object.keys(state).filter((k) => state[k]);
+  const show = (on.length ? on : Object.keys(state)).flatMap((k) => cards[k]);
+  document.getElementById("feed").innerHTML = show.map((t) => `<li>${t}</li>`).join("");
+}
+draw();
+</script>
+</body></html>

@@ -314,9 +314,16 @@ re-testing): confirm and remove, or remove the mark.
   is often unsure, so many cells wait for a person.
 - **5.D:** after a retry, a submission that navigates away reads as
   navigation (only the wording differs); a jump forward past a field
-  after Tab-away is not detected; on a filter whose request the
-  recording lacks, focus landing on the field's own label reads as a
-  move (round 3's blog: a false FAIL; step 35b, [#137](https://github.com/abbybowman/tobi508/issues/137)). `FIELD_MAX` (40) and
+  after Tab-away is not detected. A field whose request the recording
+  lacks (a filter that asks the server for its list) is left for a
+  person (M16, 5.D 1.15.0, #137 step 35b): the replay cannot show what
+  the answer would have done, so round 3's blog filters are NEEDS
+  REVIEW, not PASS. Only same-host fetch and XHR requests count; one to
+  another host is not read. "The same field drawn again" is a field of
+  the same kind and name in the same frame, so focus moved to another
+  field with the same name reads as no move. Focus lost to the page
+  after a redraw is left for a person when J2 says content only (M17;
+  round 2's SVS filters). `FIELD_MAX` (40) and
   `FIELD_SECONDS` (1.1 s) are not calibrated on real pages. Fields
   inside a menu or section that opens are filled (pass FO, 5.D 1.13.0,
   #135); what 4.C's walk did not reach there still leaves it NEEDS

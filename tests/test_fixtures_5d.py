@@ -156,6 +156,34 @@ EXPECTED: dict[str, dict] = {
     # H-11: leaving the field only changes the #fragment: not a change of
     # context (before: reported as a navigation, J1 asked, FAIL on "not told").
     "f22-hash-change-on-blur": {"outcome": "PASS", "rows": []},
+    # #137 step 35b (5.D 1.15.0). A filter whose request the recording cannot
+    # answer shows the site's error and moves focus: what the answer would
+    # have done is unknown (M16). Round 3's blog filters.
+    "f29-filter-request-unanswered": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M16", "M16"],
+    },
+    # Focus on the field's own wrapper, or on the same field drawn again, is
+    # not a move: the change is the content's (M11 on J2's answer).
+    "f30-focus-on-own-wrapper": {
+        "outcome": "PASS",
+        "rows": ["M11", "M11"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    "f31-focus-on-same-field-redrawn": {
+        "outcome": "PASS",
+        "rows": ["M11", "M11"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    # The filters and the feed drawn again replace the element Tab went to:
+    # focus falls to the page, which is not focus moved to another control
+    # (M17, a person looks). Round 2's SVS home. Leaving the last box goes to
+    # the link after the filters, which the draw keeps: M11.
+    "f32-filter-redraw-loses-focus": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M11", "M17"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
 }
 HELPERS = {"f01-other", "f09-frame", "f20-frame"}
 # Pages from other tests: no form fields at all. A small page: row A1 does

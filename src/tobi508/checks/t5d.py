@@ -98,6 +98,23 @@ BEFORE_FN = """function (fieldCss) {
   return !!(f.compareDocumentPosition(this) & Node.DOCUMENT_POSITION_PRECEDING);
 }"""
 
+# Is `this` (where focus landed) the field's own label, or a wrapper that
+# holds only the field and its label (5.D 1.15.0, #137 step 35b)? Focus there
+# has not moved to anything else.
+OWN_SPOT_FN = """function (fieldCss) {
+  const doc = this.ownerDocument;
+  let f = null;
+  try { f = doc.querySelector(fieldCss); } catch (e) {}
+  if (!f || f === this) return null;
+  if (f.labels && Array.from(f.labels).includes(this)) return "own_label";
+  if (!this.contains(f)) return null;
+  const others = this.querySelectorAll("input,select,textarea,button,a[href],[tabindex]");
+  for (const o of others) if (o !== f && !(f.labels && Array.from(f.labels).includes(o))) return null;
+  const norm = (t) => (t || "").replace(/\\s+/g, " ").trim().toLowerCase();
+  const own = norm(Array.from(f.labels || []).map((l) => l.textContent).join(" "));
+  return norm(this.textContent) === own ? "wrapper" : null;
+}"""
+
 # ── Questions ────────────────────────────────────────────────────────────────
 
 J1_QUESTION = (
@@ -178,6 +195,12 @@ class Attempt(BaseModel):
     focus_moved_on_complete: dict[str, Any] | None = None
     focus_after_leave: dict[str, Any] | None = None
     leave_expected: bool | None = None
+    # Where focus landed when it was not where expected but has not moved to
+    # anything else (1.15.0): "own_label", "wrapper", "redrawn" (the same
+    # field drawn again), or "lost" (focus fell to the page after the page
+    # redrew). `complete_landed`: the same, for focus during completion.
+    landed: str | None = None
+    complete_landed: str | None = None
     # Which read of where focus landed counted: "immediate" (after the
     # Tab's settle; the 1,000 ms read found it in the same place) or
     # "after_wait" (the 1,000 ms read found it somewhere else: a handler that
@@ -343,10 +366,12 @@ async def _attempt(
             for k in group:
                 await press(k)
 
-        e = await observe(s, ctx.quiet_ms, act, f.path_key, submits=True)
+        e = await observe(s, ctx.quiet_ms, act, f.path_key, submits=True, requests=True)
         a.complete.append(e)
         now = await _read(s)
-        if not _own(info, now):
+        if not _own(info, now) and not a.complete_landed:
+            a.complete_landed = await _landed_own(s, f, now)
+        if not _own(info, now) and not a.complete_landed:
             a.focus_moved_on_complete = {
                 "kind": now.kind,
                 "css_path": now.css_path,
@@ -365,6 +390,7 @@ async def _attempt(
                     lambda: s.page.keyboard.press("ArrowUp"),
                     f.path_key,
                     submits=True,
+                    requests=True,
                 )
                 a.complete.append(e2)
                 a.keys = a.keys + ["ArrowUp"]
@@ -386,7 +412,9 @@ async def _attempt(
                 await s.page.keyboard.press("Tab")
 
         # The completion's noise window just ran: reuse it for leaving.
-        a.leave = await observe(s, ctx.quiet_ms, leave, None, submits=True, noise_ms=0)
+        a.leave = await observe(
+            s, ctx.quiet_ms, leave, None, submits=True, noise_ms=0, requests=True
+        )
         if a.complete:
             a.leave.noise = max(e.noise for e in a.complete)
         if not _mechanical(a.leave):
@@ -420,6 +448,16 @@ async def _attempt(
                 "disabled": land.disabled,
             }
             a.leave_expected = await _expected(s, f, land)
+            if a.leave_expected is False:
+                if a.leave_read == "immediate":
+                    a.landed = await _landed_own(s, f, land)
+                if a.landed is None and land.kind == "BODY":
+                    if (a.leave and a.leave.mutations) or a.outside_changed:
+                        # The page redrew and focus fell to it: a change of
+                        # content for J2 to read (TC10.C-3-fail-1 replaces the
+                        # form), never a move to another control.
+                        a.landed = "lost"
+                        a.outside_changed = True
             back = await reader.call(cur, FIELD_FN)  # the field, after leaving
             if back is not None:
                 # A date reads back in ISO form, not as typed.
@@ -501,6 +539,20 @@ async def _expected(s: Session, f: Field5D, land: Stop) -> bool:
     return bool(got)
 
 
+async def _landed_own(s: Session, f: Field5D, land: Stop) -> str | None:
+    """Focus is on the field's own label or wrapper, or on the same field
+    drawn again (1.15.0): it has not moved to anything else."""
+    if land.kind != "element" or land.frame_chain != f.frame_chain:
+        return None
+    if f.css_path:
+        got = await s.traversal.reader.call(land, OWN_SPOT_FN, [f.css_path])
+        if got:
+            return got
+    if land.control == f.control and f.name and _norm(land.name or "") == _norm(f.name):
+        return "redrawn"
+    return None
+
+
 def _mechanical(e: Effect | None) -> bool:
     return bool(e) and bool(
         {"navigation", "frame_navigation", "new_page", "submit"} & set(e.kinds)
@@ -520,7 +572,7 @@ def change_of(inst: Inst5D) -> str | None:
         return "navigation"
     if "new_page" in kinds:
         return "new_page"
-    if a.focus_moved_on_complete or a.leave_expected is False:
+    if a.focus_moved_on_complete or (a.leave_expected is False and a.landed is None):
         return "focus"
     if a.outside_changed or "dialog" in kinds:
         return "content"
@@ -533,6 +585,27 @@ def _unreliable(inst: Inst5D) -> bool:
         return True
     effects = [*a.complete, *([a.leave] if a.leave else [])]
     return change_of(inst) == "content" and any(e.unreliable for e in effects)
+
+
+def unanswered(inst: Inst5D) -> list[str]:
+    """Requests the page sent while the field was filled in or left that the
+    recording could not answer (1.15.0, row M16)."""
+    a = inst.last
+    if a is None:
+        return []
+    effects = [*a.complete, *([a.leave] if a.leave else [])]
+    return [u for e in effects for u in e.unanswered]
+
+
+def _unknown(inst: Inst5D) -> bool:
+    """Row M16: the page asked for an answer the recording lacks, so what the
+    change would have been cannot be read, and no question is asked."""
+    return change_of(inst) in ("focus", "content") and bool(unanswered(inst))
+
+
+def _lost(inst: Inst5D) -> bool:
+    a = inst.last
+    return bool(a and a.landed == "lost")
 
 
 async def _session_for(
@@ -633,6 +706,8 @@ def _revealed(
         return
     if land.get("path_key") in known | {f.path_key for f in fields}:
         return
+    if inst.last and inst.last.landed == "redrawn":
+        return  # the same field drawn again, not a field it revealed (1.15.0)
     f = fields[i]
     fields.insert(
         i + 1,
@@ -880,7 +955,7 @@ def _field_input(inst: Inst5D) -> dict[str, Any]:
 
 def _j1_change(inst: Inst5D) -> str | None:
     """The change J1 asks about, in plain words; None when J1 is not asked."""
-    if not inst.arrived or inst.unreliable or _unreliable(inst):
+    if not inst.arrived or inst.unreliable or _unreliable(inst) or _unknown(inst):
         return None
     ch = change_of(inst)
     if ch is None:
@@ -968,7 +1043,7 @@ def questions_for(st: State5D, evidence_refs: list[str]) -> list[OpenQuestion]:
     base = evidence_refs[0].rsplit("/evidence/", 1)[0] if evidence_refs else ""
     groups = {g[0].id: g for g in j1_groups(st)}
     for inst in st.instances:
-        if not inst.arrived or inst.unreliable or _unreliable(inst):
+        if not inst.arrived or inst.unreliable or _unreliable(inst) or _unknown(inst):
             continue
         ch = change_of(inst)
         a = inst.last
@@ -1104,6 +1179,12 @@ INSTANCE_ROWS = [
         Outcome.NEEDS_REVIEW,
         "Spec rule",
     ),
+    Row(
+        "M16",
+        _unknown,
+        Outcome.NEEDS_REVIEW,
+        "Spec rule: the recording cannot answer the page's request",
+    ),
     Row("M2", _no_completion, Outcome.NEEDS_REVIEW, "Spec rule"),
     Row(
         "M3",
@@ -1135,6 +1216,12 @@ INSTANCE_ROWS = [
         ),
         Outcome.NEEDS_REVIEW,
         "Spec rule: a change over most of the window, or modal, is not content only",
+    ),
+    Row(
+        "M17",
+        lambda i: change_of(i) == "content" and _j2(i) == "content_only" and _lost(i),
+        Outcome.NEEDS_REVIEW,
+        "Spec rule: focus lost to the page when it redrew",
     ),
     Row(
         "M11",
@@ -1212,6 +1299,8 @@ def _sentence(inst: Inst5D, rid: str) -> str:
     words = CHANGE_WORDS.get(ch or "", "something changed")
     return {
         "M1": f"Something happened when we filled in {fl} that we could not read reliably. Please check it: load the page and {keys[0].lower()}{keys[1:]}.",
+        "M16": f"Filling in {fl} asks the site for something our copy of the page does not have, so what the page would do then could not be seen. Please check it: load the page and {keys[0].lower()}{keys[1:]}.",
+        "M17": f"Filling in {fl} and tabbing away redraws part of the page, and keyboard focus is lost instead of moving on. Please check whether that disorients the user: load the page and {keys[0].lower()}{keys[1:]}.",
         "M2": f"We could not change {fl} with the keyboard, so we could not check it. Please try it by hand.",
         "M3": f"{fl} did not accept the value we tried; a question about a value it accepts is still open.",
         "J1?": f"When we filled in {fl}, {words}; a question about it is still open. {see}",

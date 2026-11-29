@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F29 Filters</title></head><body>
+<h1>Stories</h1>
+<form id="filters" onsubmit="return false">
+<fieldset><legend>Topic</legend>
+<div class="item" id="w-earth"><input type="checkbox" id="earth" name="topic" value="earth"> <label for="earth">Earth (8)</label></div>
+<div class="item" id="w-sun"><input type="checkbox" id="sun" name="topic2" value="sun"> <label for="sun">Sun (4)</label></div>
+</fieldset>
+</form>
+<div id="msgs"></div>
+<ul id="results"><li>First story</li><li>Second story</li></ul>
+<p><a href="#top">Back to top</a></p>
+<script>
+// Each box asks the server for the filtered list. When the request fails,
+// the site shows its error banner and puts focus on the box's wrapper.
+for (const box of document.querySelectorAll("#filters input")) {
+  box.addEventListener("change", () => {
+    const wrap = box.closest(".item");
+    fetch("/filter-api/list?topic=" + box.value)
+      .then((r) => r.text())
+      .then((t) => { document.getElementById("results").innerHTML = t; })
+      .catch(() => {
+        const p = document.createElement("p");
+        p.setAttribute("role", "alert");
+        p.textContent = "An error occurred while loading the list.";
+        document.getElementById("msgs").append(p);
+        wrap.tabIndex = -1;
+        wrap.focus();
+      });
+  });
+}
+</script>
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F30 Filters</title></head><body>
+<h1>Stories</h1>
+<form id="filters" onsubmit="return false">
+<fieldset><legend>Topic</legend>
+<div class="item"><input type="checkbox" id="earth" name="earth"> <label for="earth">Earth</label></div>
+<div class="item"><input type="checkbox" id="sun" name="sun"> <label for="sun">Sun</label></div>
+</fieldset>
+</form>
+<p id="count">Showing 12 stories.</p>
+<p><a href="#top">Back to top</a></p>
+<script>
+// The list is filtered in the page, and leaving a box just changed puts focus back on
+// the box's own wrapper (no request, nothing else focused).
+const n = {earth: 5, sun: 3};
+for (const box of document.querySelectorAll("#filters input")) {
+  box.addEventListener("change", () => {
+    box.dataset.changed = "1";
+    let c = 12;
+    for (const b of document.querySelectorAll("#filters input")) if (b.checked) c -= n[b.id];
+    document.getElementById("count").textContent = "Showing " + c + " stories.";
+  });
+  box.addEventListener("blur", () => {
+    if (!box.dataset.changed) return;
+    delete box.dataset.changed;
+    const wrap = box.closest(".item");
+    wrap.tabIndex = -1;
+    wrap.focus();
+  });
+}
+</script>
+</body></html>
