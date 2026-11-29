@@ -59,6 +59,36 @@ Now: agree 158, false_fail 4, missed_fail 1, needs_review 50, not_scored 390, ot
 | p10 | 5.C | Pass |  | None (needs_review; A3 G3) | Pass (agree; c1:M5 c2:M5 c3:M5 c4:M5 c5:M5 G4) |
 | p10 | 9.B | Pass | Consistent with other pages within the Science Discovery Engine microsite | None (needs_review; A2 G1) | Pass (agree; A4 p9:N6 G4) |
 
+## Round 2
+
+Loaded live: none (every page from the freeze)
+
+Now: agree 140, false_fail 6, needs_review 72, not_scored 390, other 2
+
+| Page | Test | Key | Key's comment | Gate 9c (verdict, rows) | Now (verdict, rows) |
+| --- | --- | --- | --- | --- | --- |
+| p01 | 4.A | Pass |  | Fail (false_fail; A3 G2) | Fail (agree; to32:M11 to33:M11 to34:M11 to35:M11 to36:M11 G2) |
+| p01 | 4.F | Pass |  | None (needs_review; A4 G3) | Pass (agree; o1:M7[S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S3,S4] r1:M4 r2:M4 r3:M4 r4:M4 G5) |
+| p01 | 5.D | Pass | Although activating or deactivating card filters does immediately update the content in the card feed, this is an expected change for controls clearly marked Fi | None (needs_review; A3 G4 RC) | Fail (false_fail; f1032:M9 f1033:M9 f1034:M9 f1035:M9 f1036:M9 G2) |
+| p02 | 4.A | Pass |  | None (needs_review; A3 G3) | Pass (agree; t58:M11 t61:M11 t75:M11 t77:M11 t78:M11 G4) |
+| p02 | 4.F | Pass |  | Fail (false_fail; A4 G2) | Pass (agree; A4 o1:M4 r1:M4 G5) |
+| p02 | 5.D | Pass | Only field on page is site search, which does not initiate a change of context when just typing. | None (needs_review; A3 G4 RC) | Pass (agree; A3 G4) |
+| p03 | 9.C | Pass |  | Pass (agree; A4 G5) | None (needs_review; p9-25:C1 p9-26:C1 p9-27:C1 p9-28:C1 p9-29:C1 G3) |
+| p04 | 4.F | Pass |  | None (needs_review; A4 G3) | Pass (agree; A4 o1:M7[S3] G5) |
+| p05 | 19.A | Pass | CILAB homepage can be reached from linked card near bottom of homepage, as well as in the "top nav" of the CILAB subpages (like https://svs.gsfc.nasa.gov/cilab/ | Fail (false_fail; W1 W6 W3 G4) | Pass (agree; A5 W1 W6 G2) |
+| p06 | 4.D | Pass |  | Fail (false_fail; A3 G2) | None (needs_review; o37:M4 o38:M9 o39:M9 o40:M9 o41:M9 G3) |
+| p06 | 4.F | Pass |  | None (needs_review; A4 G3) | Pass (agree; r11:M4 r12:M4 r13:M4 r14:M4 r15:M4 G5) |
+| p06 | 9.C | Pass |  | Pass (agree; A4 G5) | None (needs_review; p9-37:C1 p9-38:C1 p9-39:C1 p9-40:C1 p9-41:C1 G3) |
+| p07 | 4.A | Pass | Videos can be played and all (valid) controls work. | None (needs_review; A3 G3) | Fail (false_fail; t61:M11 t62:M11 t63:M11 t64:M11 t65:M11 G2) |
+| p07 | 4.F | Pass |  | None (needs_review; A4 G3) | Pass (agree; r3:M4 r4:M4 r5:M4 r6:M4 r7:M4 G5) |
+| p07 | 9.C | Pass |  | None (needs_review; A4 G3) | Pass (agree; p9-36:C1 p9-37:C1 p9-38:C1 p9-39:C1 p9-40:C1 G5) |
+| p08 | 3.A | Does Not Apply |  | Does Not Apply (agree; A4) | Not Tested (other; A2 s1:F2) |
+| p08 | 4.D | Pass |  | Fail (false_fail; A3 G2) | None (needs_review; d27:M4 d28:M6 d29:M6 d30:M4 WK G3) |
+| p08 | 4.F | Pass |  | Fail (false_fail; A4 G2) | None (needs_review; A4 o1:M4 G3) |
+| p09 | 4.F | Pass |  | None (needs_review; A4 G3) | Fail (false_fail; A4 o1:M6[S3,S3] r1:M4 G2) |
+| p09 | 5.D | Fail | Checking a box does update the visual, but it doesn't reload the page or change where focus is, and the instructions say "Click to select" so it's expected. | None (needs_review; A3 G4 RC) | Pass (agree; A3 G4) |
+| p10 | 4.F | Pass |  | None (needs_review; A4 G3) | Pass (agree; o1:M4 r1:M4 r2:M4 r3:M4 r4:M4 G5) |
+
 ## Round 1
 
 Loaded live: none (every page from the freeze)
