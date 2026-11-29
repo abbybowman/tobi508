@@ -231,6 +231,15 @@ EXPECTED: dict[str, dict] = {
         "choice": "unsure",
         "signals": {"S3"},
     },
+    # 1.21.0 (round 1's Artemis III rerun): the pop-up opens as the menu
+    # does, so it counts among what the opening showed; measured against the
+    # region the button names (aria-controls), it is not the menu: M1.
+    "f52-menu-and-popup-open-together": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M1", "M4"],
+        "says": "a pop-up that the page opened by itself",
+        "choice": "does_not_preserve",
+    },
     "f14-backward-order-differs": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",

@@ -1275,10 +1275,19 @@ async def _read_opened(
                 "that opens was checked."
             )
             break
-        if trig.walked.diverted:
+        from tobi508.opened import stop_key
+
+        region = (
+            {stop_key(k) for k in trig.in_region}
+            if trig.controls and trig.in_region is not None
+            else None
+        )
+        if trig.walked.diverted_from(region):
             # 1.23.0: Tab went into a pop-up that opened by itself during the
             # walk (opened.py `diverted`), so what Tab did not reach in this
-            # content is not shown to be out of the keyboard's reach.
+            # content is not shown to be out of the keyboard's reach. 1.24.0:
+            # against the region the trigger names, when it names one (a
+            # pop-up shown while the menu opened is among what it showed).
             st.incomplete.append(
                 f'Tab through what "{_opener(trig)["name"]}" opens was taken '
                 "over by a pop-up that the page opened by itself, so what it "

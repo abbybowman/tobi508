@@ -254,6 +254,14 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M1"],
         "choice": NO_ALT,
     },
+    # 1.24.0 (round 1's Artemis III rerun): the pop-up opens with the menu
+    # and takes focus, so it is among what the opening showed; against the
+    # region the button names it is not the menu (was FAIL M6 M6).
+    "f54-menu-and-popup-open-together": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": [],
+        "choice": NO_ALT,
+    },
 }
 
 ACT = {

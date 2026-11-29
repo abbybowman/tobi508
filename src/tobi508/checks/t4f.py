@@ -694,10 +694,12 @@ async def _reveal_shared(ctx: RunContext, st: State4F) -> None:
                 "next_tab_is_inside": next_inside,
             },
         )
-        if w.diverted:
+        if w.diverted_from(inside):
             # 1.19.0: Tab went into a pop-up that opened by itself during the
             # walk, not one the opening showed (opened.py `diverted`): the
             # walk read the pop-up, so its order is not the trigger's (M1).
+            # 1.21.0: measured against what 4.F counts as revealed (the
+            # region the trigger names, when it names one).
             inst.unreliable = True
             inst.detail["diverted_by_popup"] = True
         if not moved_in and not next_inside:
