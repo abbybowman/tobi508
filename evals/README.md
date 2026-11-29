@@ -827,6 +827,14 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 50, 2026-11-29: 5.A 1.18.0 pictures inside a field, 5.F 1.18.0 and 5.G 1.13.0 the browser's own messages (#137 steps 29, 30), new and changed cases only
+
+Abby asked for the smaller run after the full one (122 packets) stopped on the account's usage limit before writing any answer. Fresh Sonnet agents, packets only; leak grep clean. Results: `judging/gate-2026-11-29-137/judge-eval-50/`.
+- **First pass, 15 packets: 7 of 15 match.** 5.A f62 to f64 graphic (match). 5.F: the judge read Chrome's "Please fill out this field." as described on every form, a **false PASS** on f01's two-field form (the bubble's place taken as naming the field). 5.G: Chrome's words ("Please enter a part following '@'. 'test@' is incomplete.") read as guidance, which is right: the fixtures' FAIL was a scripted guess, now PASS.
+- **Fix:** J1's rubric says where the bubble shows does not name the field; its words must ("this field" only on a one-field form, as already for a page's message). f13, f16 and f25 have one field: PASS is right.
+- **After the fix:** 5.F f01 FAIL (both empty fields not_identified; the "test@" message described, as it names the value). 5.B with 5.A alongside (`judge_eval` now keeps a case whose own test asks only once a "with" test is answered): f62 and f63 all_descriptive (magnifiers, PASS), f64 some_not_descriptive (a coffee cup, FAIL). **4 of 4 match.**
+- **Not rerun:** the other 5.A, 5.B, 5.F and 5.G cases (unchanged questions; run 49 covered 5.A to 5.C).
+
 ## Run 49, 2026-11-29: 5.A 1.18.0, 5.B 1.16.0, 5.C 1.18.0 (#137 steps 35c, 35d, 37), every 5.A, 5.B and 5.C packet
 
 New cases: 5.C f58 (an event card button whose name leaves out its own time), 5.A/5.B f59 (a checkbox the page's style hides, read from its label), f60 (a frame's field pictured in place, its words beside the frame), 5.B f61 (a button naming the setting it changes). `prepare 5.A,5.B,5.C`: 70 cases ask. Leak grep clean.

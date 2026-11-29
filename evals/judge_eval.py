@@ -293,7 +293,8 @@ def _write_packet(out: Path, case: dict, run_id: str, rnd: int, res) -> None:
     """Only what a consumer agent receives; evidence copied as local files."""
     # Neutral folder names: case names describe the expected answer.
     d = packets(out) / case["packet"] / f"round{rnd}"
-    qs = [q for q in res.open_questions if q.test_id.value == case["tt"]]
+    asking = {case["tt"], *case.get("with", [])}
+    qs = [q for q in res.open_questions if q.test_id.value in asking]
     write_packet(
         d,
         out / "runs" / run_id,
@@ -497,7 +498,10 @@ async def prepare(out: Path, only: set[str] | None = None) -> None:
                 [TestId(t) for t in c.get("with", [])] + [TestId(c["tt"])],
                 other_pages=[f"{roots[c['root']]}/{p}" for p in c.get("pages", [])],
             )
-        if [q for q in res.open_questions if q.test_id.value == c["tt"]]:
+        # A test run "with" another may ask only once that one is answered
+        # (5.B judges the picture 5.A calls a label): its questions count too.
+        asking = {c["tt"], *c.get("with", [])}
+        if [q for q in res.open_questions if q.test_id.value in asking]:
             _write_packet(out, c, res.run_id, 1, res)
             state[c["case"]] = {**c, "run_id": res.run_id, "round": 1, "status": "open"}
 
@@ -543,7 +547,8 @@ async def apply(out: Path) -> None:
             r.model_dump(mode="json") if hasattr(r, "model_dump") else r
             for r in res.rejected
         ]
-        own = [q for q in res.open_questions if q.test_id.value == c["tt"]]
+        asking = {c["tt"], *c.get("with", [])}
+        own = [q for q in res.open_questions if q.test_id.value in asking]
         if own and not rejected and c["round"] < 3:
             c["round"] += 1
             _write_packet(out, c, c["run_id"], c["round"], res)

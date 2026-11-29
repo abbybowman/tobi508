@@ -181,6 +181,7 @@ EXPECTED: dict[str, dict] = {
     # describes the field is 5.B's: an unrelated picture passes 5.A and fails
     # 5.B (f64). 5.B is read by the judge eval.
     "f62-search-box-picture-in-dark-bar": {
+        "with": ["5.A"],  # 5.B judges the picture 5.A calls graphic
         "5.A": {
             "outcome": "PASS",
             "rows": ["M4"],
@@ -192,6 +193,7 @@ EXPECTED: dict[str, dict] = {
         "5.C": {"outcome": "PASS", "rows": ["M5"]},
     },
     "f63-search-box-picture-over-it": {
+        "with": ["5.A"],  # 5.B judges the picture 5.A calls graphic
         "5.A": {
             "outcome": "PASS",
             "rows": ["M4"],
@@ -203,6 +205,7 @@ EXPECTED: dict[str, dict] = {
         "5.C": {"outcome": "PASS", "rows": ["M5"]},
     },
     "f64-search-box-unrelated-picture": {
+        "with": ["5.A"],  # 5.B judges the picture 5.A calls graphic
         "5.A": {
             "outcome": "PASS",
             "rows": ["M4"],

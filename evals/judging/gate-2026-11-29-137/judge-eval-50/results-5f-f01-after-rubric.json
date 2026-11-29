@@ -1,0 +1,50 @@
+{
+ "5.F-f01-native-validation": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_identified",
+     "reasons": "Browser bubble says only 'this field'; form has two fields, so the field is not named."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a1-f1-J1",
+    "rationale": "Browser bubble says only 'this field'; form has two fields, so the field is not named."
+   },
+   {
+    "choice": {
+     "choice": "not_identified",
+     "reasons": "Same generic browser message; two fields, no name given."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a1-f2-J1",
+    "rationale": "Same generic browser message; two fields, no name given."
+   },
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please enter a part following '@'. 'test@' is incomplete.",
+     "reasons": "Message cites the value 'test@' (unambiguous to the Email field) and says it is incomplete."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a2-f2-J1",
+    "rationale": "Message cites the value 'test@' (unambiguous to the Email field) and says it is incomplete."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:M8",
+   "a1-f2:M8",
+   "a2-f2:M6",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.F"
+ }
+}
