@@ -230,8 +230,21 @@ FOCUS_JS = (
   if (!el) return null;
   el.scrollIntoView({ block: 'center', inline: 'nearest' });
   try { el.focus({ preventScroll: true }); } catch (e) {}
-  const r = el.getBoundingClientRect();
   const vw = innerWidth, vh = innerHeight;
+  // A checkbox or radio button the page's style hides and draws itself
+  // (opacity 0, clipped, a pixel wide, off screen) is seen as its own label:
+  // its label[for] is what people see and click (5.A 1.18.0, 5.B 1.16.0;
+  // #137 step 35d, round 3's FITS verifier). Region and picture follow it.
+  let anchor = el;
+  const off = (b) => b.right <= 0 || b.bottom <= 0 || b.left >= vw || b.top >= vh;
+  if (isOpt(el) && (!shown(el) || off(el.getBoundingClientRect()))) {
+    const lab = Array.from(el.labels || []).find((l) => shown(l));
+    if (lab) {
+      lab.scrollIntoView({ block: 'center', inline: 'nearest' });
+      if (!off(lab.getBoundingClientRect())) anchor = lab;
+    }
+  }
+  const r = anchor.getBoundingClientRect();
   const reg = { l: Math.max(0, r.left - LEFT), t: Math.max(0, r.top - UP),
                 r: Math.min(vw, r.right + RIGHT), b: Math.min(vh, r.bottom + DOWN) };
   const inReg = (b) => b.right > reg.l && b.left < reg.r && b.bottom > reg.t && b.top < reg.b;
@@ -356,6 +369,7 @@ FOCUS_JS = (
   }
   return {
     focused: J.active() === el,
+    seen_as_label: anchor !== el,
     labels, nearby: near.map((x) => x.t), nearby_other: nbr.slice(0, 6),
     nearby_own: near.filter((x) => !x.g).map((x) => x.t), nearby_buttons: btns.slice(0, 6), nearby_images: imgs, icon_buttons: icons, attached_buttons: attached.slice(0, 6),
     nearby_css: css.slice(0, 6).map((x) => x.t),
@@ -433,6 +447,9 @@ class Comp(BaseModel):
     attached_buttons: list[str] = Field(default_factory=list)
     # Text drawn by CSS (::before / ::after) nearby: 5.C counts it as shown
     nearby_css: list[str] = Field(default_factory=list)
+    # A checkbox or radio button the page's style hides, pictured and read
+    # from its shown label[for] (5.A 1.18.0, 5.B 1.16.0).
+    seen_as_label: bool = False
     placeholder_shown: bool = False
     image: str | None = None
     # name, desc, group, dangers, warnings; inside a web component, which
@@ -551,6 +568,7 @@ async def read_session(
         c.icon_buttons = r.get("icon_buttons") or 0
         c.attached_buttons = r.get("attached_buttons") or []
         c.nearby_css = r.get("nearby_css") or []
+        c.seen_as_label = bool(r.get("seen_as_label"))
         if images:
             try:
                 ctx.shots.mkdir(parents=True, exist_ok=True)

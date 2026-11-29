@@ -203,9 +203,14 @@ async def run_tests(
             sent.append(
                 Answer(
                     question_id=q.question_id,
-                    choice=ChoiceAnswer(**{"reasons": "scripted test answer", **f}),
+                    choice=ChoiceAnswer(
+                        **{
+                            "reasons": "scripted test answer",
+                            **{k: v for k, v in f.items() if k != "seen"},
+                        }
+                    ),
                     rationale="scripted test answer",
-                    seen="scripted: the picture was not opened",
+                    seen=f.get("seen", "scripted: the picture was not opened"),
                 )
             )
         res = await answer_questions(settings, out.run_id, sent)

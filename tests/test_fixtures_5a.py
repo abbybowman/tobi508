@@ -64,6 +64,12 @@ EXPECTED: dict[str, dict] = {
             "answers": COMPLETE,
         },
     },
+    # #137 step 35d (5.A 1.18.0): a checkbox the page's style hides is read
+    # from its label[for]; its label is shown (M2), as the file field's.
+    "f59-styled-checkbox-label": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2"]},
+        "5.C": {"outcome": "PASS", "rows": ["M5", "M5"]},
+    },
     "f01-visually-hidden-label": {
         "5.A": {"outcome": "FAIL", "rows": ["M5"], "answers": NOT_LABELED},
         "5.C": {"outcome": "PASS", "rows": ["M5"]},

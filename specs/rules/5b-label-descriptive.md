@@ -1,7 +1,7 @@
 ---
 tt_test: 5.B
 tt_name: 2.4.6-label-descriptive
-spec_version: 1.15.0
+spec_version: 1.16.0
 guards: reveal, drawn-past-wait
 count: fields.shadow, fields.frames, fields_hidden, contenteditable, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -50,6 +50,7 @@ Each item is an instance.
 | # | Evidence pattern | Instance outcome | Source |
 | --- | --- | --- | --- |
 | J1? | Its form's J1 not answered | NEEDS REVIEW | Open question (Abby, 2026-11-02: one question per form) |
+| M5 | J1's `seen` says something it was asked about is not in the picture ("no checkbox visible", "not shown"; a negation within a few words of visible, shown, seen, appears or "in the picture", `t5b.NOT_SEEN`), whatever the choice (1.16.0; #137 step 35d) | NEEDS REVIEW: an answer that did not see an item is not settled by looking (principle 8) | Spec rule |
 | M1 | J1 = all_descriptive | PASS | p. 26 ER 1, 2 |
 | M2 | J1 = some_not_descriptive and the item is named | FAIL | p. 26 ER 1, 2; cc0f0a |
 | M3 | J1 = some_not_descriptive, valid numbers, the item not named | PASS | p. 26 ER 1, 2 |
@@ -92,7 +93,7 @@ J1 is settled by looking (CLAUDE.md principle 8); the agent answers unsure whene
 
 **Output:** `{choice: all_descriptive|some_not_descriptive|unsure, elements: [numbers], reasons}`.
 
-**Rubric.** descriptive: names what to enter or do, even in one word ("First name", "Search" next to a search box, a magnifier icon on a search button, "Name" under a visible "Billing address" heading). not descriptive: unrelated or empty of meaning ("Menu", "Info", "The sky is blue", "Field 1"), the same label on several fields with nothing visible to tell them apart, a date or number field whose required format appears only in an error message. A placeholder is not a label. A button's words beside a field say what to enter only when they name it ("Search" beside a search box); words that say only what the button does ("Submit", "Send", "OK") do not (1.6.0). A field whose only label is the picture on a button beside it (`icon_buttons_beside_it`; look at the image): descriptive when the picture is a symbol commonly understood for what to enter (a magnifier on a search box, an envelope on an email field, a calendar on a date field); not descriptive when it is unrelated to the field or names something else (a flower or a company logo on a search box, a telephone on an email field) (1.5.0). A field with no words and `label_is_a_picture` (a picture the label test found near it; look at the image) is judged the same way: descriptive when the picture is a commonly understood symbol for what to enter, not descriptive when it is unrelated, unsure when the picture does not clearly belong to the field (1.10.0). The rubric's examples are on no fixture page (docs/solutions/judge-eval.md). unsure: whenever the picture or text does not settle it.
+**Rubric.** descriptive: names what to enter or do, even in one word ("First name", "Search" next to a search box, a magnifier icon on a search button, "Name" under a visible "Billing address" heading). not descriptive: unrelated or empty of meaning ("Menu", "Info", "The sky is blue", "Field 1"), the same label on several fields with nothing visible to tell them apart, a date or number field whose required format appears only in an error message. A placeholder is not a label. A button's words beside a field say what to enter only when they name it ("Search" beside a search box); words that say only what the button does ("Submit", "Send", "OK") do not (1.6.0). A field whose only label is the picture on a button beside it (`icon_buttons_beside_it`; look at the image): descriptive when the picture is a symbol commonly understood for what to enter (a magnifier on a search box, an envelope on an email field, a calendar on a date field); not descriptive when it is unrelated to the field or names something else (a flower or a company logo on a search box, a telephone on an email field) (1.5.0). A field with no words and `label_is_a_picture` (a picture the label test found near it; look at the image) is judged the same way: descriptive when the picture is a commonly understood symbol for what to enter, not descriptive when it is unrelated, unsure when the picture does not clearly belong to the field (1.10.0). An item the pictures do not show (hidden by the page's style, cut off) is not judged by looking: the agent says so in `seen` and answers unsure unless its label text settles it (1.16.0; row M5 holds an answer that says so either way). The rubric's examples are on no fixture page (docs/solutions/judge-eval.md). unsure: whenever the picture or text does not settle it.
 
 | Example | Answer |
 | --- | --- |
@@ -114,6 +115,7 @@ J1 is settled by looking (CLAUDE.md principle 8); the agent answers unsure whene
 | A field labelled by an adjacent button ("Go") | The button's text is its near text; J1 judges it |
 | Icon-only button | Not an item itself: no visible text to judge, and pass L takes no picture of buttons (Abby, 2026-11-02). The field it sits beside, in one input group or search form, is an item judged by its picture (1.5.0) |
 | A picture near a field but outside its form (a site logo) | Not the field's label: the field is not an item (5.A FAILs it, M3) |
+| A checkbox the page's style hides and draws beside its label (round 3's FITS verifier) | Read and pictured from its label (5.A 1.18.0); its label is the one people see (1.16.0) |
 | Fields revealed by interaction | Read where 4.F or 5.D revealed them (pass L) |
 
 ## 6. What a FAIL records

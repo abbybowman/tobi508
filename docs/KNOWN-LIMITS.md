@@ -314,7 +314,14 @@ re-testing): confirm and remove, or remove the mark.
   rest of the page every control is still one group, so a button there
   joins every field there. A dropdown made of a menu button (SDE home's
   "All" category, which the key judges) is never an item. The judge
-  is often unsure, so many cells wait for a person.
+  is often unsure, so many cells wait for a person. A checkbox or radio
+  button the page's style hides is read from its shown label (5.A
+  1.18.0, #137 step 35d); a file field drawn as a button is not. J1's
+  `seen` saying an item is not in the picture holds the answer for a
+  person (M5): a word match on `seen`, so an answer that says so in other
+  words is not caught, and one that mentions something else not shown
+  ("no error message visible") is held too. 5.A's and 5.C's J1 have no
+  such check.
 - **5.D:** after a retry, a submission that navigates away reads as
   navigation (only the wording differs); a jump forward past a field
   after Tab-away is not detected. A field whose request the recording
