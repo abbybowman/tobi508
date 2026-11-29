@@ -337,7 +337,11 @@ J1_RUBRIC = (
     "whose required format appears only in an error message. A placeholder is "
     "not a label. A button's words beside a field say what to enter only when "
     'they name it ("Search" beside a search box); words that say only what '
-    'the button does ("Submit", "Send", "OK") do not. A field whose only '
+    'the button does ("Submit", "Send", "OK") do not. Words that name the '
+    'setting a control changes ("Order by:" on a button beside a list of '
+    'orders, "Show:" before a number per page) are descriptive for that '
+    "control and the list beside it: a sort or display setting needs no more. "
+    "A field whose only "
     "label is the picture on a button beside "
     "it (icon_buttons_beside_it; look at image): descriptive when the picture "
     "is a symbol commonly understood for what to enter (a magnifier on a "

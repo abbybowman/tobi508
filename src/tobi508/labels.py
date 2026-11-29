@@ -11,6 +11,7 @@ decided here (CLAUDE.md principle 2).
 
 from __future__ import annotations
 
+import json
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -450,6 +451,12 @@ class Comp(BaseModel):
     # A checkbox or radio button the page's style hides, pictured and read
     # from its shown label[for] (5.A 1.18.0, 5.B 1.16.0).
     seen_as_label: bool = False
+    # A frame field's picture was taken in the frame on its page (True), or
+    # could not be (False; no picture then); None outside frames (5.A 1.18.0).
+    pictured_in_place: bool | None = None
+    # The page's visible text beside the frame, in the picture's region;
+    # also added at the end of `nearby` (5.A 1.18.0).
+    beside_frame: list[str] = Field(default_factory=list)
     placeholder_shown: bool = False
     image: str | None = None
     # name, desc, group, dangers, warnings; inside a web component, which
@@ -677,12 +684,107 @@ async def _read_frames(ctx, s: Session, docs: list[FrameDoc], lp: LabelsPass) ->
             lp.incomplete.append(
                 f"ANDI could not run in the frame {frame_name(d.title, d.url)}."
             )
+    await _picture_in_place(ctx, docs, lp)
     if skipped:
         lp.incomplete.append(
             f"{skipped} frame{'' if skipped == 1 else 's'} could not be opened as a "
             "page of its own, so the form fields inside "
             f"{'it' if skipped == 1 else 'them'} were not checked."
         )
+
+
+# Visible text of the top document (not inside its frames) in a region of the
+# window: the words beside a frame (5.A 1.18.0). Headings are left out, as
+# FOCUS_JS leaves them out.
+BESIDE_FRAME_JS = """(function (reg) {
+  const out = [];
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    const p = n.parentElement;
+    if (!p || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'OPTION'].includes(p.tagName)) continue;
+    if (p.closest('h1,h2,h3,h4,h5,h6,[role=heading]')) continue;
+    if (!p.checkVisibility || !p.checkVisibility({ visibilityProperty: true })) continue;
+    const t = n.textContent.replace(/\\s+/g, ' ').trim();
+    if (!t) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    const b = rg.getBoundingClientRect();
+    if (!b.width) continue;
+    if (b.right > reg.l && b.left < reg.r && b.bottom > reg.t && b.top < reg.b) out.push(t);
+  }
+  return out.slice(0, 6);
+})"""
+
+
+async def _picture_in_place(ctx, docs: list[FrameDoc], lp: LabelsPass) -> None:
+    """Picture each frame field where people see it: in the frame on its page
+    (5.A 1.18.0; #137 step 37). The frame opened alone (above) is still what
+    is read, ANDI included; only the picture changes, for every frame field,
+    so the judge sees the text beside the frame whatever it then answers
+    (round 2's 4914, 5340, 5144). One fresh load of the page; a field not
+    found there keeps no picture, never the frame-alone one."""
+    from tobi508.traverse import open_session
+
+    framed = [c for c in lp.components if c.frame_chain and c.entry and c.image]
+    if not framed or ctx.out_of_time():
+        return
+    s = await open_session(ctx.new_page, ctx.quiet_ms)
+    try:
+        page = s.page
+        vw, vh = page.viewport_size["width"], page.viewport_size["height"]
+        taken: dict[str, Any] = {}
+        for c in framed:
+            fr = taken.get(c.frame_url or "")
+            if fr is None:
+                fr = next((f for f in page.frames[1:] if f.url == c.frame_url), None)
+                taken[c.frame_url or ""] = fr
+            box = None
+            if fr is not None:
+                try:
+                    h = await fr.query_selector(c.css)
+                    if h is not None:
+                        await h.scroll_into_view_if_needed(timeout=2000)
+                        await h.focus()
+                        await page.wait_for_timeout(100)
+                        box = await h.bounding_box()  # in the page's window
+                except Exception:
+                    box = None
+            if not box:
+                c.image = None
+                c.pictured_in_place = False
+                continue
+            left = max(0.0, box["x"] - LEFT)
+            top = max(0.0, box["y"] - UP)
+            right = min(float(vw), box["x"] + box["width"] + RIGHT)
+            bottom = min(float(vh), box["y"] + box["height"] + DOWN)
+            reg = {"l": left, "t": top, "r": right, "b": bottom}
+            try:
+                beside = await s.traversal.reader.evaluate_top(
+                    f"{BESIDE_FRAME_JS}({json.dumps(reg)})"
+                )
+            except Exception:
+                beside = None
+            c.beside_frame = [t for t in beside or [] if t not in c.nearby][:6]
+            c.nearby = c.nearby + c.beside_frame
+            try:
+                p = ctx.shots / f"5a-lp-{c.n}.png"
+                await screenshot(
+                    page,
+                    path=str(p),
+                    clip={
+                        "x": left,
+                        "y": top,
+                        "width": max(1.0, right - left),
+                        "height": max(1.0, bottom - top),
+                    },
+                    animations="disabled",
+                )
+                c.image = p.resolve().relative_to(ctx.rel.resolve()).as_posix()
+                c.pictured_in_place = True
+            except Exception:
+                c.image = None
+                c.pictured_in_place = False
+    finally:
+        await s.close()
 
 
 def frame_name(title: str, url: str) -> str:

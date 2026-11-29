@@ -68,6 +68,7 @@ EXPECTED: dict[str, dict] = {
     # from its label[for]; its label is shown (M2), as the file field's.
     "f59-styled-checkbox-label": {
         "5.A": {"outcome": "PASS", "rows": ["M2", "M2"]},
+        "5.B": {"outcome": "PASS"},  # the judge eval reads it
         "5.C": {"outcome": "PASS", "rows": ["M5", "M5"]},
     },
     "f01-visually-hidden-label": {
@@ -157,6 +158,22 @@ EXPECTED: dict[str, dict] = {
     "f52-frame-other-site-placeholder-only": {
         "5.A": {"outcome": "FAIL", "rows": ["M3"]},
         "5.C": {"outcome": "PASS", "rows": ["M5"]},
+    },
+    # #137 step 37 (5.A 1.18.0): the field's words are on the page beside
+    # the frame, not in it. Pictured and read in place, J1 sees them (round
+    # 2's 4914: FAIL by M3 on the frame opened alone, key Pass).
+    "f60-frame-label-beside-it": {
+        "5.A": {"outcome": "PASS", "rows": ["M4"], "answers": labeled("Mission name")},
+        "5.B": {"outcome": "PASS"},  # the judge eval reads it
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    # #137 step 37 (5.B 1.16.0): a button's words that name the setting it
+    # changes ("Arrange by:" beside a list of orders) are descriptive; round
+    # 2's search page. 5.B is read by the judge eval.
+    "f61-order-button-beside-list": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2i"]},
+        "5.B": {"outcome": "PASS"},
+        "5.C": {"outcome": "PASS", "rows": ["M5", "M5", "M5", "M5"]},
     },
     # f51's twin for 5.C: the text above the field is not its name.
     "f53-frame-other-site-unnamed": {
@@ -624,3 +641,21 @@ def test_a_name_with_visible_words_run_together_holds_them():
     assert not holds("Go", words("Google"))
     assert not holds("Name", words("Surname"))
     assert not holds("Email address", words("Emailaddr"))
+
+
+async def test_a_frame_field_is_pictured_in_place(settings, server, drafts):  # noqa: F811
+    """#137 step 37 (5.A 1.18.0): J1's picture of a frame's field is taken in
+    the frame on its page, with the page's words beside the frame in its
+    text, whatever J1 then answers (not only when it fails)."""
+    from PIL import Image
+
+    out = await run_tt_tests(
+        settings, f"{server.base}/5a/f60-frame-label-beside-it.html", [TestId.T5A]
+    )
+    [q] = [q for q in out.report.open_questions if q.question_id.endswith("-J1")]
+    assert "Mission name" in q.input["text"], q.input
+    run_dir = settings.runs_dir / out.run_id
+    rel = q.input["image_a"].split("/", 3)[-1]
+    img = Image.open(run_dir / rel).convert("RGB")
+    red = sum(1 for p in img.getdata() if p[0] > 170 and p[1] < 60 and p[2] < 70)
+    assert red > 200, red  # the page's red tag beside the frame is in it

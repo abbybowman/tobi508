@@ -72,9 +72,11 @@ re-testing): confirm and remove, or remove the mark.
 - **Web components and frames** are read by every reader and decided
   on the same rows (step 8). Not read: a closed shadow root, and a
   frame the recording lacks (PASS and DOES NOT APPLY are held,
-  `frames_missing`). A frame's fields are pictured with the frame
-  opened alone, so the judge does not see text beside the frame on the
-  page (round 2: 5.A and 5.B; step 37, [#137](https://github.com/abbybowman/tobi508/issues/137)).
+  `frames_missing`). A frame's fields are read on the frame opened
+  alone and pictured in place on the page, with the page's words beside
+  the frame added to their nearby text (5.A 1.18.0, #137 step 37). For a
+  frame inside a frame, only the top page's words are added. 4.F's J1 on
+  a frame's pop-up order (round 2 p09) still reads the frame alone.
 - **Content that opens.** Menus, tabs, accordions and filters are opened
   on a fresh load (`reveal.py`; guards RV and RC), and 4.C and 4.E walk
   what opened (`opened.py`, step 6g), 4.D pictures it (4.D 1.13.0,
