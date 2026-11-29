@@ -209,8 +209,10 @@ EXPECTED: dict[str, dict] = {
     # order (M1). F16's overlay, open from the start, is the near miss.
     "f49-menu-then-popup-opens-by-itself": {
         "outcome": "NEEDS_REVIEW",
-        "rows": ["M1"],
+        "rows": ["M1", "M4"],
         "says": "a pop-up that the page opened by itself",
+        # On 1.18.0 code: S6 and J1, FAIL (checked with src/ stashed).
+        "choice": "does_not_preserve",
     },
     "f14-backward-order-differs": {
         "outcome": "FAIL",

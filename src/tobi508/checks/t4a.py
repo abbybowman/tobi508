@@ -11,6 +11,7 @@ decide outcomes; collectors record facts.
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from typing import Any
 
@@ -19,6 +20,7 @@ from pydantic import BaseModel, Field
 from tobi508 import reveal
 from tobi508.checks.base import RunContext
 from tobi508.engine import Row, first_match
+from tobi508.jslib import JSLIB
 from tobi508.models import (
     REVIEW_HEAD,
     DecidedBy,
@@ -1208,6 +1210,50 @@ def _opener(trig) -> dict[str, Any]:
     }
 
 
+# Which candidates (top-document paths) lie inside an element the opening
+# showed (reveal.py's `new`, top document), on this load: null for one that
+# cannot be told (not found, or no such element found on this load).
+_INSIDE_OPENED_FN = (
+    "(() => {"
+    + JSLIB
+    + """
+  const roots = ROOTS.map((p) => J.find(p)).filter(Boolean);
+  return CANDS.map((p) => {
+    const e = J.find(p);
+    if (!e || !roots.length) return null;
+    return roots.some((r) => r === e || r.contains(e));
+  });
+})()"""
+)
+
+
+async def _inside_opened(s, source_all: list[str], found: list[dict]) -> list[bool]:
+    """1.23.0 (#135; gate 2026-11-28-135h round 2, SVS's video page): only
+    elements inside what the trigger opened are its candidates. Each of the
+    page's seven Download buttons listed the page's two videos again, their
+    ids made new on each load so the page's list did not match, and J1 failed
+    them as inside the Download panel. One in a frame, or that cannot be
+    told on this load, stays a candidate: a candidate is never dropped on a
+    reading that is not complete."""
+    roots = [k.partition("|")[2] for k in source_all if not k.partition("|")[0]]
+    top = [i for i, c in enumerate(found) if not c["chain"]]
+    keep = [True] * len(found)
+    if not top or not roots:
+        return keep
+    try:
+        got = await s.traversal.reader.evaluate_top(
+            _INSIDE_OPENED_FN.replace("ROOTS", json.dumps(roots)).replace(
+                "CANDS", json.dumps([found[i]["path_key"] for i in top])
+            )
+        )
+    except Exception:
+        return keep
+    for i, v in zip(top, got or []):
+        if v is False:
+            keep[i] = False
+    return keep
+
+
 async def _read_opened(
     ctx: RunContext,
     st: State4A,
@@ -1254,14 +1300,17 @@ async def _read_opened(
         revealed: dict[str, OpenedStop] = {}
         try:
             _, results = await _scan(s, arg, True, False)
+            found = []
             for r in results:
                 for t in r["unreached"]:
                     k = " >> ".join([*r["chain"], t["css"]])
                     if k in page_unreached:
                         continue  # the page's own candidate, already listed
-                    rd.candidates.append(
+                    found.append(
                         {**t, "path_key": k, "chain": r["chain"], "opened": rd.opened}
                     )
+            inside_it = await _inside_opened(s, trig.walked.source_all, found)
+            rd.candidates += [c for c, i in zip(found, inside_it) if i]
             rd.text = _norm(" ".join(x["text"] for x in await page_text(s.page)))
             await s.page.mouse.move(0, 0)
             _, base = await _scan(s, arg, False, False)
