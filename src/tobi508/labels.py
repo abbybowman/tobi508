@@ -293,6 +293,17 @@ FOCUS_JS = (
     const words = txt(o) || o.value || '';
     if (words) { if (!attached.includes(words)) attached.push(words); } else icons++;
   }
+  // A picture drawn inside the field itself: its own background image, or
+  // an image whose centre lies in the field's box (a magnifier in a search
+  // box; 5.A 1.18.0, #137 step 29). It may be the field's visible label.
+  const fb = el.getBoundingClientRect();
+  let inside = /url\(/.test(getComputedStyle(el).backgroundImage || '');
+  if (!inside) for (const m of J.all('img,svg,[role=img]')) {
+    if (el.contains(m) || !shown(m)) continue;
+    const b = m.getBoundingClientRect();
+    const mx = (b.left + b.right) / 2, my = (b.top + b.bottom) / 2;
+    if (b.width < fb.width && mx > fb.left && mx < fb.right && my > fb.top && my < fb.bottom) { inside = true; break; }
+  }
   // Pictures near the field, not another field's: one may be its label
   // (J1's "graphic"), so a field with one is never failed for having no text.
   let imgs = 0;
@@ -371,6 +382,7 @@ FOCUS_JS = (
   return {
     focused: J.active() === el,
     seen_as_label: anchor !== el,
+    picture_inside: inside,
     labels, nearby: near.map((x) => x.t), nearby_other: nbr.slice(0, 6),
     nearby_own: near.filter((x) => !x.g).map((x) => x.t), nearby_buttons: btns.slice(0, 6), nearby_images: imgs, icon_buttons: icons, attached_buttons: attached.slice(0, 6),
     nearby_css: css.slice(0, 6).map((x) => x.t),
@@ -451,6 +463,9 @@ class Comp(BaseModel):
     # A checkbox or radio button the page's style hides, pictured and read
     # from its shown label[for] (5.A 1.18.0, 5.B 1.16.0).
     seen_as_label: bool = False
+    # A picture is drawn inside the field (its background image, or an image
+    # over its box): it may be its label (5.A 1.18.0).
+    picture_inside: bool = False
     # A frame field's picture was taken in the frame on its page (True), or
     # could not be (False; no picture then); None outside frames (5.A 1.18.0).
     pictured_in_place: bool | None = None
@@ -576,6 +591,7 @@ async def read_session(
         c.attached_buttons = r.get("attached_buttons") or []
         c.nearby_css = r.get("nearby_css") or []
         c.seen_as_label = bool(r.get("seen_as_label"))
+        c.picture_inside = bool(r.get("picture_inside"))
         if images:
             try:
                 ctx.shots.mkdir(parents=True, exist_ok=True)

@@ -344,16 +344,25 @@ re-testing): confirm and remove, or remove the mark.
   content only past the content's end is not filled. Round 3 has no
   field inside opened content, so pass FO is shown on fixtures only
   (f25 to f28).
-- **5.F and 5.G:** the browser's own error messages are left for a
-  person (5.F 1.13.0, 5.G 1.11.0): the browser shows one field's message
-  at a time and its words differ by browser, so a form checked only that
-  way is NEEDS REVIEW until Abby decides whether TT 5.F fails it. Text
+- **5.F and 5.G:** the browser's own error messages are judged by their
+  words, as the browser the test ran in shows them (5.F 1.18.0, 5.G
+  1.13.0, #137): Chromium's are read; another browser or version can word
+  them otherwise, and only a run in it reads those. The browser shows one
+  field's message at a time, so only the first field in error of each
+  attempt gets one. A site search with filters beside its box is DOES NOT
+  APPLY only when the page marks the form as a search (round 3's blog
+  filters, posting to `/blog`, stay NEEDS REVIEW). Text
   with no word (two letters in a row) is not a message (5.F 1.14.0, 5.G
   1.12.0), so a one-character message in Chinese or Japanese is left
   for a person. `time`, `datetime-local`, `month` and `week` fields are
   left as loaded in attempt 2. Error handling done on the server cannot
   be replayed from a recording: a form that is sent is NEEDS REVIEW, as
   is a change that cannot be read as an error.
+- **5.A:** a picture drawn inside a field (its background, or an image
+  over its box) sends the field to J1 (5.A 1.18.0, #137 step 29); a
+  picture beside the field but outside its box is read as a nearby
+  picture, as before. A button that opens one field is not counted as its
+  label (no page has needed it yet; Abby, 2026-11-29).
 - **5.F to 5.H:** a form that is only a button (M-02). **⚑ Check:** the
   review marks M-02 fixed in part B (guard CN holds it at NEEDS
   REVIEW), so this may now only be "not tested", not "not seen".

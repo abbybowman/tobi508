@@ -215,8 +215,12 @@ FORMS_JS = (
       el.required || el.getAttribute('aria-required') === 'true' ? 'required' : null,
       el.getAttribute('pattern') ? 'pattern' : null,
       el.minLength > 0 ? 'minlength' : null,
-      el.tagName === 'INPUT' && !['text', 'search'].includes(el.type) ? 'type ' + el.type : null,
+      el.tagName === 'INPUT' && !['text', 'search', 'checkbox', 'radio'].includes(el.type) ? 'type ' + el.type : null,
     ].filter(Boolean));
+    // A required marker the form shows ("*", "required"): a field there can
+    // be left wrong (1.18.0, #137 step 30).
+    const shownText = formEl ? (formEl.innerText || '') : '';
+    if (/\*|\brequired\b/i.test(shownText)) f.limits.push('marked required');
   }
   return forms;
 })"""
@@ -1170,6 +1174,22 @@ def error_inputs(ps: PassE, a: AttemptE) -> list[dict[str, str]]:
     return [{"text": t.text, "where": t.where} for t in message_texts(a, ps.fields)]
 
 
+NATIVE_WHERE = (
+    "the browser's own message, shown in a bubble by the field while the "
+    "browser stopped the form being sent; not text on the page"
+)
+
+
+def errors_for(ps: PassE, a: AttemptE, i: Inst5F) -> list[dict[str, str]]:
+    """J1's errors: the page's messages, and the browser's own message for
+    this field, read on every run as the browser shows it (5.F 1.18.0,
+    5.G 1.13.0; #137, Abby 2026-11-29)."""
+    out = error_inputs(ps, a)
+    if i.native:
+        out.append({"text": i.native, "where": NATIVE_WHERE})
+    return out
+
+
 def questions_for(
     test: TestId,
     ps: PassE,
@@ -1210,9 +1230,9 @@ def questions_for(
         return out
     for i in instances(ps):
         a = ps.attempts[i.attempt]
-        if i.native or a.unsettled or i.wordless:
-            continue  # M2 or M10 decides; or M1 does, whatever the answer
-        if i.page_text and f"{i.id}-J1" not in j:
+        if a.unsettled or i.wordless:
+            continue  # M10 decides; or M1 does, whatever the answer
+        if (i.page_text or i.native) and f"{i.id}-J1" not in j:
             images = [f"{base}/{p}" for p in (a.shot_before, a.shot_after) if p]
             out.append(
                 OpenQuestion(
@@ -1227,14 +1247,20 @@ def questions_for(
                         "field": _field_input(i),
                         "done": i.done,
                         "action": _where_pressed(ps, a),
-                        "errors": error_inputs(ps, a),
+                        "errors": errors_for(ps, a, i),
                     },
                     # 5.F 1.2.1: J1 is settled by reading
                     # the error text; the pictures are evidence only.
                     evidence_paths=evidence_refs + images,
                 )
             )
-        elif not i.page_text and i.look and not i.aria and f"{i.id}-J2" not in j:
+        elif (
+            not i.page_text
+            and not i.native
+            and i.look
+            and not i.aria
+            and f"{i.id}-J2" not in j
+        ):
             images = [f"{base}/{p}" for p in (a.shot_before, a.shot_after) if p]
             out.append(
                 OpenQuestion(
@@ -1318,20 +1344,22 @@ class State5F(BaseModel):
 
 
 SEARCH_DNA = (
-    "The page's only form that was sent is a site search: it accepts anything "
-    "typed into it and showed no error on the page, so there is nothing to get "
-    "wrong and this test does not apply."
+    "The page's only forms that could be filled in wrong are site searches (a "
+    "search box, with any filters beside it): they accept anything typed into "
+    "them, nothing in them is required, and they showed no error on the page, "
+    "so there is nothing to get wrong and this test does not apply."
 )
 
 
 def site_search(ps: PassE, form_id: str) -> bool:
-    """Section 1, A3s: a site search, where no input can be wrong. One text
-    or search box, marked as a search by the page, that nothing limits."""
+    """Section 1, A3s: a site search, where no input can be wrong. Marked as
+    a search by the page; its only text field is one text or search box; any
+    other field is a checkbox, radio button or select (1.18.0: a search's
+    filters); nothing required, limited or marked required."""
     form = next((f for f in ps.forms if f.id == form_id), None)
-    if form is None or len(form.fields) != 1 or form.limits or not form.search:
+    if form is None or form.limits or not form.search:
         return False
-    (n,) = form.fields
-    return form.text == [n]
+    return len(form.text) == 1
 
 
 def applicability(ps: PassE, insts: list[Inst5F]) -> str:
@@ -1361,8 +1389,10 @@ def changed_unread(ps: PassE) -> bool:
 
 
 def sent_searches(ps: PassE) -> bool:
-    """Some attempt sent its form, and it was a site search (A3s)."""
-    return any(a.sent and site_search(ps, a.form) for a in ps.attempts)
+    """Some attempt was made on a site search (A3s), sent or not: a search
+    accepts any input, so whether the pressed control sends it does not
+    matter (1.18.0)."""
+    return any(a.reached and site_search(ps, a.form) for a in ps.attempts)
 
 
 def _j(st: State5F, i: Inst5F, q: str) -> str | None:
@@ -1383,6 +1413,10 @@ def _quote_ok(st: State5F, i: Inst5F) -> bool:
 
 
 def _notice(st: State5F, i: Inst5F) -> bool:
+    # The browser moves focus to the field and shows its message there
+    # (Understanding 3.3.1, native validation): the user is made aware.
+    if i.native and _j(st, i, "J1") == "described":
+        return True
     a = st.ps.attempts[i.attempt]
     return notice(a, new_texts(a, st.ps.fields))
 
@@ -1397,12 +1431,6 @@ def instance_rows(st: State5F) -> list[Row]:
     return [
         Row("M1", lambda i: unsettled(st.ps, i), Outcome.NEEDS_REVIEW, "Spec rule"),
         Row(
-            "M2",
-            lambda i: bool(i.native),
-            Outcome.NEEDS_REVIEW,
-            "Understanding 3.3.1 (native validation) against p. 29 ER 1; step 21",
-        ),
-        Row(
             "M10",
             lambda i: i.wordless,
             Outcome.NEEDS_REVIEW,
@@ -1410,17 +1438,22 @@ def instance_rows(st: State5F) -> list[Row]:
         ),
         Row(
             "M3",
-            lambda i: not i.page_text and i.aria,
+            lambda i: not i.page_text and not i.native and i.aria,
             Outcome.FAIL,
             "p. 29 ER 1; TC10.D-2-fail-2",
         ),
         Row(
             "M3",
-            lambda i: not i.page_text and _j(st, i, "J2") == "error",
+            lambda i: not i.page_text and not i.native and _j(st, i, "J2") == "error",
             Outcome.FAIL,
             "p. 29 ER 1; TC10.D-2-fail-2",
         ),
-        Row("M5", lambda i: not i.page_text, Outcome.NEEDS_REVIEW, "Spec rule"),
+        Row(
+            "M5",
+            lambda i: not i.page_text and not i.native,
+            Outcome.NEEDS_REVIEW,
+            "Spec rule",
+        ),
         Row(
             "J1?",
             lambda i: _j(st, i, "J1") is None,
@@ -1462,7 +1495,7 @@ def is_none(st: State5F, i: Inst5F) -> bool:
         return False
     if not i.native and not i.page_text and _j(st, i, "J2") == "not_error":
         return True
-    return bool(i.page_text and not i.native and _j(st, i, "J1") == "no_error")
+    return bool((i.page_text or i.native) and _j(st, i, "J1") == "no_error")
 
 
 def incomplete_of(ps: PassE) -> list[str]:
@@ -1487,6 +1520,8 @@ def incomplete_of(ps: PassE) -> list[str]:
         ats = [a for a in ps.attempts if a.form == form.id]
         if form.id in shown_for or not ats or any(a.sent for a in ats):
             continue
+        if site_search(ps, form.id):
+            continue  # nothing in it can be wrong, sent or not (1.18.0)
         if not could_have_sent(form, ats):
             btn = next((b for b in form.buttons if b.n == ats[0].button), None)
             what = f'"{btn.name}"' if btn and btn.name else "the form's last field"
@@ -1552,18 +1587,10 @@ def wordless_sentence(ps: PassE, i: Inst5F) -> str:
     )
 
 
-def native_sentence(ps: PassE, i: Inst5F, how: str = "") -> str:
-    """5.F's M2 and 5.G's N8: the browser's own message is left for
-    a person, since it shows one field at a time and differs by browser."""
-    msg = re.sub(r"\s+", " ", i.native or "").strip()
-    msg = msg if len(msg) <= 120 else msg[:117] + "..."
-    return (
-        f'The only error message for {_label(i)} was the browser\'s own ("{msg}"), '
-        "not one the page wrote. The browser shows it for one field at a time, "
-        f"and its words differ from browser to browser{how}, so a person needs "
-        "to check it in the browsers people use: load the page and "
-        f"{steps(ps, i)}"
-    )
+BROWSER_OWN = (
+    "The browser's own message is the only one here (its words differ from "
+    "browser to browser; this is how the browser this test ran in words it). "
+)
 
 
 def _sentence(st: State5F, i: Inst5F, rid: str) -> str:
@@ -1577,14 +1604,13 @@ def _sentence(st: State5F, i: Inst5F, rid: str) -> str:
     )
     return {
         "M1": f"We read the page after {fl} was {i.done} while it was still changing, so an error message that appeared later may have been missed. Please look: load the page and {steps(ps, i)}",
-        "M2": native_sentence(ps, i),
         "M10": wordless_sentence(ps, i),
         "M3": f"When {fl} was wrong, the page only marked it ({look}), with no text saying what is wrong. {see(ps, i)}{SORRY}",
         "M5": f"When {fl} was wrong, its look changed, and we could not tell whether that marks an error. Please look: load the page and {steps(ps, i)}",
         "J1?": f"An error appeared after {fl} was {i.done}; a question about it is still open. {see(ps, i)}",
         "M6": "",
         "M7": f'The page shows an error for {fl} ("{q}"), but nothing announces it: it is not read out, and focus does not move to it, so a screen reader user may not know it appeared. {see(ps, i)}{SORRY}',
-        "M8": f"The error message {errs} does not say {'which field is wrong' if _j(st, i, 'J1') == 'not_identified' else f'what is wrong with {fl}'}. {see(ps, i)}{SORRY}",
+        "M8": f"{BROWSER_OWN if i.native else ''}The error message {errs} does not say {'which field is wrong' if _j(st, i, 'J1') == 'not_identified' else f'what is wrong with {fl}'}. {see(ps, i)}{SORRY}",
         "M9": f"An error appeared for {fl}, and we could not tell whether its message names the field and explains the problem. Please look: load the page and {steps(ps, i)}",
     }[rid]
 

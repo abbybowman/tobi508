@@ -175,6 +175,44 @@ EXPECTED: dict[str, dict] = {
         "5.B": {"outcome": "PASS"},
         "5.C": {"outcome": "PASS", "rows": ["M5", "M5", "M5", "M5"]},
     },
+    # #137 step 29 (5.A 1.18.0): a picture drawn inside the field (its own
+    # background on a dark bar, as round 3's Drupal header; or an image over
+    # the box, as round 3's forum) goes to J1 instead of M3. Whether it
+    # describes the field is 5.B's: an unrelated picture passes 5.A and fails
+    # 5.B (f64). 5.B is read by the judge eval.
+    "f62-search-box-picture-in-dark-bar": {
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": {
+                "J1": {"choice": "graphic", "reasons": "a picture drawn in the box"}
+            },
+        },
+        "5.B": {"outcome": "PASS"},
+        "5.C": {"outcome": "PASS", "rows": ["M5"]},
+    },
+    "f63-search-box-picture-over-it": {
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": {
+                "J1": {"choice": "graphic", "reasons": "a picture drawn in the box"}
+            },
+        },
+        "5.B": {"outcome": "PASS"},
+        "5.C": {"outcome": "PASS", "rows": ["M5"]},
+    },
+    "f64-search-box-unrelated-picture": {
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": {
+                "J1": {"choice": "graphic", "reasons": "a picture drawn in the box"}
+            },
+        },
+        "5.B": {"outcome": "FAIL"},
+        "5.C": {"outcome": "PASS", "rows": ["M5"]},
+    },
     # f51's twin for 5.C: the text above the field is not its name.
     "f53-frame-other-site-unnamed": {
         "5.A": {"outcome": "PASS", "rows": ["M4"], "answers": labeled("Email address")},

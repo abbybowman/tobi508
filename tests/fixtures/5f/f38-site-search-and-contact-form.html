@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F38 Contact</title></head><body>
+<header><form action="/search" method="get" role="search"><label for="q">Search</label> <input type="search" id="q" name="q"> <button type="submit">Search</button></form></header>
+<main><h1>Contact us</h1>
+<form id="contact" novalidate>
+<p><label for="em">Email address (required)</label> <input type="text" id="em" name="em"></p>
+<p id="em-err" hidden>Error: Email address is required.</p>
+<p><button type="submit">Send</button></p>
+</form></main>
+<script>
+document.getElementById('contact').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const em = document.getElementById('em'), err = document.getElementById('em-err');
+  if (!em.value.trim()) { err.hidden = false; em.setAttribute('aria-invalid', 'true'); em.setAttribute('aria-describedby', 'em-err'); }
+});
+</script>
+</body></html>

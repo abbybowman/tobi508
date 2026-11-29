@@ -118,6 +118,9 @@ def instance_rows(st: State5A) -> list[Row]:
                 and not c.nearby
                 and not c.nearby_buttons
                 and not c.icon_buttons
+                # A picture drawn in the field may be its label: J1 looks
+                # (1.18.0; round 3's forum search boxes).
+                and not c.picture_inside
             ),
             Outcome.FAIL,
             "p. 25 Note 1; W3C forms tutorial; w3c/wcag#4918",
@@ -180,7 +183,11 @@ J1_RUBRIC = (
     "several options) does not label it: the option needs its own words or "
     "picture, or a person cannot tell the choices apart. "
     "graphic: a picture "
-    "that plainly labels it (a magnifier on a search box). not_labeled: nothing "
+    "that plainly labels it (a magnifier on a search box). A picture drawn "
+    "inside the field itself (input.field.picture_inside) is next to it, "
+    "and the field's own edges may not show (a box the same colour as the "
+    "bar it sits in): graphic when the picture is the field's, whatever it "
+    "shows; whether it describes the field is not asked here. not_labeled: nothing "
     "visible relates to the field. A placeholder inside the empty field "
     "(input.field.placeholder) does not count: it disappears when the user "
     "types. Whether the label is clear or accurate is not asked. unsure: "
@@ -211,6 +218,7 @@ def questions_for(st: State5A, evidence_refs: list[str]) -> list[OpenQuestion]:
                         "kind": c.kind,
                         "type": c.type or None,
                         "placeholder": c.placeholder or None,
+                        "picture_inside": c.picture_inside or None,
                     },
                     "text": c.nearby_own if in_set(c) else c.nearby,
                     "question_of_the_set": (c.group_labels or [None])[0]

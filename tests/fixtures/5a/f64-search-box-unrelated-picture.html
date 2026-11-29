@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Data portal</title>
+<style>
+body { margin: 0; font: 16px sans-serif; }
+header { background: #000; color: #fff; display: flex; align-items: center; gap: 24px; padding: 16px 24px; }
+header a { color: #fff; text-decoration: none; font-weight: bold; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#q { background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Crect x='3' y='6' width='10' height='10' rx='1' fill='white'/%3E%3Cpath d='M13 8 h2 a2 2 0 0 1 0 6 h-2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M6 1 q1 2 0 4 M9 1 q1 2 0 4' stroke='white' fill='none'/%3E%3C/svg%3E") no-repeat 4px center; color: #bbb; border: 0; padding: 6px 6px 6px 32px; width: 200px; font-size: 16px; }
+#q:focus { outline: none; }
+</style></head><body>
+<header><a href="#">Data Portal</a><a href="#">Data Sites</a><a href="#">About</a>
+<form action="/search" method="get"><label class="sr" for="q">Search the portal</label><input type="search" id="q" name="q"></form></header>
+<main><h1>Find data</h1><p>Browse the collections.</p></main>
+</body></html>

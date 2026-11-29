@@ -1,7 +1,7 @@
 ---
 tt_test: 5.H
 tt_name: 3.3.4-error-prevention
-spec_version: 1.10.0
+spec_version: 1.11.0
 guards: unrecorded-code
 count: forms_with_button, fields_hidden, fields.shadow, fields.frames, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -31,6 +31,8 @@ The tool gives each page one 5.H outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 | A4 | J1 = not_consequential or one_page | DOES NOT APPLY | p. 30 Applicability (Abby, 2026-11-02: the TT governs over Baseline TC10.G) |
 | A5 | J1 = unsure | NEEDS REVIEW | Spec rule |
 | A6 | J1 = multi_step | Applies; go to section 3 | |
+
+**A site search is never what makes pass E incomplete** (1.11.0; #137 step 30, Abby 2026-11-29). A form 5.F's A3s calls a site search (a search box with any filters beside it, nothing required or limited) sets up no obligation and changes no stored data, so whether the control the tool pressed sends it does not leave pass E incomplete (A2). Round 3's search results page was A2 for "Published Date may not be the submit control" (keyed DNA).
 
 ## 2. Evidence to collect
 
