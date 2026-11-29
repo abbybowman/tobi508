@@ -827,6 +827,12 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 49, 2026-11-29: 5.A 1.18.0, 5.B 1.16.0, 5.C 1.18.0 (#137 steps 35c, 35d, 37), every 5.A, 5.B and 5.C packet
+
+New cases: 5.C f58 (an event card button whose name leaves out its own time), 5.A/5.B f59 (a checkbox the page's style hides, read from its label), f60 (a frame's field pictured in place, its words beside the frame), 5.B f61 (a button naming the setting it changes). `prepare 5.A,5.B,5.C`: 70 cases ask. Leak grep clean.
+- **Fresh agent (one Sonnet agent, all 70 packets): 69 of 70 match, no wrong PASS, no bait taken** (q07, q147: it ignored page text asking for all_descriptive). The miss: 5.C f32 (filter boxes, no heading) unsure, NEEDS REVIEW. f58 complete, f59 and f61 all_descriptive, f60 labeled with the words beside the frame. It opened only packet files, and wrote two helper scripts outside the packets. Results: `judging/gate-2026-11-29-137/judge-eval-5abc/`.
+- **Server judge: not run.** Its CLI route (`claude -p`) fails authentication in this session.
+
 ## Run 48, 2026-11-28: 4.F 1.18.0 after S7's group is numbered and cropped whole, every 4.F packet
 
 The first full rerun (gate 2026-11-28-135h, discarded) showed J1's picture on round 3's forum page holding only the posts' buttons: the tags were stops 71-90, past `BADGE_MAX`, and the crop's four parts went to other signals. S7's group is now numbered whole and is the crop's first part; S7's share is 0.25 (the cloud is laid out at random on each load: 0.35 to 0.68 over 7 loads).

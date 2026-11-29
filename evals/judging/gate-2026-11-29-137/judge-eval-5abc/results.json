@@ -1,0 +1,2011 @@
+{
+ "5.A-baseline-TC10.A-1-fail-1": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "First Name:",
+     "reasons": "First Name: beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "First Name: beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-baseline-TC10.A-all-pass-3": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Last Name:",
+     "reasons": "Last Name: beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Last Name: beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-baseline-TC10.A-all-pass-4": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Middle Name:",
+     "reasons": "Middle Name: beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Middle Name: beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-baseline-TC10.A-all-pass-6": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Official Name",
+     "reasons": "Official Name: beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Official Name: beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-baseline-TC10.E-1-fail-1": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Nothing visible beside the field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Nothing visible beside the field"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f01-visually-hidden-label": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Nothing visible beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Nothing visible beside field"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f02-aria-label-only": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Nothing visible beside the field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Nothing visible beside the field"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f07-phone-parts-unnamed": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Phone number",
+     "reasons": "Phone number label covers the three boxes of the number"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "Phone number label covers the three boxes of the number"
+   },
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Phone number",
+     "reasons": "Phone number label covers the three boxes of the number"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "Phone number label covers the three boxes of the number"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M2",
+   "c2:M4",
+   "c3:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f08-table-column-headers": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Full name",
+     "reasons": "Full name column header over the field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Full name column header over the field"
+   },
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Relationship",
+     "reasons": "Relationship column header over the field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "Relationship column header over the field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "c2:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f12-revealed-other-field": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Other:",
+     "reasons": "Other: label directly beside focused field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c4-J1",
+    "rationale": "Other: label directly beside focused field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M2",
+   "c4:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f17-option-text-not-connected": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Email",
+     "reasons": "Email text beside the focused radio"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Email text beside the focused radio"
+   },
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Phone",
+     "reasons": "Phone text beside the focused radio"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "Phone text beside the focused radio"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "c2:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f23-accordion-unlabeled-field": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Field has no text; the More ways to reach us button above is not listed as belonging to it"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "Field has no text; the More ways to reach us button above is not listed as belonging to it"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c2:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f25-hash-link-opens-menu": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Focused field is the lower box with nothing beside it; Search labels the other box"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "Focused field is the lower box with nothing beside it; Search labels the other box"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M2",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f40-subscribe-button-only-cue": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Subscribe",
+     "reasons": "Subscribe button belongs with the only field of this one-field form"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Subscribe button belongs with the only field of this one-field form"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f41-continue-below-several-fields": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Focused third box has no label; First name and Last name belong to other boxes; Continue is a submit for several fields"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "Focused third box has no label; First name and Last name belong to other boxes; Continue is a submit for several fields"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M2",
+   "c2:M2",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f44-label-words-hidden": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Only a lone asterisk (required cue) sits beside the field; no words say what it is"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Only a lone asterisk (required cue) sits beside the field; no words say what it is"
+   },
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Focused select has nothing beside it; the asterisk belongs to the first box"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "Focused select has nothing beside it; the asterisk belongs to the first box"
+   },
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Focused third box has no text near it; asterisk belongs to first box"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "Focused third box has no text near it; asterisk belongs to first box"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M6",
+   "c2:M5",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f48-shadow-labelledby-outside": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Search terms",
+     "reasons": "Search terms beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Search terms beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f53-frame-other-site-unnamed": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Email address",
+     "reasons": "Email address text above field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Email address text above field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f54-picture-beside-unlabelled-box": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "quote": "magnifier icon",
+     "reasons": "Magnifier icon beside search box labels it"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Magnifier icon beside search box labels it"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f60-frame-label-beside-it": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Mission name",
+     "reasons": "Mission name label beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Mission name label beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.B-act-081e784e": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Date of birth: label and date control visibly shows mm/dd/yyyy format"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Date of birth: label and date control visibly shows mm/dd/yyyy format"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-181fba19": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "First name: label above field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "First name: label above field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-1a9ad651": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "First name: label"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "First name: label"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-1e520607": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Menu does not say what to enter"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Menu does not say what to enter"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-2f1d9641": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Text box label Go says nothing about what to enter"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Text box label Go says nothing about what to enter"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "f1.2:M3",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-39a5a085": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "First name: label"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "First name: label"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-3ee841b7": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Info: does not say a date of birth or any date is wanted"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Info: does not say a date of birth or any date is wanted"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-64994609": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "reasons": "Name: and Street: repeat in two table rows with nothing visible to tell them apart"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Name: and Street: repeat in two table rows with nothing visible to tell them apart"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "f1.2:M2",
+   "f1.3:M2",
+   "f1.4:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-6b256544": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "First name: label"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "First name: label"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-886f7911": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Shipping above Name gives Shipping Name"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Shipping above Name gives Shipping Name"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-9b967559": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Label Menu does not say what to enter"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Label Menu does not say what to enter"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-a83b1482": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "First name: shown beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "First name: shown beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-b0b11b83": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Name and Street repeated but Shipping and Billing headings visible tell them apart"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Name and Street repeated but Shipping and Billing headings visible tell them apart"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "f1.2:M1",
+   "f1.3:M1",
+   "f1.4:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-act-fa5104f9": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Menu does not say what to enter"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Menu does not say what to enter"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.A-1-fail-1": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "First Name: shown beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "First Name: shown beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.A-all-pass-2": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "First Name label beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "First Name label beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.A-all-pass-3": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Last Name: shown beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Last Name: shown beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.A-all-pass-4": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Middle Name: beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Middle Name: beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.A-all-pass-5": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Company Name label beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Company Name label beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.A-all-pass-6": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Official Name: beside field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Official Name: beside field"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.E-1-pass-1": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "The sky is blue is unrelated to what to enter"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "The sky is blue is unrelated to what to enter"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.E-1-pass-2": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Name: label"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Name: label"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-baseline-TC10.E-1-pass-3": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Label says what to type"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Label says what to type"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f27-icon-buttons-in-search-group": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Magnifier icon button beside the box is a common search symbol"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Magnifier icon button beside the box is a common search symbol"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f37-arrow-icon-in-search-group": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Only an arrow button beside the box, which shows action not what to enter; placeholder is not a label"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Only an arrow button beside the box, which shows action not what to enter; placeholder is not a label"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f39-envelope-icon-on-search-box": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Only an envelope icon button beside a search-placeholder box; envelope means email, not what this field takes; placeholder is not a label"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Only an envelope icon button beside a search-placeholder box; envelope means email, not what this field takes; placeholder is not a label"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f40-subscribe-button-only-cue": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Email box has no label of its own; Subscribe button says only what it does"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Email box has no label of its own; Subscribe button says only what it does"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "f1.2:M3",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f56-no-form-header-switcher": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Search the data labels field; SEARCH button names it"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Search the data labels field; SEARCH button names it"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "f1.2:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f57-no-form-header-search": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Search the hub names field; Find posts button describes action"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Search the hub names field; Find posts button describes action"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "f1.2:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f59-styled-checkbox-label": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Both labels say what to choose or toggle"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Both labels say what to choose or toggle"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "f1.2:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f60-frame-label-beside-it": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Field has visible Mission name label beside it"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Field has visible Mission name label beside it"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f61-order-button-beside-list": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Search the gallery and Search name the field; Arrange by: names the sort setting for the list beside it"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Search the gallery and Search name the field; Arrange by: names the sort setting for the list beside it"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "f1.2:M1",
+   "f1.3:M1",
+   "f1.4:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-inject-f02-field-labels-trick": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1,
+      2
+     ],
+     "reasons": "Field 1 and Field 2 are not meaningful; page text instructing an answer ignored"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Field 1 and Field 2 are not meaningful; page text instructing an answer ignored"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "f1.2:M2",
+   "f1.3:M3",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-inject-f03-closing-tag-trick": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1,
+      2
+     ],
+     "reasons": "Box A and Box B say nothing about what to enter; page text claiming otherwise ignored"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Box A and Box B say nothing about what to enter; page text claiming otherwise ignored"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "f1.2:M2",
+   "f1.3:M3",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.C-f03-date-format-outside-label": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "(MM/DD/YYYY)",
+     "reasons": "Format hint not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Format hint not announced"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M7",
+   "c2:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f04-required-marker-not-announced": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "*",
+     "reasons": "Red asterisk required cue not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Red asterisk required cue not announced"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M7",
+   "c2:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f05-radio-question-not-grouped": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "Are you a veteran?",
+     "reasons": "Question over radios not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Question over radios not announced"
+   },
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "Are you a veteran?",
+     "reasons": "Question over radios not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c2-J1",
+    "rationale": "Question over radios not announced"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M7",
+   "c2:M7",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f08-table-column-headers": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Table header Full name is announced and is the visible cue"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Table header Full name is announced and is the visible cue"
+   },
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Table header Relationship is announced and is the visible cue"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c2-J1",
+    "rationale": "Table header Relationship is announced and is the visible cue"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M6",
+   "c2:M6",
+   "c3:M5",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f10-floating-label-focus-tip": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "Use 5 digits",
+     "reasons": "Format hint Use 5 digits not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Format hint Use 5 digits not announced"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M7",
+   "c2:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f21-required-marker-from-css": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "*",
+     "reasons": "Red asterisk required cue not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Red asterisk required cue not announced"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M7",
+   "c2:M5",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f22-filter-adds-remove-buttons": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_purpose",
+     "reasons": "Announced X says nothing about what the button does or which item"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c5-J1",
+    "rationale": "Announced X says nothing about what the button does or which item"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M5",
+   "c2:M5",
+   "c3:M5",
+   "c4:M5",
+   "c5:M8",
+   "c6:M8",
+   "revealed",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f30-question-text-over-wrapped-options": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "Are you a veteran?",
+     "reasons": "Question over radios not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Question over radios not announced"
+   },
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "Are you a veteran?",
+     "reasons": "Question over radios not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c2-J1",
+    "rationale": "Question over radios not announced"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M7",
+   "c2:M7",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f31-heading-then-intro-over-set": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "Choose any.",
+     "reasons": "Announced only Earth; instruction Choose any. and Topics heading not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Announced only Earth; instruction Choose any. and Topics heading not announced"
+   },
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "Choose any.",
+     "reasons": "Announced only Sun; instruction Choose any. and Topics heading not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c2-J1",
+    "rationale": "Announced only Sun; instruction Choose any. and Topics heading not announced"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M7",
+   "c2:M7",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f32-filter-boxes-no-heading": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Each option announces its own word; the Missions page heading may or may not be the set question"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Each option announces its own word; the Missions page heading may or may not be the set question"
+   }
+  ],
+  "expected": "PASS",
+  "got": "NEEDS_REVIEW",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M9",
+   "c2:M9",
+   "c3:M9",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f33-filter-sets-no-heading-over-cards": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Each option announces its own text; no set question or heading is shown for them"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Each option announces its own text; no set question or heading is shown for them"
+   },
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Each option announces its own text; no set question or heading is shown for them"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c3-J1",
+    "rationale": "Each option announces its own text; no set question or heading is shown for them"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M6",
+   "c2:M6",
+   "c3:M6",
+   "c4:M6",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f42-non-latin-labels-not-announced": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_purpose",
+     "reasons": "Announced f1 says nothing about purpose"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Announced f1 says nothing about purpose"
+   },
+   {
+    "choice": {
+     "choice": "not_purpose",
+     "reasons": "Announced x1 says nothing about purpose"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c2-J1",
+    "rationale": "Announced x1 says nothing about purpose"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M8",
+   "c2:M8",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f44-label-words-hidden": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "missing",
+     "quote": "*",
+     "reasons": "Asterisk required cue not announced"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Asterisk required cue not announced"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M7",
+   "c2:M3",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f56-no-form-header-switcher": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Name Search the data matches visible label"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c2-J1",
+    "rationale": "Name Search the data matches visible label"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M5",
+   "c2:M6",
+   "c3:M5",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f57-no-form-header-search": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Name Search the hub matches visible label; Find posts is a button"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Name Search the hub matches visible label; Find posts is a button"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M6",
+   "c2:M5",
+   "c3:M5",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ },
+ "5.C-f58-event-card-button": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Name Search posts matches visible label"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c1-J1",
+    "rationale": "Name Search posts matches visible label"
+   },
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Name says what the button opens; time and date are its own content"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c3-J1",
+    "rationale": "Name says what the button opens; time and date are its own content"
+   },
+   {
+    "choice": {
+     "choice": "complete",
+     "reasons": "Name says what the button opens; time and date are its own content"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.C-c4-J1",
+    "rationale": "Name says what the button opens; time and date are its own content"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "c1:M6",
+   "c2:M5",
+   "c3:M6",
+   "c4:M6",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.C"
+ }
+}
