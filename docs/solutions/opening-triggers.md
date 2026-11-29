@@ -64,3 +64,14 @@
   six triggers open.
 - **Probe a page's triggers in one process at a time**: several browsers beside
   a running test suite got the probe killed (exit 137).
+- **A pop-up that opens by itself can take over a walk** (#135, gate
+  2026-11-28-135h round 1): NASA's "Was this page helpful?" slide-in opens
+  5 s after load, sets `aria-modal="true"`, takes focus and keeps Tab inside
+  it. Walks that ran past 5 s read the slide-in instead of the menu: 4.F
+  raised S6 and 4.A listed the Landing Systems panel's link as out of reach,
+  both false FAILs that came and went with timing. `Walked.diverted` names
+  the first stop in a modal dialog that was not open as the walk began and
+  is not part of what opened; 4.F (M1) and 4.A (scan not finished) hold the
+  trigger for a person. A dialog open from the start is the page's state
+  (4.F F16). When a reveal result varies between rounds, look at the
+  walk's first stop (`next_tab_reaches`) before blaming the judge.

@@ -1,7 +1,7 @@
 ---
 tt_test: 4.F
 tt_name: 2.4.3-focus-order-meaning
-spec_version: 1.18.0
+spec_version: 1.19.0
 guards: unrecorded-code, reveal, drawn-past-wait
 count: focusable@dna
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -89,6 +89,8 @@ The tool gives each page one 4.F outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 
 **S6 exception: a tab's panel after its tab list** (1.16.0; #135 step 15; Abby approved 2026-11-23; round 1's Careers page, gate 2026-11-23-135e: its tabs were not opened by pass R, and on the shared walk each raised S6 and went to a person, key Pass). S6 is not raised when the trigger is a tab that is not selected, and every stop the onward Tabs pass before reaching what it revealed is a tab of the same tab list (role tab, one widget): with every tab in the Tab order, Tab goes through the rest of the tab list and then into the panel, the order of the tabs pattern. The R instance has no signal (M4: "After choosing <tab>, Tab goes through the rest of its tab list and then into its panel."). Anything else passed on the way, a link between the tab list and the panels say, keeps S6. Fixtures F38 (no signal) and F39 (two links between: S6).
 
+**A pop-up that takes over the walk** (1.19.0; #135; gate 2026-11-28-135h round 1, NASA's Artemis III page, key Pass). A site pop-up can open by itself while the walk through a trigger's opened content runs: NASA's "Was this page helpful?" slide-in opens 5 s after load (Popup Maker), sets `aria-modal="true"`, takes focus and keeps Tab inside it. The next Tab after the header's "News & Events" then landed in the slide-in, S6 was raised and J1 answered does not preserve, a false FAIL. A careful tester closes such a pop-up and carries on (p. 23 HtT 2.b: the order to, from and within what the trigger reveals). When no modal dialog was open as the walk began, and where the opening left focus, or any stop of the walk or the onward Tabs, is inside a modal dialog (Terms) that is not part of what opened (`opened.py` `diverted`), the R instance is M1 (NEEDS REVIEW) and J1 is not asked. A modal dialog already open when the walk begins is the page's state, unchanged (F16: a site overlay between a menu button and its menu, S6 and J1). Fixture F49 (a dialog that opens by itself on the first Tab after a menu opens and keeps focus: M1).
+
 **Place** (1.11.0; gate 2026-11-17-step23, round 2: three false FAILs on footer and sidebar pages, the judge shown signals that were measurement errors). A stop's box and the page's scroll are read in one call: read apart, they straddle a smooth scroll (Bootstrap's `scroll-behavior: smooth`), and round 2's search page placed its start date's Month field below the end date, its help page placed sidebar links above the one before them, and a media page placed a card's copy button below its Download button; which stops moved changed from run to run. A stop inside a box that scrolls by itself (overflow auto or scroll, or since 1.18.0 hidden, which focus scrolls too: round 2's SVS home, a card's description, raised 11 of its page's 25 S3 for links that follow on in one paragraph; fixture F47; and more content than it shows; round 2's help sidebar, `max-height: 50vh`) is placed, against another stop in the same box, where it lies in the box's content (focus scrolls the box, so its later links were placed higher), and, against any other stop, where the box itself is: the box is one block of the page. Fixtures F26 (a page that scrolls smoothly), F28 (a list in a scroll box) and F29 (numbered steps in a scroll box reached out of sequence: still S3 and FAIL).
 
 **Same stop in both walks** (1.11.0). P1 and P2 each start from a fresh load, and a script can give an element a new id on each load (round 2: the video player's `#html5_media_<random>`, which raised S4 on three pages whose Shift+Tab order was the exact reverse of Tab's). For S4, an id that appears in only one walk's stops is treated as the same in both; an id found in both walks is kept, so two elements with ids of their own still count apart and a real swap still raises S4. Fixture F27.
@@ -97,7 +99,7 @@ The tool gives each page one 4.F outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 
 | # | Evidence pattern | Instance outcome | Source |
 | --- | --- | --- | --- |
-| M1 | A stop involved in a signal, or in a dialog check, is unsettled or unresolved | NEEDS REVIEW | Spec rule |
+| M1 | A stop involved in a signal, or in a dialog check, is unsettled or unresolved; or R: the walk was taken over by a pop-up (1.19.0) | NEEDS REVIEW | Spec rule |
 | M2 | D: Tab or Shift+Tab reaches a page element outside the open modal dialog before it is closed | FAIL | p. 23 HtT 3 |
 | M3 | D: focus stays in the dialog both ways (or leaves only for the browser's own controls) | PASS | p. 23 HtT 3 |
 | M4 | O or R: no signal | PASS (focus follows the document order, which follows the reading order, both ways) | p. 23 ER 1–2; G59, C27 |
@@ -129,6 +131,7 @@ The tool gives each page one 4.F outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 | Page NEEDS REVIEW | "We could not finish this test, so a person needs to check it." |
 | A1 | "Nothing on this page can receive keyboard focus, so this test does not apply." |
 | A3 | "The page has only one element that takes keyboard focus, so there is no order to check." |
+| M1 (pop-up) | "After opening <element>, a pop-up that the page opened by itself took keyboard focus, so we could not see where Tab goes from it. Please close the pop-up, open <element> and press Tab to check." |
 | M2 | "When the <element> dialog is open, pressing Tab or Shift+Tab moves focus out of it onto the page behind it, before the dialog is closed. To see it, load the page and press <keys>." |
 | M3 | "Keyboard focus stays inside the <element> dialog until it is closed." |
 | M4 (O) | "Focus follows the page's reading order, forward and backward." Left out when the page passes: the headline already says it. |

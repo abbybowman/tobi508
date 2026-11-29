@@ -235,6 +235,16 @@ EXPECTED: dict[str, dict] = {
         "outcome": "FAIL",
         "rows": ["M10"],
     },
+    # 1.23.0 (#135; gate 2026-11-28-135h round 1, NASA's slide-in): a
+    # pop-up that opens by itself after the menu is used takes focus and
+    # keeps Tab inside it, so the menu's links are not shown to be out of
+    # the keyboard's reach (was FAIL M6 by J1): NEEDS REVIEW. F44 is the
+    # menu without the pop-up.
+    "f52-menu-then-popup-takes-focus": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": [],
+        "choice": NO_ALT,
+    },
 }
 
 ACT = {

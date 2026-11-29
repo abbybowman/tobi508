@@ -73,6 +73,9 @@ class Walked(BaseModel):
     start: str | None = None
     # The opening left a modal dialog open (MODAL_FN; 4.F's dialog check).
     modal: bool = False
+    # Where the opening left focus is inside a modal dialog, by the stop's
+    # own reading (aria-modal or showModal; `diverted`).
+    start_dialog: bool = False
     # Onward (module docstring): every Tab step from the opening, on a load
     # of its own, past where the walk left; how it ended; which opened
     # elements it reached. Empty when not made.
@@ -96,6 +99,27 @@ class Walked(BaseModel):
             and self.onward_end == "reached"
             and set(self.opened) <= set(self.reached) | set(self.reached_onward)
         )
+
+    @property
+    def diverted(self) -> str | None:
+        """Focus went into a modal dialog that the opening did not show and
+        that was not open when the walk began: a site pop-up that opened by
+        itself while the walk ran (4.A 1.23.0, 4.F 1.19.0; gate
+        2026-11-28-135h round 1, NASA's "Was this page helpful?" slide-in,
+        which opens 5 s after load, takes focus and keeps Tab inside it).
+        The walk then read the pop-up, not what opened. The first such stop's
+        path, or None. A dialog already open at the start (`modal`) is the
+        page's state, not a diversion (4.F fixture F16)."""
+        if self.modal:
+            return None
+        inside = set(self.opened) | {stop_key(k) for k in self.source_all}
+        if self.start_dialog and self.start and self.start not in inside:
+            return self.start
+        for x in [*self.steps, *self.onward]:
+            st = x.stop
+            if st.kind == "element" and st.modal and st.path_key not in inside:
+                return st.path_key
+        return None
 
     @property
     def complete(self) -> bool:
@@ -201,6 +225,7 @@ async def walk(
         here, _ = await s.traversal.reader.read()
         start = here.path_key if here.kind == "element" else None
         w.start = start
+        w.start_dialog = bool(start and here.modal)
         end, trap, own = await drive(
             s, "Tab", min(2 * len(targets) + 3, WALK_CAP_MAX), left, deadline
         )

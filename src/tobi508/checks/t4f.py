@@ -686,6 +686,12 @@ async def _reveal_shared(ctx: RunContext, st: State4F) -> None:
                 "next_tab_is_inside": next_inside,
             },
         )
+        if w.diverted:
+            # 1.19.0: Tab went into a pop-up that opened by itself during the
+            # walk, not one the opening showed (opened.py `diverted`): the
+            # walk read the pop-up, so its order is not the trigger's (M1).
+            inst.unreliable = True
+            inst.detail["diverted_by_popup"] = True
         if not moved_in and not next_inside:
             # 1.16.0: how many Tabs from the opening reach it, if any, and
             # what focus passes on the way (the onward Tabs).
@@ -1346,7 +1352,11 @@ def _sentence(inst: Inst4F, rid: str) -> str:
     reasons = ((inst.j1 or {}).get("reasons", "") or "").rstrip(". ")
     keys = _keys_text(inst.keys)
     return {
-        "M1": f"Focus moved around {inst.label} in a way we could not read reliably. Please check the focus order by hand.",
+        "M1": (
+            f"After opening {inst.label}, a pop-up that the page opened by itself took keyboard focus, so we could not see where Tab goes from it. Please close the pop-up, open {inst.label} and press Tab to check."
+            if inst.detail.get("diverted_by_popup")
+            else f"Focus moved around {inst.label} in a way we could not read reliably. Please check the focus order by hand."
+        ),
         "M2": f"When the dialog opened from {inst.label} is open, pressing Tab or Shift+Tab moves focus out of it onto the page behind it ({inst.escaped}), before the dialog is closed. To see it, load the page and press {keys}.",
         "M3": f"Keyboard focus stays inside the dialog opened from {inst.label} until it is closed.",
         "M4": "Focus follows the page's reading order, forward and backward."

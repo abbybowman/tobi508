@@ -1229,6 +1229,16 @@ async def _read_opened(
                 "that opens was checked."
             )
             break
+        if trig.walked.diverted:
+            # 1.23.0: Tab went into a pop-up that opened by itself during the
+            # walk (opened.py `diverted`), so what Tab did not reach in this
+            # content is not shown to be out of the keyboard's reach.
+            st.incomplete.append(
+                f'Tab through what "{_opener(trig)["name"]}" opens was taken '
+                "over by a pop-up that the page opened by itself, so what it "
+                "opens was not checked."
+            )
+            continue
         reached, inside = _opened_stops(trig)
         rd = OpenedRead(opened=_opener(trig), reached=reached, stops=inside)
         out.append(rd)

@@ -203,6 +203,15 @@ EXPECTED: dict[str, dict] = {
         "outcome": "PASS",
         "rows": ["M4"],
     },
+    # 1.19.0 (#135; gate 2026-11-28-135h round 1, NASA's slide-in): a
+    # pop-up that opens by itself after the menu is used takes the first
+    # Tab; it is not what the menu opened, so the walk is not the menu's
+    # order (M1). F16's overlay, open from the start, is the near miss.
+    "f49-menu-then-popup-opens-by-itself": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M1"],
+        "says": "a pop-up that the page opened by itself",
+    },
     "f14-backward-order-differs": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",

@@ -204,7 +204,11 @@ re-testing): confirm and remove, or remove the mark.
   Content that opens is read since 1.21.0 (#135 step 15) on a load opened
   as `reveal.py` opened it; only `reveal.py`'s triggers (at most 20) are
   read, the onward Tabs stop at the page's stops + 3 (at most 200), and
-  at most 250 opened stops are hovered (`HOVER_OPENED_MAX`). A key press
+  at most 250 opened stops are hovered (`HOVER_OPENED_MAX`). When a
+  pop-up that opens by itself (a timed feedback slide-in) takes focus
+  during that walk, the trigger's content is not read and goes to a
+  person (1.23.0; 4.F 1.19.0 does the same for its order): the tool does
+  not close the pop-up and walk again, as a tester would. A key press
   whose only change is a scroll and a positioned layer's style, or its
   class set again unchanged, counts as no effect (1.21.0): a real effect
   made only that way reads as none, which can only move a cell toward
