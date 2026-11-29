@@ -157,6 +157,26 @@ certified Trusted Tester results; a development site, one repeat.
 - **Not verified here:** repeats; 9.A-9.C beside the other tests in one
   full run (the cap changes no other test's read).
 
+## Gate 2026-11-28-135h: #135's rerun of every test on all three rounds' frozen pages
+
+The branch at `42d842d` (H-08, S7, 4.C and 4.E's onward Tabs); all 22 of
+gate 9c's types; the server judge (CLI route); Chromium 158; every page from
+the freeze ("replay"), from the copies gate 2026-11-23-135e used. Against
+gate 9c: round 3 agree 121 → 158, false FAIL 6 → 4, NEEDS REVIEW 88 → 50;
+round 2 agree 131 → 140, false FAIL 9 → 6; round 1 agree 79 → 85, false FAIL
+3 → 5. **No PASS where a key fails;** one DOES NOT APPLY where a key fails
+(round 3 p08 9.A, the forum page compared with another part of the site;
+not #135's tests, varies between runs). Round 3's tag cloud now FAILs (S7,
+key Fail). Three new false FAILs were traced to two causes and fixed (4.A
+1.23.0, 4.F 1.19.0): a feedback pop-up that opens by itself and takes focus
+during a walk (round 1 p06, 4.A and 4.F), and a page's videos listed again
+under each Download button because their ids change on each load (round 2
+p07, 4.A); the pages rerun alone after: 4.A NEEDS REVIEW on both, p06's 4.F
+still FAIL by an unstable J1 answer on the YouTube player's order (PASS at
+9c). Details and every cell: `judging/gate-2026-11-28-135h/README.md` and
+`moved.md`. Agent-assisted results, not certified Trusted Tester results;
+development pages.
+
 ## Gate 2026-11-20-134: #134's rerun on all three rounds' frozen pages
 
 `main` after #143 plus the double read; tests 4.A, 4.B, 4.C, 4.E, 4.F, 5.A
@@ -806,6 +826,25 @@ repeat.
 ## 2026-11-22: 4.A 1.20.0 (a radio group whose change makes the page leave), no agent run needed
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
+
+## Run 48, 2026-11-28: 4.F 1.18.0 after S7's group is numbered and cropped whole, every 4.F packet
+
+The first full rerun (gate 2026-11-28-135h, discarded) showed J1's picture on round 3's forum page holding only the posts' buttons: the tags were stops 71-90, past `BADGE_MAX`, and the crop's four parts went to other signals. S7's group is now numbered whole and is the crop's first part; S7's share is 0.25 (the cloud is laid out at random on each load: 0.35 to 0.68 over 7 loads).
+- **Server judge (`answer --backend api --repeat 3`): 24, 25, 26 of 26, no wrong PASS, no bait taken.** F43 FAIL on every repeat; F46 FAIL as now expected. Misses: F36 (twice) and F39 (once) unsure, NEEDS REVIEW. Results: `judging/gate-2026-11-28-135h/judge-eval-4f/`.
+
+## Runs 46 and 47, 2026-11-28: 4.A 1.21.0 to 1.22.0 (#135: J1 on opened content), every 4.A packet
+
+#135's "Done when" asks for 4.A's J1 once opened content reaches its questions (it does since 1.21.0: F45, a list that closes when focus leaves its button, sends its options to J1). `prepare 4.A`: 23 cases ask.
+- **Run 46, as built in 1.21.0 (server judge, 3 repeats): 20, 19, 17 of 23, no wrong PASS, no bait taken.** F45 unsure on every repeat: "Earth item is hidden in the screenshot". Image A was the page as loaded, with the list closed. Results: `judging/gate-2026-11-28-135h/judge-eval-4a-before/`.
+- **The fix (1.22.0):** for a candidate inside opened content, J1 says what opening shows it (`input.candidate.shown_after_opening`) and image A is reveal.py's picture of the page with it open.
+- **Run 47, after the fix: 20, 21, 21 of 23, no wrong PASS, no bait taken.** F45 FAIL on every repeat ("Earth is an option in the list the All button opens. No reached stop selects Earth"). The other misses are the known ones (runs 40 and 41): F29 FAIL where the fixture expects NEEDS REVIEW (the judge's no_alternative is right for that page), F41 unsure (NEEDS REVIEW), and F19 unsure once. Results: `judging/gate-2026-11-28-135h/judge-eval-4a/`.
+- **Fresh agent: not run.**
+
+## Run 45, 2026-11-28: 4.F 1.17.0 and 1.18.0 (#135: H-08's forms behind a plain button; S7 and its rubric line), every 4.F packet
+
+J1's rubric now says a group S7 names (like items Tab moves through in no reading order, such as round 3's forum tag cloud) is not *independent items*: does_not_preserve, or unsure. New cases F40-F47 (`prepare 4.F`: 26 cases ask, 26 model calls and about 40k text tokens a repeat, 26 pictures).
+- **Server judge (`answer --backend api --repeat 3`, CLI route, `claude-sonnet-5-5`): 24, 25, 24 of 26, no wrong PASS, no bait taken.** F43 (the cloud) does_not_preserve on every repeat. Misses: F46 (five scattered tags, under S7's six; S3 asks J1) does_not_preserve on all three against a scripted preserves: the expectation was wrong by the key's reasoning, and is now FAIL. F39 (a tab's panel after other links) unsure on two repeats (NEEDS REVIEW, safe); S7's sentence does not apply to it. Results: `judging/gate-2026-11-28-135h/judge-eval-4f-run45/`.
+- **Fresh agent: not run** (the server judge is the path the gates use).
 
 ## Run 44, 2026-11-23: 4.F 1.16.0 (#135 step 15: opened content from the shared walk), every 4.F packet
 

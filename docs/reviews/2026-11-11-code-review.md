@@ -237,6 +237,7 @@ gallery, a form behind a button, a script-checked form.
   unhides a form with an email field: 5.A DOES NOT APPLY ("only form
   controls are buttons"), 5.D DOES NOT APPLY, 5.C PASS.
 - **Fixed:** 76b8f24 and 6c16bec (guard CN, part B), specs 5.A 1.4.0, 5.B 1.4.0, 5.C 1.6.0, 5.D 1.6.0, 5.F 1.6.0, 5.G 1.4.0, 5.H 1.3.0: hidden fields make these NEEDS REVIEW when the page has something that could show them (Abby, 2026-11-12, so DHS's TC10.A-ic-dna-1 and -2 stay DOES NOT APPLY). Opening the form is "Opening everything".
+- **Opened (2026-11-28, #135 H-08):** the button guard CN's sweep finds showing a hidden form field is opened as a reveal trigger, so 4.A, 4.C-4.F and 5.A-5.D read the form (the grid's form-behind-button: 4.A, 4.C, 4.E, 4.F, 5.A, 5.C, 5.D PASS with FAIL twins; was NEW-4).
 - **Also in 5.F, 5.G and 5.H (M-07):** their specs do not list the
   reveal guard at all. The reviewer's run of a "Pay your bill" button
   that unhides a payment form gave DOES NOT APPLY for all three.

@@ -80,13 +80,19 @@ re-testing): confirm and remove, or remove the mark.
   what opened (`opened.py`, step 6g), 4.D pictures it (4.D 1.13.0,
   step 15; a menu that closes when focus leaves it gives no before
   picture, so its items go to the judge), and 5.D fills the fields in it
-  (5.D 1.13.0, step 15). Not opened: a form behind a button
-  with no ARIA marker (H-08; its hidden fields keep 5.A to 5.H at NEEDS
-  REVIEW through guard CN, and so does an editable text area). 4.A and
-  4.C to 4.F do not see the controls inside such a form, so on a page
-  whose only form opens from a plain button they can PASS (read, not
-  run). 4.A and 4.F read opened content since 4.A 1.21.0 and 4.F 1.16.0
-  (step 15, [#135](https://github.com/abbybowman/tobi508/issues/135)).
+  (5.D 1.13.0, step 15). 4.A and 4.F read opened content since 4.A
+  1.21.0 and 4.F 1.16.0 (step 15, [#135](https://github.com/abbybowman/tobi508/issues/135)).
+  A form behind a plain button (no ARIA marker) is opened too since
+  #135 H-08 (4.A 1.22.0, 4.C 1.20.0, 4.D 1.14.0, 4.E 1.10.0, 4.F 1.17.0,
+  5.A 1.17.0, 5.B 1.15.0, 5.C 1.17.0, 5.D 1.14.0): guard CN's sweep finds
+  the button that shows it, and that button is opened as a menu is. Not
+  opened: a plain button that shows something other than a form field
+  (links, text), and one that is not a Tab stop (4.A's pointer scan finds
+  it; the other tests hold a PASS, guard RV). On a page with more than 40
+  things to press the sweep does not run, so a hidden form no menu showed
+  holds a PASS too. 5.F and 5.G do not read opened content: guard CN
+  keeps them at NEEDS REVIEW there, and an editable text area is not
+  read by any test.
 - **Guard CN matches hidden fields by their place in the page:** a page
   that rebuilds its elements when a section opens can make a field that
   was read look unread, so a test is NEEDS REVIEW when it need not be.
@@ -198,7 +204,11 @@ re-testing): confirm and remove, or remove the mark.
   Content that opens is read since 1.21.0 (#135 step 15) on a load opened
   as `reveal.py` opened it; only `reveal.py`'s triggers (at most 20) are
   read, the onward Tabs stop at the page's stops + 3 (at most 200), and
-  at most 250 opened stops are hovered (`HOVER_OPENED_MAX`). A key press
+  at most 250 opened stops are hovered (`HOVER_OPENED_MAX`). When a
+  pop-up that opens by itself (a timed feedback slide-in) takes focus
+  during that walk, the trigger's content is not read and goes to a
+  person (1.23.0; 4.F 1.19.0 does the same for its order): the tool does
+  not close the pop-up and walk again, as a tester would. A key press
   whose only change is a scroll and a positioned layer's style, or its
   class set again unchanged, counts as no effect (1.21.0): a real effect
   made only that way reads as none, which can only move a cell toward
@@ -244,9 +254,12 @@ re-testing): confirm and remove, or remove the mark.
   small focus pictures, so many cells wait for a person.
 - **4.D and 4.E:** a control that blurs itself as it gets focus is FAIL
   on a plain page and inside a web component, but inside a frame from
-  another site the walk never reaches it: NEEDS REVIEW (row WK). 4.E
-  also leaves a menu whose controls the Tab key does not reach, or that
-  could not be opened, NEEDS REVIEW.
+  another site the walk never reaches it: NEEDS REVIEW (row WK). 4.C and
+  4.E count a menu's controls the Tab key reaches only after other stops
+  (the onward Tabs; 4.C 1.21.0, 4.E 1.11.0, #135); a menu whose controls
+  no Tab reaches (one that closes when focus leaves, one the arrow keys
+  enter), or that could not be opened, stays NEEDS REVIEW, and so does
+  4.C when the onward Tabs loop or stick.
 - **4.E:** an address change the page makes on its own soon after load
   was read as caused by focus when it landed on an early key press
   (round 3: 3 false FAILs). Step 23 moved all three (the walk now starts
@@ -269,11 +282,12 @@ re-testing): confirm and remove, or remove the mark.
   unsure in one rerun and a false FAIL in the next, came from elements
   placed out of line while the page scrolled, a sidebar that scrolls by
   itself and a player's new id on each load: fixed in 4.F 1.11.0.) The judge is often
-  unsure, so many cells wait for a person. The judge can call a tag cloud
-  "independent links" and answer preserves where a tester finds its order
-  random: round 3's forum page (p08), a false PASS in gate
-  2026-11-23-135e (the rubric's "independent items" invites it; Abby
-  accepted it for now, 2026-11-23). Since 1.16.0 (#135 step 15) opened
+  unsure, so many cells wait for a person. A tag cloud the judge called
+  "independent links" (round 3's forum page, p08, a false PASS in gate
+  2026-11-23-135e) now raises S7 (4.F 1.18.0): a group of at least 6 like
+  items with a quarter or more of its steps jumping back up the page, and the
+  rubric says such a group is not independent items. A scattered group of
+  5 or fewer, or one placed by a transform S3 cannot see, is not caught. Since 1.16.0 (#135 step 15) opened
   content comes from the shared walk (every trigger `reveal.py` opens, not
   the first six); S6 is raised when Tab reaches a menu only after other
   stops (F85; round 3's SDE "All" menu, a FAIL against a Pass key, Abby's

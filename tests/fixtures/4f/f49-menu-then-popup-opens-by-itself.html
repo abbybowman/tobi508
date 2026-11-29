@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F49 Missions</title>
+<style>#pop { position: fixed; right: 10px; bottom: 10px; width: 260px; background: #fff; border: 1px solid #333; padding: 8px; }</style></head><body>
+<nav aria-label="Main"><a href="#home">Home</a>
+<button id="b" type="button" aria-expanded="false" aria-controls="m">Missions</button>
+<div id="pop" role="dialog" aria-modal="false" aria-label="Feedback" hidden><p>Was this page helpful?</p><button type="button" id="close">Close</button></div>
+<ul id="m" hidden><li><a href="#moon">Moon</a></li><li><a href="#mars">Mars</a></li></ul>
+<a href="#contact">Contact</a></nav>
+<main><h1>Missions</h1><p><a href="#more">More missions</a></p></main>
+<script>
+// A feedback pop-up that shows itself a while after the menu is used (here:
+// on the first Tab after it opens), as a site's timed slide-in does. It sits
+// between the button and its menu, so that Tab goes to it first.
+const b = document.getElementById("b"), m = document.getElementById("m"), pop = document.getElementById("pop");
+let used = false;
+b.addEventListener("click", () => { const open = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", String(!open)); m.hidden = open; used = true; });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Tab" && used && pop.hidden) { pop.hidden = false; pop.setAttribute("aria-modal", "true"); }
+}, true);
+document.getElementById("close").addEventListener("click", () => { pop.hidden = true; pop.setAttribute("aria-modal", "false"); });
+</script></body></html>

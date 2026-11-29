@@ -96,16 +96,6 @@ def wrong(outcome: Outcome, item: str, what: str) -> Cell:
 # fixed here.
 UNFILED = {}
 
-NEW4 = {
-    "NEW-4": (
-        "4.A, 4.C, 4.D, 4.E and 4.F PASS on a page whose only form opens "
-        "from a plain button: the walk reached the page's own 4 stops and "
-        "never opened the panel, and no guard holds the PASS (rows A3, G4 "
-        "only; the 5.x tests say NEEDS REVIEW for the same page)."
-    ),
-}
-UNFILED.update(NEW4)
-
 
 def _site_cells() -> dict[str, Cell]:
     """9.A to 9.C and 19.A compare with other pages; the grid gives none, so
@@ -387,18 +377,27 @@ EXPECTED.update(
             **_site_cells(),
         },
         # A form behind a plain button (the panel is `hidden` until a click).
+        # #135 H-08: hidden.py's sweep finds the button that shows it, and
+        # reveal.py opens it as a trigger: walked, read and filled. (Was
+        # NEW-4: 4.A and 4.C-4.F PASS without reaching the form.)
         "form-behind-button": {
             **NO_MEDIA,
-            "4.A": wrong(Outcome.PASS, "NEW-4", UNFILED["NEW-4"]),
+            "4.A": passes("4a/f51-form-behind-plain-button-mouse-only-submit.html"),
             "4.B": na(
                 "no text about timing, hidden or shown: the panel holds only a form"
             ),
-            "4.C": wrong(Outcome.PASS, "NEW-4", UNFILED["NEW-4"]),
-            "4.D": wrong(Outcome.PASS, "NEW-4", UNFILED["NEW-4"]),
-            "4.E": wrong(Outcome.PASS, "NEW-4", UNFILED["NEW-4"]),
-            "4.F": wrong(Outcome.PASS, "NEW-4", UNFILED["NEW-4"]),
-            # H-08: held by guard CN ("hidden until something opens it").
-            **{t: nr() for t in ("5.A", "5.B", "5.C", "5.D", "5.F", "5.G")},
+            "4.C": passes("4c/f55-form-behind-plain-button-traps.html"),
+            # J1 on Subscribe's faint change: no answers in the grid.
+            "4.D": nr(),
+            "4.E": passes("4e/f17-menu-link-navigates-on-focus.html"),
+            "4.F": passes("4f/f41-form-behind-plain-button-reached-late.html"),
+            # The opened form is read (5.A-5.C) and filled (5.D, pass FO).
+            "5.A": passes("5a/f23-accordion-unlabeled-field.html"),
+            "5.B": nr(),  # J1, no answers in the grid
+            "5.C": passes("5a/f23-accordion-unlabeled-field.html"),
+            "5.D": passes("5d/f26-section-select-sends-form.html"),
+            # 5.F and 5.G do not read opened content: guard CN holds them.
+            **{t: nr() for t in ("5.F", "5.G")},
             # 5.H 1.9.0 reads the hidden form for applicability without
             # submitting it: an email box and Subscribe, no consequence hint.
             "5.H": dna(

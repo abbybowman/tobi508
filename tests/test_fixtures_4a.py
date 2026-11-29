@@ -227,6 +227,33 @@ EXPECTED: dict[str, dict] = {
         "outcome": "NEEDS_REVIEW",
         "rows": ["M8r", "M8r"],
     },
+    # 1.22.0 (#135 H-08): a form a plain button shows (no ARIA marker) is
+    # opened like a menu: its controls are reached, so 4.A decides on them.
+    "f50-form-behind-plain-button": {"outcome": "PASS", "rows": []},
+    # The near miss: the form's Subscribe answers the mouse only.
+    "f51-form-behind-plain-button-mouse-only-submit": {
+        "outcome": "FAIL",
+        "rows": ["M10"],
+    },
+    # 1.23.0 (#135; gate 2026-11-28-135h round 1, NASA's slide-in): a
+    # pop-up that opens by itself after the menu is used takes focus and
+    # keeps Tab inside it, so the menu's links are not shown to be out of
+    # the keyboard's reach (was FAIL M6 by J1): NEEDS REVIEW. F44 is the
+    # menu without the pop-up.
+    "f52-menu-then-popup-takes-focus": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": [],
+        "choice": NO_ALT,
+    },
+    # 1.23.0 (#135; gate 2026-11-28-135h round 2, SVS's video page): a
+    # page's click-only text whose id is new on each load is the page's
+    # candidate once (M1: its id is not found again on a fresh load), not
+    # again "inside what Topics opens" on the load the menu is read on.
+    "f53-page-control-new-id-each-load-and-menu": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M1"],
+        "choice": NO_ALT,
+    },
 }
 
 ACT = {

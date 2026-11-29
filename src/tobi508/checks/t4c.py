@@ -694,6 +694,13 @@ class Collector:
             if w is None:
                 continue
             label = f'opening "{t.name or "a control"}"'
+            if w.onward_end in ("stuck", "loop"):
+                # 1.21.0 (#135; Abby 2026-11-28): the onward Tabs met what
+                # looks like a trap; no exit probes run on that load yet.
+                self.state.incomplete.append(
+                    f"Tabbing on past what {label} showed got stuck "
+                    f"({w.onward_end}), and that was not checked further."
+                )
             if w.end in ("navigation", "cap", "time", "error"):
                 self.state.incomplete.append(
                     f"Tabbing through what {label} showed did not finish ({w.end})."

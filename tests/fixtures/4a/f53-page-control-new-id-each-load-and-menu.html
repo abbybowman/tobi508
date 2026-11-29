@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F53 Topics</title></head><body>
+<nav aria-label="Main"><a href="#home">Home</a>
+<button id="b" type="button" aria-expanded="false" aria-controls="m">Topics</button>
+<ul id="m" hidden><li><a href="#earth">Earth</a></li><li><a href="#sun">Sun</a></li></ul>
+<a href="#contact">Contact</a></nav>
+<main><h1>Topics</h1>
+<p><span class="more" onclick="this.nextElementSibling.hidden = false">Show delivery times</span><span hidden> Standard: 5 days.</span></p>
+</main>
+<script>
+// The click-only text gets a new id on each load, as a media player's ids
+// do; the menu holds only links Tab reaches.
+for (const e of document.querySelectorAll(".more")) e.id = "media_" + Math.random().toString(36).slice(2);
+const b = document.getElementById("b"), m = document.getElementById("m");
+b.addEventListener("click", () => { const open = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", String(!open)); m.hidden = open; });
+</script></body></html>

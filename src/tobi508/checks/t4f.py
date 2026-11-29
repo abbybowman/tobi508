@@ -62,9 +62,11 @@ ORDER_FN = """function () {
   // box's content (`inner`): focus scrolls the box, so its links were
   // placed above the link before them.
   const up = (c) => c.parentElement || (c.getRootNode() instanceof ShadowRoot ? c.getRootNode().host : null);
+  // 1.18.0: overflow hidden too, when it has more content than room: focus
+  // scrolls such a box as well (round 2's SVS home, a card's description).
   const scrolls = (c) => { const s = getComputedStyle(c);
-    return (/(auto|scroll|overlay)/.test(s.overflowY) && c.scrollHeight > c.clientHeight)
-      || (/(auto|scroll|overlay)/.test(s.overflowX) && c.scrollWidth > c.clientWidth); };
+    return (/(auto|scroll|overlay|hidden)/.test(s.overflowY) && c.scrollHeight > c.clientHeight + 1)
+      || (/(auto|scroll|overlay|hidden)/.test(s.overflowX) && c.scrollWidth > c.clientWidth + 1); };
   let box = null;
   for (let c = up(el); c && c !== document.scrollingElement && c !== document.body; c = up(c)) if (scrolls(c)) { box = c; break; }
   let inner = null, scroller_page = null;
@@ -144,8 +146,14 @@ J1_RUBRIC = (
     "button reached after the menu beside it. That you would have ordered it "
     "differently is not does_not_preserve; only an order that splits a group, "
     "puts a sequence out of order or leaves something unusable is. "
+    "When input.signals has S7 (focus moves through a group of like items, "
+    "such as a cloud of tags, in no reading order), those items are not "
+    "independent items for this question: a keyboard user cannot tell where "
+    "focus goes next or get to the item they want, so the order does not let "
+    "them use the group: does_not_preserve, or unsure when the image does not "
+    "show the items clearly. "
     "does_not_matter: independent items whose order cannot change meaning, "
-    "such as a row of social media icons. unsure: whenever the evidence does "
+    "such as a row of social media icons (never a group S7 names). unsure: whenever the evidence does "
     "not settle it (the image does not show the numbered elements the signals "
     "name clearly; the grouping that matters is not visible; you cannot tell "
     "whether the items are independent or a sequence; the content is in a "
@@ -406,12 +414,102 @@ def next_column(fwd: list[StopInfo], i: int) -> bool:
     return beside and pb[1] >= min(p[1] for p in col) - tol
 
 
+# S7 (1.18.0, #135; Abby, 2026-11-28): a group of like items Tab moves
+# through in no reading order (round 3's forum tag cloud, key Fail). Trial on
+# the three rounds' 29 pages: the cloud 0.58, every other group 0.14 or less.
+# The cloud is laid out at random on each load: 7 loads of its recording gave
+# 0.35 to 0.68 (gate 2026-11-28-135h's first run, 0.4, missed it), so the
+# share is 0.25; a list read down two columns of three is 0.2 (F48).
+SCATTER_ITEMS_MIN = 6  # items in a group
+SCATTER_PARTS_MAX = 4  # stops of one item (a card's image link and title link)
+SCATTER_SHARE = 0.25  # share of the steps between items that jump back up
+_NTH = re.compile(r":nth-of-type\(\d+\)")
+
+
+def _parent(css: str) -> str:
+    return " > ".join((css or "").split(" > ")[:-1])
+
+
+def _kind(path: str) -> str:
+    """A parent's path with its own position left out: the items of one list
+    or grid share it."""
+    parts = path.split(" > ")
+    return " > ".join([*parts[:-1], _NTH.sub("", parts[-1])])
+
+
+def scattered(fwd: list[StopInfo]) -> list[dict[str, Any]]:
+    """S7. An *item* is a run of at most SCATTER_PARTS_MAX consecutive stops
+    with the same parent element (a card's parts); a parent holding more
+    consecutive stops than that gives one item per stop (a cloud's tags in
+    one SVG group). A *group* is a run of consecutive items whose parents
+    are the same kind (`_kind`; for one-stop-per-item parents, the same
+    parent), in one document. Each item is placed at the top of its stops,
+    as S3 places them (`places`). S7 is raised for a group of at least
+    SCATTER_ITEMS_MIN items in which at least SCATTER_SHARE of the steps from
+    one item to the next go up the page by more than `ROW_TOLERANCE`."""
+    runs: list[tuple[tuple, list[StopInfo]]] = []
+    for si in fwd:
+        k = (tuple(si.frame), _parent(si.css_path or ""))
+        if runs and runs[-1][0] == k:
+            runs[-1][1].append(si)
+        else:
+            runs.append((k, [si]))
+    items: list[tuple[tuple, list[StopInfo]]] = []
+    for (fr, par), ss in runs:
+        if len(ss) <= SCATTER_PARTS_MAX:
+            items.append(((fr, _kind(par)), ss))
+        else:
+            items += [((fr, par), [x]) for x in ss]
+    groups: list[list[list[StopInfo]]] = []
+    key = None
+    for k, ss in items:
+        if groups and k == key:
+            groups[-1].append(ss)
+        else:
+            groups.append([ss])
+        key = k
+    out: list[dict[str, Any]] = []
+    for g in groups:
+        if len(g) < SCATTER_ITEMS_MIN:
+            continue
+        ups = steps = 0
+        for a, b in zip(g, g[1:], strict=False):
+            pa = [places(x.info, b[0].info)[0] for x in a]
+            pb = [places(x.info, a[0].info)[0] for x in b]
+            pa, pb = [p for p in pa if p], [p for p in pb if p]
+            if not pa or not pb:
+                continue
+            steps += 1
+            ta, tb = min(p[1] for p in pa), min(p[1] for p in pb)
+            tol = max(min(p[3] for p in pa) / 2, ROW_TOLERANCE_MIN)
+            if tb < ta - tol:
+                ups += 1
+        if steps and ups / steps >= SCATTER_SHARE:
+            out.append(
+                {
+                    "code": "S7",
+                    "at": g[0][0].path_key,
+                    # Every stop of the group: J1 numbers them all and its
+                    # crop shows the group whole (gate 2026-11-28-135h, p08:
+                    # the tags were stops 71-90, past BADGE_MAX, and the crop
+                    # held only the posts' buttons).
+                    "members": [x.path_key for item in g for x in item],
+                    "words": (
+                        f"focus moves through the {len(g)} items that start "
+                        f"with {_plain(g[0][0])} in no reading order: {ups} of "
+                        f"its {steps} steps between them jump back up the page"
+                    ),
+                }
+            )
+    return out
+
+
 def signals(
     fwd: list[StopInfo],
     bwd: list[StopInfo] | None,
     trap_wrap: tuple[str, str] | None = None,
 ) -> list[dict[str, Any]]:
-    """S1-S5 on the forward (and backward) order. Facts only. `trap_wrap` is
+    """S1-S5 and S7 on the forward (and backward) order. Facts only. `trap_wrap` is
     the move a looping trap makes from its last element to its first
     (1.15.0): the trap going round, not a step of the order, so S2 and S3
     are not raised for it."""
@@ -502,7 +600,7 @@ def signals(
                     "words": f'the fields of "{label}" are split up by other elements',
                 }
             )
-    return out
+    return out + scattered(fwd)
 
 
 def _trigger_label(trig) -> str:
@@ -588,6 +686,12 @@ async def _reveal_shared(ctx: RunContext, st: State4F) -> None:
                 "next_tab_is_inside": next_inside,
             },
         )
+        if w.diverted:
+            # 1.19.0: Tab went into a pop-up that opened by itself during the
+            # walk, not one the opening showed (opened.py `diverted`): the
+            # walk read the pop-up, so its order is not the trigger's (M1).
+            inst.unreliable = True
+            inst.detail["diverted_by_popup"] = True
         if not moved_in and not next_inside:
             # 1.16.0: how many Tabs from the opening reach it, if any, and
             # what focus passes on the way (the onward Tabs).
@@ -792,6 +896,9 @@ def numbered(fwd: list[StopInfo], sigs: list[dict[str, Any]]) -> list[int]:
         n = at.get(sg.get("at") or "")
         if n is not None:
             out |= {n, n - 1} - {0}
+        for k in sg.get("members") or []:  # S7: the whole group
+            if k in at:
+                out.add(at[k])
     return sorted(out)
 
 
@@ -810,7 +917,22 @@ def crop_boxes(
     nums = shown if shown is not None else range(1, min(len(fwd), BADGE_MAX) + 1)
     at = {fwd[n - 1].path_key: n - 1 for n in nums}
     boxes: list[list[float]] = []
+    first: list[list[float]] = []  # S7's groups, kept when parts are cut
     for sg in sigs:
+        if sg.get("members"):
+            g = [
+                fwd[at[k]].info.get("page")
+                for k in sg["members"]
+                if k in at and k not in undrawn
+            ]
+            g = [b for b in g if b]
+            if g:
+                x0 = max(0.0, min(b[0] for b in g) - CROP_MARGIN)
+                y0 = max(0.0, min(b[1] for b in g) - CROP_MARGIN)
+                x1 = max(b[0] + b[2] for b in g) + CROP_MARGIN
+                y1 = max(b[1] + b[3] for b in g) + CROP_MARGIN
+                first.append([x0, y0, x1 - x0, y1 - y0])
+            continue
         i = at.get(sg.get("at") or "")
         if i is None or fwd[i].path_key in undrawn:
             continue
@@ -831,7 +953,9 @@ def crop_boxes(
             y1 = max(b[1] + b[3] for b in g) + CROP_MARGIN
             boxes.append([x0, y0, x1 - x0, y1 - y0])
     merged: list[list[float]] = []
-    for b in sorted(boxes, key=lambda b: (b[1], b[0])):
+    for b in sorted(first, key=lambda b: (b[1], b[0])) + sorted(
+        boxes, key=lambda b: (b[1], b[0])
+    ):
         m = next((m for m in merged if _overlap(m, b)), None)
         if m is None:
             merged.append(b)
@@ -839,7 +963,8 @@ def crop_boxes(
         x0, y0 = min(m[0], b[0]), min(m[1], b[1])
         x1, y1 = max(m[0] + m[2], b[0] + b[2]), max(m[1] + m[3], b[1] + b[3])
         m[:] = [x0, y0, x1 - x0, y1 - y0]
-    return merged[:CROP_MAX]
+    # S7's groups were merged first, so the cut keeps them; then page order.
+    return sorted(merged[:CROP_MAX], key=lambda b: (b[1], b[0]))
 
 
 def _overlap(a: list[float], b: list[float]) -> bool:
@@ -1227,7 +1352,11 @@ def _sentence(inst: Inst4F, rid: str) -> str:
     reasons = ((inst.j1 or {}).get("reasons", "") or "").rstrip(". ")
     keys = _keys_text(inst.keys)
     return {
-        "M1": f"Focus moved around {inst.label} in a way we could not read reliably. Please check the focus order by hand.",
+        "M1": (
+            f"After opening {inst.label}, a pop-up that the page opened by itself took keyboard focus, so we could not see where Tab goes from it. Please close the pop-up, open {inst.label} and press Tab to check."
+            if inst.detail.get("diverted_by_popup")
+            else f"Focus moved around {inst.label} in a way we could not read reliably. Please check the focus order by hand."
+        ),
         "M2": f"When the dialog opened from {inst.label} is open, pressing Tab or Shift+Tab moves focus out of it onto the page behind it ({inst.escaped}), before the dialog is closed. To see it, load the page and press {keys}.",
         "M3": f"Keyboard focus stays inside the dialog opened from {inst.label} until it is closed.",
         "M4": "Focus follows the page's reading order, forward and backward."

@@ -20,8 +20,9 @@ the page, and Tab moves focus and often closes a menu, so neither can follow
 the other on one load. Either way it is walked however it was opened (Enter,
 or a click when Enter showed nothing), and the record says which.
 
-*Onward* (4.A 1.21.0, 4.F 1.16.0; #135 step 15): when the walk left before
-reaching everything that opened, and 4.A or 4.F runs, a fresh load opened
+*Onward* (4.A 1.21.0, 4.F 1.16.0, 4.C 1.21.0, 4.E 1.11.0; #135 step 15):
+when the walk left before reaching everything that opened, and 4.A, 4.C,
+4.E or 4.F runs, a fresh load opened
 the same way is Tabbed from the opening with P1's rules until every opened
 element is reached, focus is back on the trigger, the page's stops + 3
 presses (at most ONWARD_MAX), or the deadline. Its steps are kept apart
@@ -72,6 +73,9 @@ class Walked(BaseModel):
     start: str | None = None
     # The opening left a modal dialog open (MODAL_FN; 4.F's dialog check).
     modal: bool = False
+    # Where the opening left focus is inside a modal dialog, by the stop's
+    # own reading (aria-modal or showModal; `diverted`).
+    start_dialog: bool = False
     # Onward (module docstring): every Tab step from the opening, on a load
     # of its own, past where the walk left; how it ended; which opened
     # elements it reached. Empty when not made.
@@ -82,6 +86,40 @@ class Walked(BaseModel):
     # made again on a fresh load (4.C's confirmation and probes).
     source_all: list[str] = Field(default_factory=list)
     source_focusable: list[str] = Field(default_factory=list)
+
+    @property
+    def complete_onward(self) -> bool:
+        """`complete`, or the onward Tabs reached every opened element Tab is
+        expected to reach and then left it, with no stuck or looping end
+        (4.C 1.21.0, 4.E 1.11.0: guard RC's `reveal-walk-onward`)."""
+        if self.complete:
+            return True
+        return (
+            self.end != "error"
+            and self.onward_end == "reached"
+            and set(self.opened) <= set(self.reached) | set(self.reached_onward)
+        )
+
+    @property
+    def diverted(self) -> str | None:
+        """Focus went into a modal dialog that the opening did not show and
+        that was not open when the walk began: a site pop-up that opened by
+        itself while the walk ran (4.A 1.23.0, 4.F 1.19.0; gate
+        2026-11-28-135h round 1, NASA's "Was this page helpful?" slide-in,
+        which opens 5 s after load, takes focus and keeps Tab inside it).
+        The walk then read the pop-up, not what opened. The first such stop's
+        path, or None. A dialog already open at the start (`modal`) is the
+        page's state, not a diversion (4.F fixture F16)."""
+        if self.modal:
+            return None
+        inside = set(self.opened) | {stop_key(k) for k in self.source_all}
+        if self.start_dialog and self.start and self.start not in inside:
+            return self.start
+        for x in [*self.steps, *self.onward]:
+            st = x.stop
+            if st.kind == "element" and st.modal and st.path_key not in inside:
+                return st.path_key
+        return None
 
     @property
     def complete(self) -> bool:
@@ -187,6 +225,7 @@ async def walk(
         here, _ = await s.traversal.reader.read()
         start = here.path_key if here.kind == "element" else None
         w.start = start
+        w.start_dialog = bool(start and here.modal)
         end, trap, own = await drive(
             s, "Tab", min(2 * len(targets) + 3, WALK_CAP_MAX), left, deadline
         )
@@ -220,7 +259,11 @@ async def onward(
 
     def done(own: list[Step], first: str | None):
         got = {x.stop.path_key for x in own} & targets
-        if targets <= got | ({w.start} & targets):
+        # Reached, and focus has stepped out of it again (4.C 1.21.0: a loop
+        # among the opened controls ends as a loop, not as reached).
+        if targets <= got | ({w.start} & targets) and (
+            own[-1].stop.path_key not in targets
+        ):
             return "reached", []
         st = own[-1].stop
         if st.kind == "element" and st.path_key == trigger_key:

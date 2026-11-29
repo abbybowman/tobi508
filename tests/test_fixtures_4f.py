@@ -147,6 +147,73 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M4", "M4"],
         "says": "keyboard access (TT 4.A) reports it",
     },
+    # 1.17.0 (#135 H-08): a form a plain button shows is opened like a
+    # menu. Tab goes from the button into the form: in order.
+    "f40-form-behind-plain-button-in-order": {"outcome": "PASS"},
+    # The near miss: the form sits at the end of the page, so Tab reaches it
+    # only after every other link (F85).
+    "f41-form-behind-plain-button-reached-late": {
+        "outcome": "FAIL",
+        "choice": "does_not_preserve",
+        "signals": {"S6"},
+    },
+    # More things to press than the sweep tries: the button that shows the
+    # form is not found, so a PASS is held (guard RV).
+    "f42-form-behind-button-too-many-openers": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M4"],
+        "says": "hidden until something on the page shows them",
+    },
+    # 1.18.0 (#135; Abby 2026-11-28): S7, a group of like items Tab moves
+    # through in no reading order (round 3's forum tag cloud, key Fail).
+    "f43-tag-cloud-scattered": {
+        "outcome": "FAIL",
+        "choice": "does_not_preserve",
+        "signals": {"S7"},
+    },
+    # Near misses, never S7: a card's image link and title link are one item;
+    # a list read down its columns; a scattered row of five (under the six;
+    # S3 asks J1 anyway, and the judge answered does_not_preserve on all
+    # three repeats of run 45: the key's reasoning holds for five as well).
+    "f44-card-grid-image-and-title": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "no_signals": {"S7"},
+    },
+    "f45-list-read-down-columns": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "no_signals": {"S7"},
+    },
+    # A list read down two columns of three: 1 of its 5 steps goes up (0.2,
+    # under S7's 0.25, the nearest a reading order comes).
+    "f48-list-two-columns-of-three": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "no_signals": {"S7"},
+    },
+    "f46-five-tags-scattered": {
+        "outcome": "FAIL",
+        "choice": "does_not_preserve",
+        "no_signals": {"S7"},
+    },
+    # A box with overflow hidden that focus scrolls is placed as a scroll box
+    # (1.18.0; round 2's SVS home): its links follow on, no signal.
+    "f47-links-in-a-clipped-box-focus-scrolls": {
+        "outcome": "PASS",
+        "rows": ["M4"],
+    },
+    # 1.19.0 (#135; gate 2026-11-28-135h round 1, NASA's slide-in): a
+    # pop-up that opens by itself after the menu is used takes the first
+    # Tab; it is not what the menu opened, so the walk is not the menu's
+    # order (M1). F16's overlay, open from the start, is the near miss.
+    "f49-menu-then-popup-opens-by-itself": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M1", "M4"],
+        "says": "a pop-up that the page opened by itself",
+        # On 1.18.0 code: S6 and J1, FAIL (checked with src/ stashed).
+        "choice": "does_not_preserve",
+    },
     "f14-backward-order-differs": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",
@@ -279,6 +346,14 @@ async def test_fixture(name, settings, server):
             for c in r.split("[")[1].rstrip("]").split(",")
         }
         assert e["signals"] <= found, (f.rows, f.summary)
+    if "no_signals" in e:
+        found = {
+            c
+            for r in f.rows
+            if "[" in r
+            for c in r.split("[")[1].rstrip("]").split(",")
+        }
+        assert not (e["no_signals"] & found), (f.rows, f.summary)
     if "says" in e:
         assert e["says"] in f.summary, f.summary
 

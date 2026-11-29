@@ -11,6 +11,7 @@ decide outcomes; collectors record facts.
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from typing import Any
 
@@ -19,6 +20,7 @@ from pydantic import BaseModel, Field
 from tobi508 import reveal
 from tobi508.checks.base import RunContext
 from tobi508.engine import Row, first_match
+from tobi508.jslib import JSLIB
 from tobi508.models import (
     REVIEW_HEAD,
     DecidedBy,
@@ -319,7 +321,9 @@ J1_QUESTION = (
     "what clicking it did, and input.candidate.goes_to the address it goes to, "
     "when it goes anywhere) that keyboard focus never reaches. shared_inputs.stops lists, "
     "numbered, every element keyboard focus does reach, with role, name and link "
-    "address. Image A shows the page. Is there an element in shared_inputs.stops that "
+    "address. Image A shows the page (when input.candidate.shown_after_opening "
+    "is given, the candidate is inside what opening that control shows, and "
+    "image A shows the page with it open). Is there an element in shared_inputs.stops that "
     "does the same thing, so a keyboard user loses nothing? Answer alternative "
     "(with element: its number), no_alternative or unsure, with your reasons in "
     "a few plain words."
@@ -1199,7 +1203,55 @@ def _opener(trig) -> dict[str, Any]:
         # A person looks for the words on the page (`text`), not what a
         # screen reader hears.
         "name": trig.text or trig.name or "the control",
+        # The page with it open (reveal.py's picture): J1's image A for a
+        # candidate inside it (1.22.0; judge eval run 46: with the page as
+        # loaded, the judge could not see the options it was asked about).
+        "picture": trig.picture,
     }
+
+
+# Which candidates (top-document paths) lie inside an element the opening
+# showed (reveal.py's `new`, top document), on this load: null for one that
+# cannot be told (not found, or no such element found on this load).
+_INSIDE_OPENED_FN = (
+    "(() => {"
+    + JSLIB
+    + """
+  const roots = ROOTS.map((p) => J.find(p)).filter(Boolean);
+  return CANDS.map((p) => {
+    const e = J.find(p);
+    if (!e || !roots.length) return null;
+    return roots.some((r) => r === e || r.contains(e));
+  });
+})()"""
+)
+
+
+async def _inside_opened(s, source_all: list[str], found: list[dict]) -> list[bool]:
+    """1.23.0 (#135; gate 2026-11-28-135h round 2, SVS's video page): only
+    elements inside what the trigger opened are its candidates. Each of the
+    page's seven Download buttons listed the page's two videos again, their
+    ids made new on each load so the page's list did not match, and J1 failed
+    them as inside the Download panel. One in a frame, or that cannot be
+    told on this load, stays a candidate: a candidate is never dropped on a
+    reading that is not complete."""
+    roots = [k.partition("|")[2] for k in source_all if not k.partition("|")[0]]
+    top = [i for i, c in enumerate(found) if not c["chain"]]
+    keep = [True] * len(found)
+    if not top or not roots:
+        return keep
+    try:
+        got = await s.traversal.reader.evaluate_top(
+            _INSIDE_OPENED_FN.replace("ROOTS", json.dumps(roots)).replace(
+                "CANDS", json.dumps([found[i]["path_key"] for i in top])
+            )
+        )
+    except Exception:
+        return keep
+    for i, v in zip(top, got or []):
+        if v is False:
+            keep[i] = False
+    return keep
 
 
 async def _read_opened(
@@ -1223,6 +1275,16 @@ async def _read_opened(
                 "that opens was checked."
             )
             break
+        if trig.walked.diverted:
+            # 1.23.0: Tab went into a pop-up that opened by itself during the
+            # walk (opened.py `diverted`), so what Tab did not reach in this
+            # content is not shown to be out of the keyboard's reach.
+            st.incomplete.append(
+                f'Tab through what "{_opener(trig)["name"]}" opens was taken '
+                "over by a pop-up that the page opened by itself, so what it "
+                "opens was not checked."
+            )
+            continue
         reached, inside = _opened_stops(trig)
         rd = OpenedRead(opened=_opener(trig), reached=reached, stops=inside)
         out.append(rd)
@@ -1238,14 +1300,17 @@ async def _read_opened(
         revealed: dict[str, OpenedStop] = {}
         try:
             _, results = await _scan(s, arg, True, False)
+            found = []
             for r in results:
                 for t in r["unreached"]:
                     k = " >> ".join([*r["chain"], t["css"]])
                     if k in page_unreached:
                         continue  # the page's own candidate, already listed
-                    rd.candidates.append(
+                    found.append(
                         {**t, "path_key": k, "chain": r["chain"], "opened": rd.opened}
                     )
+            inside_it = await _inside_opened(s, trig.walked.source_all, found)
+            rd.candidates += [c for c, i in zip(found, inside_it) if i]
             rd.text = _norm(" ".join(x["text"] for x in await page_text(s.page)))
             await s.page.mouse.move(0, 0)
             _, base = await _scan(s, arg, False, False)
@@ -1722,6 +1787,8 @@ def questions_for(st: State4A, evidence_refs: list[str]) -> list[OpenQuestion]:
     for inst in st.instances:
         if inst.j is not None:
             continue
+        opened_pic = (inst.opened or {}).get("picture")
+        img = [f"{base}/{opened_pic}"] if opened_pic and base else images
         if _needs_j1(inst, len(st.stop_list)):
             out.append(
                 OpenQuestion(
@@ -1743,11 +1810,23 @@ def questions_for(st: State4A, evidence_refs: list[str]) -> list[OpenQuestion]:
                             if inst.click
                             else ["native control"],
                             **_goes_to(inst),
+                            **(
+                                {
+                                    "shown_after_opening": {
+                                        "name": inst.opened.get("name"),
+                                        "by": "a click"
+                                        if inst.opened.get("by") == "a click"
+                                        else "pressing Enter",
+                                    }
+                                }
+                                if inst.opened
+                                else {}
+                            ),
                         },
-                        "image_a": images[0] if images else None,
+                        "image_a": img[0] if img else None,
                     },
                     shared=["stops"],
-                    evidence_paths=evidence_refs + images,
+                    evidence_paths=evidence_refs + img,
                 )
             )
         elif inst.kind == "T" and inst.elsewhere is False:

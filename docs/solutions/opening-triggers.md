@@ -48,6 +48,15 @@
   reachable, that Enter and Space did nothing, and that Space's "effect"
   was the open list re-setting its class on each scroll step. Pages can
   reuse ids (two `#button-basic` there): select by more than the id.
+- **A form behind a plain button (#135 H-08):** guard CN's sweep
+  (`hidden.py` step 1b) already clicked every opener and saw which hidden
+  fields appeared; it only lacked *which* button. Recording the opener
+  (`opened_by`) and opening it as a reveal trigger (`plain_openers`,
+  `open_more`) gave the walk, 4.A, 5.D's fill and ANDI the form for free,
+  and guard RV holds one that could not be opened. Run the sweep's step 1b
+  alone (`openers_only`) when no 5.x test is selected: its 15 s watch is
+  5.x's. Check a twin on `main` before trusting a PASS fixture: a form
+  never opened PASSes too.
 - **Name what a person sees:** sentences name an element by its visible
   text, with what a screen reader hears when that differs (`reveal.named`;
   the "All" button is heard as "All All", its icon's alt beside the word).
@@ -55,3 +64,14 @@
   six triggers open.
 - **Probe a page's triggers in one process at a time**: several browsers beside
   a running test suite got the probe killed (exit 137).
+- **A pop-up that opens by itself can take over a walk** (#135, gate
+  2026-11-28-135h round 1): NASA's "Was this page helpful?" slide-in opens
+  5 s after load, sets `aria-modal="true"`, takes focus and keeps Tab inside
+  it. Walks that ran past 5 s read the slide-in instead of the menu: 4.F
+  raised S6 and 4.A listed the Landing Systems panel's link as out of reach,
+  both false FAILs that came and went with timing. `Walked.diverted` names
+  the first stop in a modal dialog that was not open as the walk began and
+  is not part of what opened; 4.F (M1) and 4.A (scan not finished) hold the
+  trigger for a person. A dialog open from the start is the page's state
+  (4.F F16). When a reveal result varies between rounds, look at the
+  walk's first stop (`next_tab_reaches`) before blaming the judge.

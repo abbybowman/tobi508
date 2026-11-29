@@ -149,6 +149,9 @@ class RunRefused(Exception):
 HIDDEN_FIELD_TESTS = frozenset(
     TestId(t) for t in ("5.A", "5.B", "5.C", "5.D", "5.F", "5.G", "5.H")
 )
+# The keyboard tests that would miss the controls of a form a plain button
+# shows (#135 H-08): its buttons are opened as reveal triggers for them.
+PLAIN_OPENER_TESTS = frozenset(TestId(t) for t in ("4.A", "4.C", "4.D", "4.E", "4.F"))
 
 
 def evidence_name(test_id: TestId) -> str:
@@ -352,6 +355,53 @@ def run_order(checks: list, settings: Settings) -> list:
 
 def uses_pages(check) -> bool:
     return bool(getattr(check, "uses_pages", False))
+
+
+async def _open_plain(ctx, run, report, walk, checks, count, hc, hard) -> None:
+    """#135 H-08: open the plain buttons hidden.py's step 1b found showing a
+    form field that no trigger showed, as reveal triggers (walked, read and
+    filled as any), and record what is left unexplained for guard RV: fields
+    whose button could not be found (the sweep did not try every button) or
+    is not a Tab stop. Fields no button showed (waiting, scrolling, typing,
+    hidden from everyone) are not this; guard CN keeps those for 5.x."""
+    rv = ctx.cache["reveal"]
+    shown = {p for t in rv.triggers for p in t.new_field_paths}
+    left = [p for p in dict.fromkeys(count.hidden_field_paths) if p not in shown]
+    if not left:
+        return
+    stops = reveal.plain_openers(
+        walk, rv, [hc.opened_by[p] for p in left if p in hc.opened_by]
+    )
+    if stops and not ctx.out_of_time():
+        try:
+            await _bounded(
+                reveal.open_more(ctx, walk, rv, stops, _walk_extras(checks)),
+                hard,
+            )
+        except TimeoutError:
+            rv.incomplete.append(
+                "Opening the buttons that show a form ran out of time."
+            )
+    shown = {p for t in rv.triggers for p in t.new_field_paths}
+    sweep_done = not hc.why_not
+    unknown = [
+        p for p in left if p not in shown and (not sweep_done or p in hc.opened_by)
+    ]
+    if unknown:
+        rv.forms_unopened_n = len(unknown)
+        rv.forms_unopened = (
+            hc.why_not
+            if not sweep_done
+            else "the button that shows them could not be opened with the keyboard"
+        )
+    report.reveal = rv.summary()
+    run.write_json(run.evidence_dir / "reveal.json", rv)
+    run.log(
+        "reveal_plain",
+        openers=len(stops),
+        unknown=len(unknown),
+        why=rv.forms_unopened,
+    )
 
 
 def _reveals(check) -> bool:
@@ -1276,25 +1326,39 @@ async def run_tt_tests(
                     ctx.cache["count"] = Count(where="own load", error="time limit")
             count = ctx.cache["count"]
             track.close("inventory")
+            want_fields = any(c.test_id in HIDDEN_FIELD_TESTS for c in checks)
+            # #135 H-08: the keyboard tests need the buttons that show a form.
+            want_openers = (
+                walk is not None
+                and ctx.cache.get("reveal") is not None
+                and any(c.test_id in PLAIN_OPENER_TESTS for c in checks)
+            )
             if (
                 not count.error
                 and count.openers > 0
                 and count.hidden_field_paths
-                and any(c.test_id in HIDDEN_FIELD_TESTS for c in checks)
+                and (want_fields or want_openers)
             ):
                 # Hidden fields nothing a careful tester does shows (hidden.py;
-                # guard CN; Abby, 2026-11-15).
+                # guard CN; Abby, 2026-11-15), and which button shows them.
                 await track.reading("Checking which hidden fields can ever be shown")
                 hc = await hidden.bounded(
-                    ctx, count.hidden_field_paths, ctx.cache.get("reveal"), hard
+                    ctx,
+                    count.hidden_field_paths,
+                    ctx.cache.get("reveal"),
+                    hard,
+                    openers_only=not want_fields,
                 )
-                count.hidden_never_shown = hc.never_shown
-                count.hidden_check = hc.why_not or (
-                    f"{len(hc.never_shown)} of {len(count.hidden_field_paths)} "
-                    f"never shown ({hc.seconds:g} s)"
-                )
+                if want_fields:
+                    count.hidden_never_shown = hc.never_shown
+                    count.hidden_check = hc.why_not or (
+                        f"{len(hc.never_shown)} of {len(count.hidden_field_paths)} "
+                        f"never shown ({hc.seconds:g} s)"
+                    )
                 run.write_json(run.evidence_dir / "hidden.json", hc)
                 run.log("hidden", never_shown=len(hc.never_shown), why_not=hc.why_not)
+                if want_openers:
+                    await _open_plain(ctx, run, report, walk, checks, count, hc, hard)
             report.counts["page"] = ctx.cache["count"]
             run.write_json(run.evidence_dir / "count.json", ctx.cache["count"])
             # The count is over this run's tests, skipped ones included, so it
