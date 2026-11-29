@@ -13,7 +13,7 @@ from tobi508.pipeline import answer_questions, run_tt_tests
 
 from .conftest import FIXTURES
 from .drafts import drafts  # noqa: F401 (a fixture)
-from .harness import instance_rows, run_check
+from .harness import instance_rows, pick_quote, run_check
 from .harness_4c import assert_plain
 
 PICK_SEND = {"J0": {"choice": "element", "element": 2}}
@@ -23,7 +23,10 @@ EXPECTED: dict[str, dict[str, dict]] = {
     # #137 (5.F 1.18.0, 5.G 1.13.0; Abby, 2026-11-29): the browser's own
     # message is read on every run, in the browser the test ran in, and J1
     # judges its words like a page's message (step 21 had left it for a
-    # person). Chrome's "Please fill out this field." names no field: FAIL.
+    # person). Chrome's "Please fill out this field." names no field on this
+    # two-field form: FAIL; on a one-field form "this field" is enough
+    # (f13, f16, f25), as for a page's message. Chrome's words say how to
+    # fix the value: 5.G PASS.
     # f15 (the page cancels the message) keeps its FAIL.
     "f01-native-validation": {
         "5.F": {
@@ -33,10 +36,9 @@ EXPECTED: dict[str, dict[str, dict]] = {
             "says": "browser's own message",
         },
         "5.G": {
-            "outcome": "FAIL",
-            "rows": ["N5", "N5", "N5"],
-            "answers": {"J1": {"choice": "no_guidance"}},
-            "says": "browser's own message",
+            "outcome": "PASS",
+            "rows": ["N4", "N4", "N4"],
+            "answers": {"J1": {"choice": "guides", "quote": "Please"}},
         },
     },
     # M-06 (part D, 5.F 1.9.0): an error shown inside a web component is new
@@ -288,14 +290,24 @@ EXPECTED: dict[str, dict[str, dict]] = {
     # errors are the browser's own messages, judged by their words (#137).
     "f13-date-after-max": {
         "5.F": {
-            "outcome": "FAIL",
-            "rows": ["M8", "M8"],
-            "answers": {"J1": {"choice": "not_identified"}},
+            "outcome": "PASS",
+            "rows": ["M6", "M6"],
+            "answers": {
+                "J1": {
+                    "choice": "described",
+                    "quotes": ["Please fill out this field.", "or earlier"],
+                }
+            },
         },
         "5.G": {
-            "outcome": "FAIL",
-            "rows": ["N5", "N5"],
-            "answers": {"J1": {"choice": "no_guidance"}},
+            "outcome": "PASS",
+            "rows": ["N4", "N4"],
+            "answers": {
+                "J1": {
+                    "choice": "guides",
+                    "quotes": ["Please fill out this field.", "or earlier"],
+                }
+            },
         },
     },
     "f14-birth-date-in-future": {
@@ -334,14 +346,14 @@ EXPECTED: dict[str, dict[str, dict]] = {
     # the browser's own messages show both ran, judged by their words (#137).
     "f16-no-button": {
         "5.F": {
-            "outcome": "FAIL",
-            "rows": ["M8", "M8"],
-            "answers": {"J1": {"choice": "not_identified"}},
+            "outcome": "PASS",
+            "rows": ["M6", "M6"],
+            "answers": {"J1": {"choice": "described", "quote": "Please"}},
         },
         "5.G": {
-            "outcome": "FAIL",
-            "rows": ["N5", "N5"],
-            "answers": {"J1": {"choice": "no_guidance"}},
+            "outcome": "PASS",
+            "rows": ["N4", "N4"],
+            "answers": {"J1": {"choice": "guides", "quote": "Please"}},
         },
     },
     # Post-round 1 fix 17 (Abby, 2026-11-05): a site search accepts any
@@ -478,16 +490,16 @@ EXPECTED: dict[str, dict[str, dict]] = {
     # (#137): the walk is complete (no row WK).
     "f25-trap-after-last-field": {
         "5.F": {
-            "outcome": "FAIL",
-            "rows": ["M8"],
+            "outcome": "PASS",
+            "rows": ["M6"],
             "no_page_rows": ["WK"],
-            "answers": {"J1": {"choice": "not_identified"}},
+            "answers": {"J1": {"choice": "described", "quote": "Please"}},
         },
         "5.G": {
-            "outcome": "FAIL",
-            "rows": ["N5"],
+            "outcome": "PASS",
+            "rows": ["N4"],
             "no_page_rows": ["WK"],
-            "answers": {"J1": {"choice": "no_guidance"}},
+            "answers": {"J1": {"choice": "guides", "quote": "Please"}},
         },
     },
 }
@@ -519,7 +531,9 @@ async def run_both(settings, url: str, answers: dict[str, dict]) -> dict:
             sent.append(
                 Answer(
                     question_id=q.question_id,
-                    choice=ChoiceAnswer(**{"reasons": "scripted test answer", **f}),
+                    choice=ChoiceAnswer(
+                        **{"reasons": "scripted test answer", **pick_quote(q, f)}
+                    ),
                     rationale="scripted test answer",
                     seen="scripted: the picture was not opened",
                 )

@@ -117,6 +117,16 @@ def assert_note(f) -> None:
     )
 
 
+def pick_quote(q, f: dict[str, Any]) -> dict[str, Any]:
+    """`quotes` in a scripted answer: the first of them this question's input
+    holds, for a page whose instances show different texts."""
+    if "quotes" not in f:
+        return f
+    shown = json.dumps(q.input, ensure_ascii=False)
+    rest = {k: v for k, v in f.items() if k != "quotes"}
+    return rest | {"quote": next((t for t in f["quotes"] if t in shown), "")}
+
+
 async def run_check(
     settings,
     url: str,
@@ -140,7 +150,7 @@ async def run_check(
             if isinstance(choice, dict):
                 f = choice.get(q.question_id.rsplit("-", 1)[-1])
                 assert f is not None, f"{url}: no scripted answer for {q.question_id}"
-                return {"reasons": reasons, **f}
+                return {"reasons": reasons, **pick_quote(q, f)}
             return {"choice": choice, "reasons": reasons}
 
         answers = [
@@ -200,6 +210,7 @@ async def run_tests(
                 q.question_id.rsplit("-", 1)[-1]
             )
             assert f is not None, f"{url}: no scripted answer for {q.question_id}"
+            f = pick_quote(q, f)
             sent.append(
                 Answer(
                     question_id=q.question_id,
