@@ -214,6 +214,22 @@ EXPECTED: dict[str, dict] = {
         # On 1.18.0 code: S6 and J1, FAIL (checked with src/ stashed).
         "choice": "does_not_preserve",
     },
+    # 1.21.0 (#135 follow-up; round 1's Artemis III, key Pass): footer
+    # columns read one after another, the first only two links long, so Tab
+    # goes from its bottom up to the top of the next: S3, and J1 preserves.
+    "f50-footer-columns-one-short": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "signals": {"S3"},
+    },
+    # An embedded video player in a frame: its Play button in the middle,
+    # then the controls along its top edge (round 1's Artemis III YouTube
+    # player): S3, and J1 preserves.
+    "f51-video-player-frame-controls": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "signals": {"S3"},
+    },
     "f14-backward-order-differs": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",
