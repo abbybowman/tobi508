@@ -157,6 +157,26 @@ certified Trusted Tester results; a development site, one repeat.
 - **Not verified here:** repeats; 9.A-9.C beside the other tests in one
   full run (the cap changes no other test's read).
 
+## Gate 2026-11-28-135h: #135's rerun of every test on all three rounds' frozen pages
+
+The branch at `42d842d` (H-08, S7, 4.C and 4.E's onward Tabs); all 22 of
+gate 9c's types; the server judge (CLI route); Chromium 158; every page from
+the freeze ("replay"), from the copies gate 2026-11-23-135e used. Against
+gate 9c: round 3 agree 121 → 158, false FAIL 6 → 4, NEEDS REVIEW 88 → 50;
+round 2 agree 131 → 140, false FAIL 9 → 6; round 1 agree 79 → 85, false FAIL
+3 → 5. **No PASS where a key fails;** one DOES NOT APPLY where a key fails
+(round 3 p08 9.A, the forum page compared with another part of the site;
+not #135's tests, varies between runs). Round 3's tag cloud now FAILs (S7,
+key Fail). Three new false FAILs were traced to two causes and fixed (4.A
+1.23.0, 4.F 1.19.0): a feedback pop-up that opens by itself and takes focus
+during a walk (round 1 p06, 4.A and 4.F), and a page's videos listed again
+under each Download button because their ids change on each load (round 2
+p07, 4.A); the pages rerun alone after: 4.A NEEDS REVIEW on both, p06's 4.F
+still FAIL by an unstable J1 answer on the YouTube player's order (PASS at
+9c). Details and every cell: `judging/gate-2026-11-28-135h/README.md` and
+`moved.md`. Agent-assisted results, not certified Trusted Tester results;
+development pages.
+
 ## Gate 2026-11-20-134: #134's rerun on all three rounds' frozen pages
 
 `main` after #143 plus the double read; tests 4.A, 4.B, 4.C, 4.E, 4.F, 5.A
