@@ -52,6 +52,18 @@ EXPECTED: dict[str, dict] = {
         "5.B": {"outcome": "PASS"},
         "5.C": {"outcome": "PASS", "rows": ["M5", "M5", "M6"], "answers": COMPLETE},
     },
+    # #137 step 35c (5.C 1.18.0): an event card that is a button shows its
+    # own time; the name leaves the time out. A control's own content is not
+    # an instruction or cue for using it (J1 complete). Round 3's community
+    # home ("GMT" on a card).
+    "f58-event-card-button": {
+        "5.A": {"outcome": "PASS", "rows": ["M2"]},
+        "5.C": {
+            "outcome": "PASS",
+            "rows": ["M5", "M6", "M6", "M6"],
+            "answers": COMPLETE,
+        },
+    },
     "f01-visually-hidden-label": {
         "5.A": {"outcome": "FAIL", "rows": ["M5"], "answers": NOT_LABELED},
         "5.C": {"outcome": "PASS", "rows": ["M5"]},

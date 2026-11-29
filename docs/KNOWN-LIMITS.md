@@ -298,7 +298,10 @@ re-testing): confirm and remove, or remove the mark.
 ## 5.A to 5.H: forms
 
 - **5.A to 5.C:** how often nearby text sends a field to J1 is not
-  measured on real pages.
+  measured on real pages 5.C's J1 counts a control's own content (a
+  card button's date or time zone) as content, not a cue (5.C 1.18.0,
+  #137 step 35c); a name that leaves out content that is also the only
+  cue (a date shown inside a date picker's own button) is then complete.
 - **5.B:** icon-only buttons are left out (pass L has no picture of
   buttons); a field whose only label is an icon button beside it is
   judged by that picture, one whose only cue is its own button's words

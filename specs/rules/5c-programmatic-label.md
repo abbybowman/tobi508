@@ -1,7 +1,7 @@
 ---
 tt_test: 5.C
 tt_name: 1.3.1-programmatic-label
-spec_version: 1.17.0
+spec_version: 1.18.0
 guards: reveal, drawn-past-wait
 count: fields.shadow, fields.frames, fields_hidden, contenteditable, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -113,7 +113,7 @@ J1 is settled by reading (CLAUDE.md principle 8): complete leads to PASS only wh
 
 **Output:** `{choice: complete|missing|not_purpose|unsure, quote, reasons}`.
 
-**Rubric.** complete: a user hearing `announced` would know what the component is for and every instruction or cue shown for it; a vague purpose is fine when the page is vague on purpose; a section heading need not be included unless leaving it out could cause confusion. missing: something shown for this component is not announced: "MM/DD/YYYY" beside a date box, a red "*" or "(required)", the question "Are you a veteran?" over Yes/No radio buttons, a column header over a field in a table. Copy the words exactly from `visible`. not_purpose: the announced text does not say what the component is for ("The sky is blue", "Field 1"). unsure: anything else. Text about other components does not count.
+**Rubric.** complete: a user hearing `announced` would know what the component is for and every instruction or cue shown for it; a vague purpose is fine when the page is vague on purpose; a section heading need not be included unless leaving it out could cause confusion. missing: something shown for this component is not announced: "MM/DD/YYYY" beside a date box, a red "*" or "(required)", the question "Are you a veteran?" over Yes/No radio buttons, a column header over a field in a table. Copy the words exactly from `visible`. not_purpose: the announced text does not say what the component is for ("The sky is blue", "Field 1"). unsure: anything else. Text about other components does not count. A control's own content is not an instruction or cue for using it (1.18.0; #137 step 35c, plan after round 3 cause 19): a card that is a button shows its content (a date, a time and its time zone, a place, a count), and a name that leaves some of those words out is complete when it still says what the control is for; a "*" or "(required)" beside a field is a cue, never its content. Round 3's community home: J1 answered missing for "GMT" printed on an event card that is a button (key Pass).
 
 | Example | Answer |
 | --- | --- |
@@ -121,6 +121,7 @@ J1 is settled by reading (CLAUDE.md principle 8): complete leads to PASS only wh
 | Name "Yes", no group, visible question "Are you a veteran?" | missing, "Are you a veteran?" |
 | Name "Email address *", field `required` | complete |
 | Name "Official Name" as a description only (TC10.A-all-pass-6) | complete |
+| A card button named "Open event: Budget review", showing "Budget review" and "Tuesday 2:00 PM EST" | complete (the time is the card's content) |
 
 **Use:** M6–M9.
 
