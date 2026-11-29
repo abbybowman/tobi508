@@ -247,11 +247,11 @@ EXPECTED: dict[str, dict] = {
     },
     # 1.23.0 (#135; gate 2026-11-28-135h round 2, SVS's video page): a
     # page's click-only text whose id is new on each load is the page's
-    # candidate once, not again "inside what Topics opens" on the load the
-    # menu is read on (was two FAILs, M6 M6).
+    # candidate once (M1: its id is not found again on a fresh load), not
+    # again "inside what Topics opens" on the load the menu is read on.
     "f53-page-control-new-id-each-load-and-menu": {
-        "outcome": "FAIL",
-        "rows": ["M6"],
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M1"],
         "choice": NO_ALT,
     },
 }
