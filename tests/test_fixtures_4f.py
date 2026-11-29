@@ -224,10 +224,11 @@ EXPECTED: dict[str, dict] = {
     },
     # An embedded video player in a frame: its Play button in the middle,
     # then the controls along its top edge (round 1's Artemis III YouTube
-    # player): S3, and J1 preserves.
+    # player): S3; careful testers can differ, so J1 is unsure (Abby,
+    # 2026-11-29): NEEDS REVIEW.
     "f51-video-player-frame-controls": {
-        "outcome": "PASS",
-        "choice": "preserves",
+        "outcome": "NEEDS_REVIEW",
+        "choice": "unsure",
         "signals": {"S3"},
     },
     "f14-backward-order-differs": {
