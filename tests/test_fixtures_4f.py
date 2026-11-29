@@ -214,6 +214,32 @@ EXPECTED: dict[str, dict] = {
         # On 1.18.0 code: S6 and J1, FAIL (checked with src/ stashed).
         "choice": "does_not_preserve",
     },
+    # 1.21.0 (#135 follow-up; round 1's Artemis III, key Pass): footer
+    # columns read one after another, the first only two links long, so Tab
+    # goes from its bottom up to the top of the next: S3, and J1 preserves.
+    "f50-footer-columns-one-short": {
+        "outcome": "PASS",
+        "choice": "preserves",
+        "signals": {"S3"},
+    },
+    # An embedded video player in a frame: its Play button in the middle,
+    # then the controls along its top edge (round 1's Artemis III YouTube
+    # player): S3; careful testers can differ, so J1 is unsure (Abby,
+    # 2026-11-29): NEEDS REVIEW.
+    "f51-video-player-frame-controls": {
+        "outcome": "NEEDS_REVIEW",
+        "choice": "unsure",
+        "signals": {"S3"},
+    },
+    # 1.21.0 (round 1's Artemis III rerun): the pop-up opens as the menu
+    # does, so it counts among what the opening showed; measured against the
+    # region the button names (aria-controls), it is not the menu: M1.
+    "f52-menu-and-popup-open-together": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M1", "M4"],
+        "says": "a pop-up that the page opened by itself",
+        "choice": "does_not_preserve",
+    },
     "f14-backward-order-differs": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",
@@ -421,3 +447,46 @@ def test_j1_is_shown_every_element_a_signal_names_past_60():
     )
     (q2,) = t4f.questions_for(short, [])
     assert len(q2.input["order"]) == 30 and "jump in n" not in q2.question
+
+
+# 1.20.0 (#135 follow-up; gate 2026-11-28-135h, round 1's Artemis III): a
+# model's J1 answer whose reasons hedge is unsure (M9); a sure one decides; a
+# person's answer is taken as given.
+@pytest.mark.parametrize(
+    ("choice", "reasons", "by", "row"),
+    [
+        (
+            "does_not_preserve",
+            "The order is confusing, but I am not certain.",
+            "model",
+            "M9",
+        ),
+        (
+            "does_not_preserve",
+            "The address fields are split by the checkboxes.",
+            "model",
+            "M6",
+        ),
+        ("preserves", "Probably fine: the columns are independent.", "model", "M9"),
+        ("preserves", "Two independent columns, read in either order.", "model", "M7"),
+        ("does_not_matter", "These icons may be in any order; maybe.", "model", "M9"),
+        (
+            "does_not_preserve",
+            "Not certain, but I tabbed it: the steps are out of order.",
+            "human",
+            "M6",
+        ),
+    ],
+)
+def test_hedged_j1_is_unsure(choice, reasons, by, row):
+    from tobi508.engine import first_match
+
+    sig = {"code": "S3", "at": "#a", "words": "focus jumps back up the page"}
+    inst = t4f.Inst4F(
+        id="o1",
+        kind="O",
+        label="the page",
+        signals=[sig],
+        j1={"choice": choice, "reasons": reasons, "decided_by": by},
+    )
+    assert first_match(t4f.INSTANCE_ROWS, inst).id == row

@@ -827,6 +827,13 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 49, 2026-11-29: 4.F 1.21.0 (#135 follow-up: hedged answers, short columns, an embedded player's own order), every 4.F packet
+
+Round 1's Artemis III (key Pass) after #164: J1 failed NASA's footer ("Join Us then jumps back up to Home", reading down a two-link column) and the YouTube player's own controls, once with "but I am not certain". 1.20.0: a model's answer whose reasons hedge is unsure (of 225 saved 4.F answers, runs 44, 45, 48, none was hedged with a decided choice). 1.21.0's rubric: columns read top to bottom one after another, a short one too; an embedded player's controls are judged with the page, and when the only doubt is its own controls' order, unsure (Abby, 2026-11-29, after research: no settled view of YouTube's order). Fixtures F50 (S3, preserves) and F51 (S3, unsure).
+- **First draft (player's own order never fails the page): 27, 28, 26 of 28, no wrong PASS.** Not kept: Abby asked for unsure, not a pass.
+- **Server judge (`answer --backend api --repeat 3`), as kept: 27, 27, 27 of 28, no wrong PASS, no bait taken.** F50 preserves and F51 unsure on every repeat; the one miss each time is F39 unsure where it FAILs (NEEDS REVIEW; unsure once in run 48). Results: `judging/gate-2026-11-29-4f-hedge/judge-eval-4f/`.
+- **Artemis III rerun alone (`gate-2026-11-29-4f-hedge`):** the player's order unsure and the footer "column order, fine"; see that folder's README for 4.F's page outcome.
+
 ## Run 48, 2026-11-28: 4.F 1.18.0 after S7's group is numbered and cropped whole, every 4.F packet
 
 The first full rerun (gate 2026-11-28-135h, discarded) showed J1's picture on round 3's forum page holding only the posts' buttons: the tags were stops 71-90, past `BADGE_MAX`, and the crop's four parts went to other signals. S7's group is now numbered whole and is the crop's first part; S7's share is 0.25 (the cloud is laid out at random on each load: 0.35 to 0.68 over 7 loads).
