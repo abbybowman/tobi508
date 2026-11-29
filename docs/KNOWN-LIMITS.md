@@ -324,8 +324,10 @@ re-testing): confirm and remove, or remove the mark.
   words is not caught, and one that mentions something else not shown
   ("no error message visible") is held too. 5.A's and 5.C's J1 have no
   such check.
-- **5.D:** after a retry, a submission that navigates away reads as
-  navigation (only the wording differs); a jump forward past a field
+- **5.D:** a navigation sends the form when it is a POST or a GET to a
+  form's own address carrying one of its fields (5.D 1.15.0, #137); a
+  script that sends the fields somewhere else reads as navigation (the
+  outcome is the same). A jump forward past a field
   after Tab-away is not detected. A field whose request the recording
   lacks (a filter that asks the server for its list) is left for a
   person (M16, 5.D 1.15.0, #137 step 35b): the replay cannot show what

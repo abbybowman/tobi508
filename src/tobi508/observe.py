@@ -11,7 +11,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from pydantic import BaseModel, Field
 
@@ -220,6 +220,13 @@ async def playing_media(s: Session) -> set[tuple[str, int]]:
     return out
 
 
+# Each form's address and its fields' names, read before an action (5.D).
+FORMS_JS = """() => Array.from(document.forms).map(f => ({
+  action: f.action || location.href,
+  names: Array.from(f.elements).map(e => e.name).filter(Boolean),
+}))"""
+
+
 class Effect(BaseModel):
     kinds: list[str] = Field(default_factory=list)
     mutations: int = 0
@@ -373,11 +380,41 @@ async def observe(
         except Exception:
             pass
 
+    # A navigation that sends a form (5.D 1.15.0, #137): a POST, or a GET to
+    # a form's own address carrying its fields. The page's own submit log
+    # leaves with the page, so the request is the evidence that stays.
+    forms: list[dict[str, Any]] = []
+    if submits:
+        try:
+            forms = await s.traversal.reader.evaluate_top(f"({FORMS_JS})()") or []
+        except Exception:
+            forms = []
+    sent: list[str] = []
+
+    def on_request(r: Any) -> None:
+        try:
+            if not r.is_navigation_request() or r.frame != page.main_frame:
+                return
+            if r.method == "POST" and forms:
+                sent.append(r.url)
+                return
+            u = urlsplit(r.url)
+            keys = {k for k, _ in parse_qsl(u.query, keep_blank_values=True)}
+            for f in forms:
+                a = urlsplit(f["action"])
+                if (a.netloc, a.path) == (u.netloc, u.path) and keys & set(f["names"]):
+                    sent.append(r.url)
+                    return
+        except Exception:
+            pass
+
     if popups:
         page.on("dialog", on_dialog)
         page.on("download", on_download)
     if requests:
         page.on("requestfailed", on_failed)
+    if submits:
+        page.on("request", on_request)
     try:
         async with _Opened(s) as opened:
             # Enabling discovery reports pages that already exist; only pages
@@ -413,6 +450,8 @@ async def observe(
             page.remove_listener("download", on_download)
         if requests:
             page.remove_listener("requestfailed", on_failed)
+        if submits:
+            page.remove_listener("request", on_request)
     e = Effect(
         unanswered=failed[:5],
         mutations=max(0, m2 - m1),
@@ -434,7 +473,7 @@ async def observe(
         without_fragment(u) for u in before["frames"]
     ]:
         e.kinds.append("frame_navigation")
-    if sub1 > sub0:
+    if sub1 > sub0 or sent:
         e.kinds.append("submit")
     if new_windows or after["pages"] > before["pages"]:
         e.kinds.append("new_page")

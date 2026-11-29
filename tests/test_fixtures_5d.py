@@ -70,6 +70,14 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M9"],
         "answers": NOT_TOLD,
     },
+    # #137 (5.D 1.15.0, wording): a change that goes to the form's own
+    # address with its fields sends the form, though no submit event fires
+    # (the page's own log leaves with the page).
+    "f33-change-sends-form-by-address": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
     "f04-radio-opens-window": {"outcome": "FAIL", "rows": ["M9"], "answers": NOT_TOLD},
     "f05-phone-auto-advance": {
         "outcome": "FAIL",
@@ -455,3 +463,20 @@ async def test_tab_away_says_which_read_counted(settings, server, drafts):  # no
     )
     name = _attempts(settings, got["run_id"])["Name"]
     assert name["leave_read"] == "immediate" and name["leave_expected"] is True
+
+
+async def test_a_navigation_carrying_the_form_reads_as_sending_it(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 item 7: the request is the evidence that stays, so the sentence
+    says the form was sent, not only that the page went elsewhere."""
+    got = await run_check(
+        settings,
+        f"{server.base}/5d/f33-change-sends-form-by-address.html",
+        TestId.T5D,
+        NOT_TOLD,
+    )
+    text = " ".join(i.plain or "" for i in got["finding"].instances)
+    assert "sends the form" in text, text
