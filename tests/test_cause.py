@@ -18,6 +18,7 @@ CASES = {
     "a6": (["T"], "unknown"),  # a setInterval poll set at load
     "a7": (["T", "Tab"], "action"),  # change on leaving, then a frame
     "a8": (["T"], "unknown"),  # a setTimeout poll that reads the field
+    "a9": (["T"], "unknown"),  # a setTimeout poll of a flag the handler sets
 }
 
 
@@ -27,6 +28,9 @@ async def page(browser, server):
     await ctx.add_init_script(cause.CAUSE_JS)
     p = await ctx.new_page()
     await p.goto(f"{server.base}/cause/f01-who-moved-focus.html")
+    # 5.D types seconds after load; a poll has ticked (and re-armed) by then.
+    # One whose first tick falls in the action is not caught (KNOWN-LIMITS).
+    await p.wait_for_timeout(300)
     yield p
     await ctx.close()
 

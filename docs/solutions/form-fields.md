@@ -100,3 +100,32 @@ button above it. Every `scrollIntoView` in `src/` now passes
 `5a/f66-smooth-scroll-checkbox-in-label` (NEEDS REVIEW before, PASS after). A
 new scroll call must do the same; `grep -rn "scrollIntoView(" src/ | grep -v
 instant` should print nothing.
+
+## A pop-up that opens by itself is not the field's (#167, 2026-11-30)
+
+Round 1 p06 (Artemis III): 5.D blamed the search box for a "Was this page
+helpful?" pop-up that takes focus 5 s after load. Three runs gave three
+answers (NEEDS REVIEW, PASS, FAIL) because the site's own script shows the
+pop-up on one load in ten (`Math.random() < 0.1`, kept in a session cookie,
+`pum_random_display_decision`) and blocks its timer otherwise. What cost
+time, and what the next check can reuse:
+
+- **Look for a random draw before blaming timing.** A replay is a fresh
+  browser each load, so a page's random choice is drawn again every load.
+  A control replay (the same load with no input) cannot settle a change
+  that shows one load in ten, so it was dropped.
+- **Who moved focus is mechanical.** `cause.py` adds a script before the
+  page's own that tags each timer, frame, promise and listener with where
+  it started, and logs each `focus()` with that tag: the page by itself,
+  the action, or not known. `RunContext.open_traced` opens a load with it;
+  5.D's pass F swaps it in (`t5d._traced`), so no other test's loads
+  change. 4.E's dialogs could read it the same way.
+- **Steer the pop-up, not `Math.random`.** Pinning `Math.random` changed
+  other parts of the page and the replay stopped arriving at the field.
+  The site's own cookie steers only the pop-up, but its script ignores the
+  cookie when its cookie helper is not ready yet.
+- **Fixtures for a timer from load** cannot rely on the clock (#151): the
+  5.D tests hold the completion until just before the page's timer
+  (`__popAt`), as the slow #137 run did (`tests/test_fixtures_5d.py`,
+  `HELD`). Hold the code 5.D already has (`observe`), so the test also
+  fails on the code before the fix.

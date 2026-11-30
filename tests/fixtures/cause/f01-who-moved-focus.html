@@ -7,6 +7,7 @@
 <input id="a6"><button id="b6">b6</button>
 <input id="a7"><button id="b7">b7</button>
 <input id="a8"><button id="b8">b8</button>
+<input id="a9"><button id="b9">b9</button>
 <div id="pop" role="dialog" aria-label="Survey" tabindex="-1" style="position: fixed; right: 0; bottom: 0" hidden>pop-up</div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -19,6 +20,12 @@ $("a7").addEventListener("change", () => requestAnimationFrame(() => $("b7").foc
 (function poll() {  // a poll that re-arms itself with setTimeout
   if ($("a8").value && document.activeElement === $("a8")) $("b8").focus();
   else setTimeout(poll, 100);
+})();
+let typed = false;  // set by the field's handler, read by a poll set at load
+$("a9").addEventListener("input", () => { typed = true; });
+(function wait() {
+  if (typed) $("b9").focus();
+  else setTimeout(wait, 100);
 })();
 window.openPop = () => { $("pop").hidden = false; $("pop").focus(); };
 </script></body></html>

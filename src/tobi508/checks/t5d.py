@@ -365,8 +365,15 @@ async def _attempt(
     # 1.16.0 (#167): from here, key presses are the action's (cause.py); and
     # focus must still be on the field, or the keys would go somewhere else.
     start = await cause.mark(s.page)
-    if not _own(info, await _read(s)):
+    here = await _read(s)
+    if not _own(info, here):
         a.interrupted = "before"
+        a.focus_first = {
+            "kind": here.kind,
+            "css_path": here.css_path,
+            "name": here.name,
+            "path_key": here.path_key,
+        }
         a.focus_calls = await cause.calls(s.page, start)
         return a
 
@@ -788,6 +795,24 @@ def _revealed(
     )
 
 
+def _diverted(trig) -> bool:
+    """A pop-up the page opened by itself took over the walk through what
+    `trig` opened (1.16.0; opened.py `diverted_from`), measured against the
+    region the trigger names when it names one, as 4.A 1.24.0 does: a pop-up
+    shown while the menu opened is among what the opening showed."""
+    from tobi508.opened import stop_key
+
+    w = trig.walked
+    if w is None:
+        return False
+    region = (
+        {stop_key(k) for k in trig.in_region}
+        if trig.controls and trig.in_region is not None
+        else None
+    )
+    return w.diverted_from(region) is not None
+
+
 def opened_fields(rv, taken: set[str]) -> list[list[Field5D]]:
     """Pass FO's fields (spec section 2): for each trigger reveal.py opened
     whose P8 walk stopped on fields inside its opened content, those fields
@@ -800,7 +825,7 @@ def opened_fields(rv, taken: set[str]) -> list[list[Field5D]]:
         w = trig.walked
         if w is None or trig.status != reveal.OPENED:
             continue
-        if w.diverted is not None:
+        if _diverted(trig):
             continue  # 1.16.0: a pop-up took the walk over (see _collect)
         inside = set(w.opened)
         steps = w.steps
@@ -959,7 +984,7 @@ async def _collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
                 f'Tabbing through what opening "{trig.name or "a control"}" '
                 f"showed did not finish ({w.end})."
             )
-        elif w is not None and trig.status == reveal.OPENED and w.diverted is not None:
+        elif w is not None and trig.status == reveal.OPENED and _diverted(trig):
             # 1.16.0 (#167; 4.A 1.23.0, 4.F 1.19.0): a pop-up the page opened
             # by itself took the walk over, so its stops are the pop-up's, not
             # what the trigger opened: left for a person.

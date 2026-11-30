@@ -10,7 +10,9 @@ or `showModal()`) with that tag:
   loaded, and anything those started), with no key press behind it;
 - ``user:N``: started by trusted user event number N (a key, input, change,
   focus change or click) or by anything that event's handlers started;
-- ``interval:<tag>``: a `setInterval` callback (a poll can read the field);
+- ``interval:<tag>``: a `setInterval` callback, or a `setTimeout` one that
+  schedules itself again (a poll can read the field, or a value its handlers
+  set);
 - ``unknown``: ambient code after the action began that cannot be traced
   (code resumed by ``await``, a reply from the server, an observer).
 
@@ -43,13 +45,16 @@ CAUSE_JS = (
   const own = () => (st.cur === "page" ? "page#" + (++st.n) : st.cur);
   const oST = W.setTimeout, oSI = W.setInterval, oRAF = W.requestAnimationFrame;
   const run = (tag, fn, self, args) => {
-    const prev = st.cur; st.cur = tag;
-    try { return fn.apply(self, args); } finally { st.cur = prev; }
+    const prev = st.cur, prevFn = st.fn; st.cur = tag; st.fn = fn;
+    try { return fn.apply(self, args); } finally { st.cur = prev; st.fn = prevFn; }
   };
   const wrap = (fn, tag) => (typeof fn !== "function" ? fn
     : function (...a) { return run(tag, fn, this, a); });
+  // A timer that schedules its own callback again is a poll, like an interval.
+  const poll = (fn) => fn === st.fn && !st.cur.startsWith("interval:")
+    && st.cur !== "unknown";
   W.setTimeout = function (fn, ms, ...a) {
-    return oST.call(W, wrap(fn, own()), ms, ...a);
+    return oST.call(W, wrap(fn, poll(fn) ? "interval:" + st.cur : own()), ms, ...a);
   };
   W.setInterval = function (fn, ms, ...a) {
     const t = st.cur.startsWith("interval:") ? st.cur : "interval:" + own();
