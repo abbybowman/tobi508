@@ -44,7 +44,9 @@ That is all that names a version. The `Dockerfile` and both CI workflows
 (`ci.yml`, `time-budget.yml`) run `uv run playwright install --with-deps
 chromium`, so they install the browser the locked package names; check
 that this is still so (`grep -rn "playwright install" Dockerfile
-.github`). `tests/test_tools.py` reads the pin from `pyproject.toml`, so
+.github`). Read the CI image build too: a new driver can need a system
+library the slim Debian base lacks (1.65.2's Node.js needed `libatomic1`,
+now installed in the `Dockerfile`; the suite on Ubuntu did not show it). `tests/test_tools.py` reads the pin from `pyproject.toml`, so
 no test names a version either.
 
 ## 3. Install the new browser where the tests will find it
