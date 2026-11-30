@@ -388,3 +388,24 @@ async def test_an_answer_that_did_not_see_an_item_is_unsure(
             choice,
             f.rows,
         )
+
+
+async def test_a_button_checkbox_is_not_labelled_by_its_value(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 (5.A 1.18.0): a <button role="checkbox" value="on"> with no text
+    (a Radix checkbox) shows no words; its value is never shown, so "on" is
+    not its label (round 2's 5340: five items read 'The button labelled
+    "on"', 5.B FAIL against a Pass key)."""
+    asked: list = []
+    await run_tests(
+        settings,
+        f"{server.base}/5a/f67-button-checkbox-value-on.html",
+        ["5.A", "5.B"],
+        {"5.A": {"J1": {"choice": "labeled", "quote": "Your name"}}, "5.B": ALL},
+        asked=asked,
+    )
+    shown = json.dumps([q.input for q in asked if q.question_id.startswith("5.B")])
+    assert '"on"' not in shown, shown

@@ -224,6 +224,13 @@ EXPECTED: dict[str, dict] = {
         "5.A": {"outcome": "PASS", "rows": ["M2", "M2"]},
         "5.C": {"outcome": "PASS", "rows": ["M5", "M5"]},
     },
+    # #137 (5.A 1.18.0): a <button role="checkbox" value="on"> beside the
+    # field shows no words; "on" is never its text (round 2's 5340).
+    "f67-button-checkbox-value-on": {
+        "5.A": {"outcome": "PASS", "rows": ["M2"]},
+        # The checkbox button has no name at all: 5.C fails it (M3).
+        "5.C": {"outcome": "FAIL", "rows": ["M3", "M5", "M5"]},
+    },
     # f51's twin for 5.C: the text above the field is not its name.
     "f53-frame-other-site-unnamed": {
         "5.A": {"outcome": "PASS", "rows": ["M4"], "answers": labeled("Email address")},

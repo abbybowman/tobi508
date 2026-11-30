@@ -46,6 +46,9 @@ _SHARED_JS = """
   // Visible text only (review H-01: words hidden with screen-reader-only CSS
   // or pushed off screen, and a wrapped select's options, are not a label's).
   const txt = (e) => J.text(e);
+  // A button's words: its text, or an <input> button's value. A <button>'s
+  // value is never shown (a Radix checkbox's value="on"; #137, round 2's 5340).
+  const words = (o) => txt(o) || (o.tagName === 'INPUT' ? o.value || '' : '');
   const isOpt = (o) => {
     const t = (o.type || '').toLowerCase(), ro = o.getAttribute('role') || '';
     return t === 'radio' || t === 'checkbox' || ['radio', 'checkbox', 'switch'].includes(ro);
@@ -198,7 +201,7 @@ COMPONENTS_JS = (
       placeholder: el.getAttribute('placeholder') || '',
       aria_label: el.getAttribute('aria-label') || '',
       title: el.getAttribute('title') || '',
-      own_text: button ? (txt(el) || el.value || '') : '',
+      own_text: button ? words(el) : '',
       row_text: button ? rowText(el) : '',
       menu: button && isMenu(el),
       heading: isOpt(el) ? headingOf(el) : '',
@@ -273,7 +276,7 @@ FOCUS_JS = (
   for (const o of els) {
     if (o === el || !isBtn(o) || !shown(o) || !inReg(o.getBoundingClientRect())) continue;
     if ((form && !form.contains(o)) || (o.form && o.form !== form) || isMenu(o)) continue;
-    const t = txt(o) || o.value || '';
+    const t = words(o);
     if (t && !btns.includes(t)) btns.push(t);
   }
   // Buttons with no text (an icon: a magnifier, a clear button) in the
@@ -290,8 +293,8 @@ FOCUS_JS = (
     if (o === el || !isBtn(o) || !shown(o) || !inReg(o.getBoundingClientRect())) continue;
     if ((form && !form.contains(o)) || (o.form && o.form !== form) || isMenu(o)) continue;
     if (!(srch || o.parentElement === el.parentElement)) continue;
-    const words = txt(o) || o.value || '';
-    if (words) { if (!attached.includes(words)) attached.push(words); } else icons++;
+    const words_ = words(o);
+    if (words_) { if (!attached.includes(words_)) attached.push(words_); } else icons++;
   }
   // A picture drawn inside the field itself: its own background image, or
   // an image whose centre lies in the field's box (a magnifier in a search
