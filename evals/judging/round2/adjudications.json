@@ -16,6 +16,20 @@
     "date": "2026-11-22",
     "note": "The key's Pass is a slip in testing: the cards' small \"NASA Science Category\" icon links (Earth, Sun, Universe, Planets & Moons) work with a mouse but the keyboard never reaches them. Abby: \"you're right and my key is wrong, they were so small I missed trying to click on them and just assuming the whole card was the only clickable thing\". The tool's 4.A Fail rests on those links (37 of its 38 instances; the 38th, a title on an unnamed button, is not part of this ruling). Recorded at Abby's word in the session working issue #136."
    }
+  },
+  "https://svs.gsfc.nasa.gov/4914/": {
+   "5.A": {
+    "result": "Fail",
+    "by": "Abby Bowman",
+    "date": "2026-11-29",
+    "note": "The globe viewer's drop-down has no label: it shows only its value, the file name \"WheatYields.01000_print.jpg\" cut to \"WheatYields\", and its options are the same visualization's files (print JPG, web PNG, thumbnail, WebM, MP4). The key's Pass was a judgment call made in the moment; after reading the community's views (WebAIM, w3c/wcag#3808), a value is not a label, so the judge's Fail stands (issue #137)."
+   },
+   "5.B": {
+    "result": "Fail",
+    "by": "Abby Bowman",
+    "date": "2026-11-29",
+    "note": "The globe viewer's drop-down has no label: it shows only its value, the file name \"WheatYields.01000_print.jpg\" cut to \"WheatYields\", and its options are the same visualization's files (print JPG, web PNG, thumbnail, WebM, MP4). The key's Pass was a judgment call made in the moment; after reading the community's views (WebAIM, w3c/wcag#3808), a value is not a label, so the judge's Fail stands (issue #137)."
+   }
   }
  }
 }

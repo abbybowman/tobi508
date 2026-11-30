@@ -199,6 +199,9 @@ COMPONENTS_JS = (
       labels: labelEls(el).map(txt).filter(Boolean),
       group_labels: groupEls(el).map(txt).filter(Boolean),
       placeholder: el.getAttribute('placeholder') || '',
+      // A drop-down's shown option, and whether it is the first (5.A 1.19.0).
+      shown_option: el.tagName === 'SELECT' && el.selectedOptions[0] ? (el.selectedOptions[0].text || '').trim().slice(0, 120) : '',
+      shown_first: el.tagName === 'SELECT' && el.selectedIndex === 0,
       aria_label: el.getAttribute('aria-label') || '',
       title: el.getAttribute('title') || '',
       own_text: button ? words(el) : '',
@@ -434,11 +437,18 @@ class Comp(BaseModel):
     labels: list[str] = Field(default_factory=list)
     group_labels: list[str] = Field(default_factory=list)
     placeholder: str = ""
+    # A drop-down: the text of the option it shows, and whether that is its
+    # first option (5.A 1.19.0: a prompt such as "Choose a file format").
+    shown_option: str = ""
+    shown_first: bool = False
     aria_label: str = ""
     title: str = ""
     own_text: str = ""
     row_text: str = ""  # a button: the text of the row it sits in, without its own
     menu: bool = False  # a menu or disclosure button (aria-expanded, aria-haspopup)
+    # A press only shows and hides content: a second press restores it
+    # (reveal.toggles; 5.B 1.17.0). None: not tried.
+    toggles: bool | None = None
     heading: str = (
         ""  # an option's nearest visible heading in its form or section (5.C)
     )
