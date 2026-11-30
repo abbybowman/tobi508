@@ -24,6 +24,8 @@ from tobi508.runlog import RunRecorder
 
 from .conftest import FIXTURES
 
+PYPROJECT = Path(__file__).parent.parent / "pyproject.toml"
+
 
 @pytest.fixture(autouse=True)
 def _use_test_settings(settings, monkeypatch):
@@ -81,7 +83,10 @@ async def test_run_tt_tests_on_http_page(settings, server):
 
     report = Report.model_validate_json((run_dir / "report.json").read_text())
     assert report.certified is False
-    assert report.versions.playwright == "1.63.0"
+    # The exact pin in pyproject.toml, so an upgrade needs no edit here
+    # (docs/how-to/upgrade-the-browser.md).
+    pin = re.search(r'"playwright==([^"]+)"', PYPROJECT.read_text()).group(1)
+    assert report.versions.playwright == pin
     assert report.versions.andi.startswith("29.2.2")
     assert report.versions.browser
     assert report.versions.run_settings == {

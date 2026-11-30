@@ -16,6 +16,15 @@ re-testing): confirm and remove, or remove the mark.
 
 ## Every test
 
+- **Results can shift with the browser version.** TOBI tests in the
+  Chromium its Playwright pin ships, and Chrome changes behavior the
+  tests read (where Tab goes after a modal dialog closes moved between
+  Chrome 153 and 157, #142). An outcome from one browser version is not
+  promised on another: a tester's installed Chrome (`BROWSER_CHANNEL=chrome`)
+  or a later pin may differ. Every report records the browser and
+  Playwright versions (`versions.browser`, `versions.playwright`); compare
+  two runs only on the same one. Each upgrade reruns the rounds and shows
+  every moved cell ([upgrade-the-browser.md](how-to/upgrade-the-browser.md)).
 - **Recordings and replays.**
   - A page that loads code only when it is used may lack it in the
     recording; guard GU then holds a PASS at NEEDS REVIEW
