@@ -95,9 +95,27 @@ fresh Sonnet agents that see only their packet folder, as #137's rerun
 did, so a moved cell is the browser's and not the judge's. Keep the
 results local, not committed; summarize them in the pull request.
 
+Run it as small restartable units, one round and one browser per command
+(`judging.py scan` on a scratch round folder skips finished pages), and
+keep apply (which can replay pages) apart from scans, so no two browsers
+share the machine. Copy each packet to a neutral folder name before an
+agent sees it, so the agent cannot tell which browser it came from.
+
+Then sort the moved cells by cause, because answers vary more than
+browsers do:
+
+1. Compare rules-only outcomes (each run's `report.json` before any
+   answer). Only these can be the browser.
+2. Run each cell that moved there 3 times on each browser, only its tests
+   (`run_tt_tests` with those tests). Same answer every time on each side
+   and different between them: the browser. Different answers on one
+   side: timing, not the upgrade.
+3. Every other moved cell moved only through the answers: two agents on
+   the same questions. Check that both sides asked the same questions.
+
 Show Abby every cell that moved, beside her key and its comment: old
-outcome, new outcome and the rows that decided it. **No upgrade merges
-with a new PASS where a key fails.**
+outcome, new outcome, the rows that decided it, and which of the three
+causes it is. **No upgrade merges with a new PASS where a key fails.**
 
 ## 6. Record
 
@@ -132,6 +150,17 @@ browsers are never mixed up.
 - One browser fact moved: 4.C f10, where Tab starts after a modal dialog
   closes (Chrome 157). The test now names the order per version and
   asserts M3's rule on every version (V16 in `_browser-checks.md`).
+- The rerun, 31 pages on each browser, judge off: no cell on either
+  browser is a PASS or DOES NOT APPLY where a key fails. Rules-only, 10
+  cells moved; the repeats show 8 are the browser, all to NEEDS REVIEW
+  (2.C and 2.D on three svs pages; 2.B and 3.A on nasa.gov/careers), and
+  2 timing. 8 more moved only through the answers. The details:
+  `docs/solutions/browser-specific-results.md`.
+- Cost: about 6 hours of scans (10 minutes a page), 132 packet agents at
+  roughly 100k Sonnet tokens each (13M in all), which hit a 5-hour usage
+  limit once. The rules-only comparison alone costs no tokens and shows
+  every browser move; a cheaper upgrade could run the packets only for
+  pages whose rules-only outcomes or questions differ.
 
 ## Who approves
 

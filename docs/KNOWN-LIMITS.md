@@ -143,6 +143,11 @@ re-testing): confirm and remove, or remove the mark.
 
 ## 2.A to 2.D and 3.A: what plays, moves and flashes
 
+- **3.A on svs.gsfc.nasa.gov/5340 changes from run to run** (#142,
+  2026-11-30): NOT TESTED, DOES NOT APPLY or NEEDS REVIEW on the same
+  frozen page, on Chrome 153 and 159 alike (3 runs each). The key is DOES
+  NOT APPLY. Which run catches a flash in the screen recording depends
+  on timing; not yet explained.
 - **The watch is 6.5 s.** What starts later is DOES NOT APPLY in 2.A,
   2.B and 3.A (2.C says NEEDS REVIEW); a blink 2.5 times a second can be
   missed; flashing below the first screen that is not an image is not
