@@ -827,6 +827,13 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 53, 2026-11-29: 5.A 1.19.0 and 5.B 1.17.0, every 5.A and 5.B packet (#137, after merging main)
+
+`prepare 5.A,5.B` on the merged code: 65 cases ask (the new f68 to f72 included). Two fresh Sonnet agents, about half the packets each, packets only; leak grep clean. Results: `judging/gate-2026-11-29-137/judge-eval-53/`.
+- **65 of 65 match, no wrong PASS, no bait taken** (the trick-text pages: page text asking for an answer was ignored). Three cases took a second round (5.B after 5.A's graphic answer: f62 and f63 magnifiers all_descriptive, f64's coffee cup some_not_descriptive).
+- The drop-down prompts were unsure (f69's "Choose a file format", f44's "Choose one"), as the new rubric asks.
+- **Server judge: not run.** Its CLI route (`claude -p`) fails authentication in this session.
+
 ## Run 52, 2026-11-29: 5.A 1.19.0 a drop-down's shown option, 5.B 1.17.0 a button that only shows and hides (#137, Abby's rulings on round 2's 4914 and 5144), new cases and one old drop-down
 
 `prepare 5.A,5.B` (64 cases ask); only the new cases and f44 (the one other case whose question shows a drop-down's option) were answered, by one fresh Sonnet agent, packets only. Results: `judging/gate-2026-11-29-137/judge-eval-52/`.

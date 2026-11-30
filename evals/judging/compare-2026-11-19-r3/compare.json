@@ -55,8 +55,8 @@
   "reference_round3_blind": {
    "all": {
     "cells": 220,
-    "agree": 118,
-    "unsafe": 3,
+    "agree": 119,
+    "unsafe": 2,
     "fail_where_key_passes": 28,
     "other": 0,
     "left_for_a_person": 71
@@ -71,8 +71,8 @@
    },
    "judge_decided": {
     "cells": 52,
-    "agree": 26,
-    "unsafe": 1,
+    "agree": 27,
+    "unsafe": 0,
     "fail_where_key_passes": 9,
     "other": 0,
     "left_for_a_person": 16
