@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F35 Mission</title>
+<style>
+#pop { position: fixed; right: 10px; bottom: 10px; width: 300px; padding: 12px; background: #fff; border: 2px solid #333; }
+</style></head><body>
+<header><form role="search" onsubmit="return false"><label for="q">Mission code</label> <input id="q" name="q" maxlength="4"> <button type="button" id="go">Look up</button></form></header>
+<main><h1>Mission overview</h1><p>The mission lands crew near the lunar south pole.</p></main>
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-h" tabindex="-1" hidden>
+<h2 id="pop-h">Was this page helpful?</h2>
+<button type="button">Yes</button> <button type="button">No</button>
+<button type="button" id="pop-close" aria-label="Close">x</button>
+</div>
+<script>
+// When the code is complete, focus moves to the button by itself.
+const q = document.getElementById("q");
+q.addEventListener("keyup", () => { if (q.value.length >= 4) document.getElementById("go").focus(); });
+// A survey pop-up that opens by itself a while after the page loads and takes
+// keyboard focus (Popup Maker's "auto open" trigger), whatever the user is doing.
+const DELAY = 8000;
+window.addEventListener("load", () => {
+  window.__popAt = performance.now() + DELAY;
+  setTimeout(() => {
+    const pop = document.getElementById("pop");
+    pop.hidden = false;
+    pop.focus();
+  }, DELAY);
+});
+document.getElementById("pop-close").addEventListener("click", () => { document.getElementById("pop").hidden = true; });
+</script>
+</body></html>
