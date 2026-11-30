@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Contacts</title>
+<style>body { margin: 0; font: 16px sans-serif; padding: 24px; } label { display: block; margin: 8px 0; }</style>
+</head><body>
+<main>
+<h1>Contacts</h1>
+<form action="/save" method="post" id="f">
+<div id="emails"><label>Email address <input type="email" name="email"></label></div>
+<button type="button" id="more">Add another email address</button>
+<button type="submit">Save</button>
+</form>
+</main>
+<script>
+document.getElementById('more').addEventListener('click', () => {
+  const l = document.createElement('label');
+  l.innerHTML = 'Email address <input type="email" name="email">';
+  document.getElementById('emails').appendChild(l);
+});
+</script>
+</body></html>

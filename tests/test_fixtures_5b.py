@@ -409,3 +409,49 @@ async def test_a_button_checkbox_is_not_labelled_by_its_value(
     )
     shown = json.dumps([q.input for q in asked if q.question_id.startswith("5.B")])
     assert '"on"' not in shown, shown
+
+
+@pytest.mark.parametrize(
+    ("name", "judged"),
+    [
+        # A press hides the panel and a second shows it again: a disclosure,
+        # not judged (round 2's 5144, "Click to Select").
+        (
+            "f70-button-shows-and-hides-panel",
+            ["Constellations", "Radio quiet", "Radio loud"],
+        ),
+        # f70 in a frame from another site, pressed on the frame's own page.
+        (
+            "f72-frame-button-shows-and-hides-panel",
+            ["Constellations", "Radio quiet", "Radio loud"],
+        ),
+        # A press adds a field and a second adds another: it acts on the form,
+        # so it is judged.
+        (
+            "f71-button-adds-a-field",
+            ["Email address", "Add another email address", "Save"],
+        ),
+    ],
+)
+async def test_a_button_that_only_shows_and_hides_is_not_judged(
+    name,
+    judged,
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 (5.B 1.17.0; Abby, 2026-11-29): a button with no show/hide
+    marker that a press shows to only show and hide content is not one of
+    the form's buttons."""
+    asked: list = []
+    got = await run_tests(
+        settings,
+        f"{server.base}/5a/{name}.html",
+        ["5.A", "5.B"],
+        {"5.A": {"J1": {"choice": "labeled"}}, "5.B": ALL},
+        asked=asked,
+    )
+    [q] = [q for q in asked if q.question_id == "5.B-f1-J1"]
+    labels = [i["label"] for i in q.input["items"]]
+    assert labels == judged, labels
+    assert got["5.B"].outcome.value == "PASS", got["5.B"].rows

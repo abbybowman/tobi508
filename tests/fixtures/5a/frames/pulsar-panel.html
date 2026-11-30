@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pulsar map</title>
+<style>
+body { margin: 0; font: 16px sans-serif; padding: 24px; }
+.map { background: #013; color: #ccd; height: 360px; position: relative; padding: 8px; }
+.catalog-button { background: #013; color: #fff; border: 1px solid #36c; border-radius: 6px; width: 170px; padding: 6px; }
+.panel { border: 1px solid #36c; width: 160px; padding: 6px; margin-top: 2px; }
+.panel label { display: block; margin: 8px 0; }
+.panel p { margin: 6px 0 0; }
+</style></head><body>
+<main>
+
+<div class="map">
+<button class="catalog-button">Click to Select</button>
+<div class="panel" id="panel">
+<label><input type="checkbox"> Constellations</label>
+<p>Young pulsars</p>
+<label><input type="checkbox" checked> Radio quiet</label>
+<label><input type="checkbox" checked> Radio loud</label>
+</div>
+</div>
+</main>
+<script>
+document.querySelector('.catalog-button').addEventListener('click', () => {
+  const p = document.getElementById('panel');
+  p.style.display = p.style.display === 'none' ? '' : 'none';
+});
+</script>
+</body></html>

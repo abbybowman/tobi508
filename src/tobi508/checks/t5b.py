@@ -13,6 +13,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from tobi508 import reveal
 from tobi508.checks.base import RunContext
 from tobi508.checks.t5a import State5A, in_set
 from tobi508.checks.t5a import instance_rows as rows_5a
@@ -132,7 +133,7 @@ def scan(lp: LabelsPass) -> tuple[list[Item], list[str], list[int]]:
             label = (c.own_text or "").strip()
             if not label:
                 continue  # an icon-only button: no visual text to judge
-            if c.menu or group_of(c) not in judged:
+            if c.menu or c.toggles or group_of(c) not in judged:
                 continue  # it does not act on a form's data
             near: list[str] = []
         else:
@@ -171,9 +172,30 @@ def items_of(lp: LabelsPass) -> tuple[list[Item], list[str], int]:
     return items, forms, len(unlabelled)
 
 
+# Buttons pressed to see whether they only show and hide content (1.17.0).
+MAX_TOGGLE_TRIES = 6
+
+
 async def collect(ctx: RunContext, walk: KeyboardWalk | None) -> State5B:
     lp = await labels_pass(ctx, walk)
     items, forms, unlabelled = scan(lp)
+    # A button with no show/hide marker that a press shows to only show and
+    # hide content is a disclosure, not a form's button (1.17.0; round 2's
+    # 5144, "Click to Select" over a panel of checkboxes).
+    by_n = {c.n: c for c in lp.components}
+    buttons = [
+        by_n[i.comp]
+        for i in items
+        if i.kind == "button"
+        # An <input> submit or reset button sends or clears; it shows nothing.
+        and not (
+            by_n[i.comp].tag == "input" and by_n[i.comp].type in ("submit", "reset")
+        )
+    ]
+    for c in buttons[:MAX_TOGGLE_TRIES]:
+        c.toggles = await reveal.toggles(ctx, c.frame_chain, c.css, c.frame_url)
+    if any(c.toggles for c in buttons):
+        items, forms, unlabelled = scan(lp)
     return State5B(
         lp=lp,
         items=items,

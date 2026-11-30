@@ -316,7 +316,13 @@ re-testing): confirm and remove, or remove the mark.
   rest of the page every control is still one group, so a button there
   joins every field there. A dropdown made of a menu button (SDE home's
   "All" category, which the key judges) is never an item. The judge
-  is often unsure, so many cells wait for a person. A checkbox or radio
+  is often unsure, so many cells wait for a person. A button with no
+  show/hide marker in its code is left out when a press
+  shows it only shows and hides content (5.B 1.17.0; round 2's 5144):
+  at most 6 buttons a page are pressed, `<input>` submit and reset
+  buttons never, and one not tried is judged by its words. A drop-down
+  whose only cue is a first option that is a prompt ("Choose a file
+  format") is unsure, so a person decides (5.A 1.19.0). A checkbox or radio
   button the page's style hides is read from its shown label (5.A
   1.18.0, #137 step 35d); a file field drawn as a button is not. J1's
   `seen` saying an item is not in the picture holds the answer for a

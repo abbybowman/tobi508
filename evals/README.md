@@ -827,6 +827,12 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 51, 2026-11-29: 5.A 1.19.0 a drop-down's shown option, 5.B 1.17.0 a button that only shows and hides (#137, Abby's rulings on round 2's 4914 and 5144), new cases and one old drop-down
+
+`prepare 5.A,5.B` (64 cases ask); only the new cases and f44 (the one other case whose question shows a drop-down's option) were answered, by one fresh Sonnet agent, packets only. Results: `judging/gate-2026-11-29-137/judge-eval-51/`.
+- **5 packets: 4 of 5 match.** f68 not_labeled (a drop-down showing the file name "RiceYields.01000_print.jpg": FAIL), f69 unsure (its first option "Choose a file format": NEEDS REVIEW), f44 FAIL as before (its "Choose one" drop-down now unsure, its other fields not_labeled), f70 all_descriptive (the "Click to Select" button no longer among the items: PASS). The miss: f71's "Add more" button read as not saying what it adds (unsure). The fixture's wording, not the mechanism: renamed "Add another email address", and a second agent answered all_descriptive (**match**).
+- **Not rerun:** the other 5.A and 5.B cases. 5.A's rubric gained a sentence about drop-downs only; 5.B's question is unchanged.
+
 ## Run 50, 2026-11-29: 5.A 1.18.0 pictures inside a field, 5.F 1.18.0 and 5.G 1.13.0 the browser's own messages (#137 steps 29, 30), new and changed cases only
 
 Abby asked for the smaller run after the full one (122 packets) stopped on the account's usage limit before writing any answer. Fresh Sonnet agents, packets only; leak grep clean. Results: `judging/gate-2026-11-29-137/judge-eval-50/`.

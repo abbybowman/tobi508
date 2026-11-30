@@ -1,0 +1,153 @@
+{
+ "5.A-f44-label-words-hidden": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Only a '*' marker beside the box; it is a required mark, not a label or instructions."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Only a '*' marker beside the box; it is a required mark, not a label or instructions."
+   },
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Drop-down shows first-option prompt 'Choose one'; the '*' belongs to the first box, not this one."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "Drop-down shows first-option prompt 'Choose one'; the '*' belongs to the first box, not this one."
+   },
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Focused text box with nothing beside it; the '*' belongs to the first box only."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "Focused text box with nothing beside it; the '*' belongs to the first box only."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "c2:M6",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f68-select-shows-a-value": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Drop-down shows a file name (a value); only an unrelated paragraph above."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Drop-down shows a file name (a value); only an unrelated paragraph above."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f69-select-shows-a-prompt": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Nothing beside it; shown option is a first-option prompt 'Choose a file format', which a person decides."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Nothing beside it; shown option is a first-option prompt 'Choose a file format', which a person decides."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M6",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.B-f70-button-shows-and-hides-panel": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Checkboxes labelled Constellations, Radio quiet, Radio loud, each with its own visible words."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Checkboxes labelled Constellations, Radio quiet, Radio loud, each with its own visible words."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "f1.2:M1",
+   "f1.3:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f71-button-adds-a-field": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Email address and Save are clear, but 'Add more' does not say what it adds."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Email address and Save are clear, but 'Add more' does not say what it adds."
+   }
+  ],
+  "expected": "PASS",
+  "got": "NEEDS_REVIEW",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M4",
+   "f1.2:M4",
+   "f1.3:M4",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ }
+}

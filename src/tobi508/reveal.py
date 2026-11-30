@@ -464,6 +464,79 @@ async def _open_to(
         return s, info
 
 
+async def toggles(
+    ctx, frame_chain: list[str], css: str, frame_url: str = ""
+) -> bool | None:
+    """Whether a button only shows and hides content (5.B 1.17.0): on a
+    fresh load, a press (Enter, or a click when Enter changed nothing)
+    changes what is shown in its document, nothing navigates or is sent, and
+    a second press shows exactly what was shown before. A button that adds a
+    field each time ("Add another") does not restore it. None when it could
+    not be tried (not found, out of time, an error). A frame's button is
+    pressed on the frame opened as a page of its own, where pass L read it
+    (`frame_url`; principle 5's frame-page exception): a frame on another
+    site cannot be reached from the page's own document."""
+    if ctx.out_of_time():
+        return None
+    opener = ctx.new_page
+    if frame_url:
+        from tobi508.browser import NavigationGuard
+
+        async def opener():
+            context, first = await ctx.new_page()
+            guard = NavigationGuard.of(context)
+            if guard is None or not guard.allow_frame_page(frame_url):
+                raise RuntimeError("frame page not allowed")
+            page = await context.new_page()
+            await guard.goto(page, frame_url)
+            await first.close()
+            return context, page
+
+        frame_chain = []
+    chain = " >> ".join(frame_chain)
+    try:
+        s = await open_session(opener, ctx.quiet_ms)
+    except Exception:
+        return None
+    try:
+
+        def mine(st: dict[str, Any]) -> set[str]:
+            return {k for k in st if k.partition("|")[0] == chain}
+
+        before = mine(await _state(s))
+        got = await _focus(s, frame_chain, css)
+        if got is None:
+            return None
+        gone = {"navigation", "new_page", "frame_navigation", "submit"}
+
+        async def press(click: bool) -> tuple[set[str], bool]:
+            if click:
+                act = lambda: s.page.mouse.click(got["x"], got["y"])  # noqa: E731
+            else:
+                act = lambda: s.page.keyboard.press("Enter")  # noqa: E731
+            eff = await observe(s, ctx.quiet_ms, act, None, submits=True, noise_ms=0)
+            return mine(await _state(s)), bool(gone & set(eff.kinds))
+
+        click = False
+        after, left = await press(click)
+        if not left and after == before:
+            click = True
+            after, left = await press(click)
+        if left or after == before:
+            return False
+        # Enter needs focus on it again; a click, where it now is.
+        now = await _focus(s, frame_chain, css, peek=click)
+        if now is None:
+            return False  # the button itself went away
+        got = now
+        again, left = await press(click)
+        return not left and again == before
+    except Exception:
+        return None
+    finally:
+        await s.close()
+
+
 def _top_fields(keys: list[str], after: dict[str, Any]) -> list[str]:
     """Paths of the fields among `keys` that are in the top document (a key
     is "<frame chain>|<path>"; the top document's chain is empty)."""

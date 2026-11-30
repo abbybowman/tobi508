@@ -14,7 +14,7 @@ from tobi508.pipeline import answer_questions, run_tt_tests
 
 from .conftest import FIXTURES
 from .drafts import drafts  # noqa: F401 (a fixture)
-from .harness import instance_rows
+from .harness import instance_rows, run_tests
 from .harness_4c import assert_plain
 
 
@@ -230,6 +230,50 @@ EXPECTED: dict[str, dict] = {
         "5.A": {"outcome": "PASS", "rows": ["M2"]},
         # The checkbox button has no name at all: 5.C fails it (M3).
         "5.C": {"outcome": "FAIL", "rows": ["M3", "M5", "M5"]},
+    },
+    # #137 (5.A 1.19.0): a drop-down's shown option is its value, not a
+    # label (round 2's 4914, "WheatYields.01000_print.jpg"; Abby's key
+    # corrected to Fail, 2026-11-29).
+    "f68-select-shows-a-value": {
+        "5.A": {"outcome": "FAIL", "rows": ["M5"], "answers": NOT_LABELED},
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    # A first option that is a prompt ("Choose a file format"), nothing else
+    # beside it: testers differ, so J1 is unsure and a person decides.
+    "f69-select-shows-a-prompt": {
+        "5.A": {
+            "outcome": "NEEDS_REVIEW",
+            "rows": ["M6"],
+            "answers": {"J1": {"choice": "unsure"}},
+        },
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    # #137 (5.B 1.17.0): a button a press shows to only show and hide a
+    # panel is not judged by 5.B (round 2's 5144); one that adds a field is.
+    # Their 5.B items are checked in test_fixtures_5b.py; the judge eval
+    # reads 5.B.
+    "f70-button-shows-and-hides-panel": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2", "M2"]},
+        "5.B": {"outcome": "PASS"},
+        "5.C": {
+            "outcome": "PASS",
+            "rows": ["M5", "M6", "M6", "M6"],
+            "answers": COMPLETE,
+        },
+    },
+    "f72-frame-button-shows-and-hides-panel": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2", "M2"]},
+        "5.B": {"outcome": "PASS"},
+        "5.C": {
+            "outcome": "PASS",
+            "rows": ["M5", "M6", "M6", "M6"],
+            "answers": COMPLETE,
+        },
+    },
+    "f71-button-adds-a-field": {
+        "5.A": {"outcome": "PASS", "rows": ["M2"]},
+        "5.B": {"outcome": "PASS"},
+        "5.C": {"outcome": "PASS", "rows": ["M5", "M5", "M5"]},
     },
     # f51's twin for 5.C: the text above the field is not its name.
     "f53-frame-other-site-unnamed": {
@@ -715,3 +759,33 @@ async def test_a_frame_field_is_pictured_in_place(settings, server, drafts):  # 
     img = Image.open(run_dir / rel).convert("RGB")
     red = sum(1 for p in img.getdata() if p[0] > 170 and p[1] < 60 and p[2] < 70)
     assert red > 200, red  # the page's red tag beside the frame is in it
+
+
+@pytest.mark.parametrize(
+    ("name", "shown", "first"),
+    [
+        ("f68-select-shows-a-value", "RiceYields.01000_print.jpg", True),
+        ("f69-select-shows-a-prompt", "Choose a file format", True),
+    ],
+)
+async def test_a_drop_down_shows_j1_its_shown_option(
+    name,
+    shown,
+    first,
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 (5.A 1.19.0): J1 is told the option a drop-down shows and
+    whether it is the first, so it can tell a value from a prompt."""
+    asked: list = []
+    await run_tests(
+        settings,
+        f"{server.base}/5a/{name}.html",
+        ["5.A"],
+        {"5.A": {"J1": {"choice": "unsure"}}},
+        asked=asked,
+    )
+    [q] = [q for q in asked if q.test_id is TestId.T5A]
+    field = q.input["field"]
+    assert (field["shown_option"], field["shown_option_is_first"]) == (shown, first)
