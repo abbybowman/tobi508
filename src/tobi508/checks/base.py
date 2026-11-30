@@ -185,6 +185,10 @@ class RunContext:
     # page's clock paused before page scripts, a timer hook added after it.
     # None when not available.
     open_clock: NewPage | None = None
+    # 5.D's fill loads (#167): a fresh load with cause.CAUSE_JS before page
+    # scripts, which notes who moved focus (the page by itself, or the
+    # action). None when not available (5.D then reads no causes).
+    open_traced: NewPage | None = None
     # Content pass T found still changing, which the settle rule stops
     # waiting on once pass T ends (pipeline.SettleIgnore; T1 (b)).
     settle_ignore: Any = None

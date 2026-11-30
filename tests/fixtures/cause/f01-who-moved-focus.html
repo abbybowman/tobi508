@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Who moved focus</title></head><body>
+<input id="a1"><button id="b1">b1</button>
+<input id="a2"><button id="b2">b2</button>
+<input id="a3"><button id="b3">b3</button>
+<input id="a4"><button id="b4">b4</button>
+<input id="a5" oninput="document.getElementById('b5').focus()"><button id="b5">b5</button>
+<input id="a6"><button id="b6">b6</button>
+<input id="a7"><button id="b7">b7</button>
+<input id="a8"><button id="b8">b8</button>
+<div id="pop" role="dialog" aria-label="Survey" tabindex="-1" style="position: fixed; right: 0; bottom: 0" hidden>pop-up</div>
+<script>
+const $ = (id) => document.getElementById(id);
+$("a1").addEventListener("keyup", () => $("b1").focus());                         // a key handler, at once
+$("a2").addEventListener("input", () => setTimeout(() => $("b2").focus(), 200));  // handler, then a timer
+$("a3").addEventListener("input", () => Promise.resolve().then(() => $("b3").focus())); // handler, then a promise
+$("a4").addEventListener("input", async () => { await null; await new Promise(r => setTimeout(r, 50)); $("b4").focus(); }); // async/await
+setInterval(() => { if ($("a6").value && document.activeElement === $("a6")) $("b6").focus(); }, 100); // a poll set at load
+$("a7").addEventListener("change", () => requestAnimationFrame(() => $("b7").focus())); // change on blur, then a frame
+(function poll() {  // a poll that re-arms itself with setTimeout
+  if ($("a8").value && document.activeElement === $("a8")) $("b8").focus();
+  else setTimeout(poll, 100);
+})();
+window.openPop = () => { $("pop").hidden = false; $("pop").focus(); };
+</script></body></html>

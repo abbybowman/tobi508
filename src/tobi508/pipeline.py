@@ -38,6 +38,7 @@ from urllib.parse import urlsplit
 from playwright.async_api import Browser, async_playwright
 
 from tobi508 import (
+    cause,
     config,
     flashcap,
     hidden,
@@ -305,6 +306,18 @@ def _context(
             (motion.TIMER_HOOK_JS, motion.MUTATION_COUNT_JS),
             autoplay=True,
             paused_clock=True,
+        ),
+        # 5.D's fill loads (5.D 1.16.0, #167): the walk's browser, with the
+        # hook that notes who moved focus, so no other test's loads change.
+        open_traced=_opener(
+            get_browser,
+            settings,
+            har,
+            final_url,
+            run,
+            frames,
+            (cause.CAUSE_JS,),
+            ignore=ignore,
         ),
         settle_ignore=ignore,
         motion_browser=MOTION_BROWSER,
