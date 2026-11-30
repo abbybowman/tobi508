@@ -11,6 +11,7 @@ decided here (CLAUDE.md principle 2).
 
 from __future__ import annotations
 
+import json
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -45,6 +46,9 @@ _SHARED_JS = """
   // Visible text only (review H-01: words hidden with screen-reader-only CSS
   // or pushed off screen, and a wrapped select's options, are not a label's).
   const txt = (e) => J.text(e);
+  // A button's words: its text, or an <input> button's value. A <button>'s
+  // value is never shown (a Radix checkbox's value="on"; #137, round 2's 5340).
+  const words = (o) => txt(o) || (o.tagName === 'INPUT' ? o.value || '' : '');
   const isOpt = (o) => {
     const t = (o.type || '').toLowerCase(), ro = o.getAttribute('role') || '';
     return t === 'radio' || t === 'checkbox' || ['radio', 'checkbox', 'switch'].includes(ro);
@@ -195,9 +199,12 @@ COMPONENTS_JS = (
       labels: labelEls(el).map(txt).filter(Boolean),
       group_labels: groupEls(el).map(txt).filter(Boolean),
       placeholder: el.getAttribute('placeholder') || '',
+      // A drop-down's shown option, and whether it is the first (5.A 1.19.0).
+      shown_option: el.tagName === 'SELECT' && el.selectedOptions[0] ? (el.selectedOptions[0].text || '').trim().slice(0, 120) : '',
+      shown_first: el.tagName === 'SELECT' && el.selectedIndex === 0,
       aria_label: el.getAttribute('aria-label') || '',
       title: el.getAttribute('title') || '',
-      own_text: button ? (txt(el) || el.value || '') : '',
+      own_text: button ? words(el) : '',
       row_text: button ? rowText(el) : '',
       menu: button && isMenu(el),
       heading: isOpt(el) ? headingOf(el) : '',
@@ -228,10 +235,23 @@ FOCUS_JS = (
   const els = window.__a11yLabelEls || [];
   const el = els[i];
   if (!el) return null;
-  el.scrollIntoView({ block: 'center', inline: 'nearest' });
+  el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
   try { el.focus({ preventScroll: true }); } catch (e) {}
-  const r = el.getBoundingClientRect();
   const vw = innerWidth, vh = innerHeight;
+  // A checkbox or radio button the page's style hides and draws itself
+  // (opacity 0, clipped, a pixel wide, off screen) is seen as its own label:
+  // its label[for] is what people see and click (5.A 1.18.0, 5.B 1.16.0;
+  // #137 step 35d, round 3's FITS verifier). Region and picture follow it.
+  let anchor = el;
+  const off = (b) => b.right <= 0 || b.bottom <= 0 || b.left >= vw || b.top >= vh;
+  if (isOpt(el) && (!shown(el) || off(el.getBoundingClientRect()))) {
+    const lab = Array.from(el.labels || []).find((l) => shown(l));
+    if (lab) {
+      lab.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+      if (!off(lab.getBoundingClientRect())) anchor = lab;
+    }
+  }
+  const r = anchor.getBoundingClientRect();
   const reg = { l: Math.max(0, r.left - LEFT), t: Math.max(0, r.top - UP),
                 r: Math.min(vw, r.right + RIGHT), b: Math.min(vh, r.bottom + DOWN) };
   const inReg = (b) => b.right > reg.l && b.left < reg.r && b.bottom > reg.t && b.top < reg.b;
@@ -259,7 +279,7 @@ FOCUS_JS = (
   for (const o of els) {
     if (o === el || !isBtn(o) || !shown(o) || !inReg(o.getBoundingClientRect())) continue;
     if ((form && !form.contains(o)) || (o.form && o.form !== form) || isMenu(o)) continue;
-    const t = txt(o) || o.value || '';
+    const t = words(o);
     if (t && !btns.includes(t)) btns.push(t);
   }
   // Buttons with no text (an icon: a magnifier, a clear button) in the
@@ -276,8 +296,19 @@ FOCUS_JS = (
     if (o === el || !isBtn(o) || !shown(o) || !inReg(o.getBoundingClientRect())) continue;
     if ((form && !form.contains(o)) || (o.form && o.form !== form) || isMenu(o)) continue;
     if (!(srch || o.parentElement === el.parentElement)) continue;
-    const words = txt(o) || o.value || '';
-    if (words) { if (!attached.includes(words)) attached.push(words); } else icons++;
+    const words_ = words(o);
+    if (words_) { if (!attached.includes(words_)) attached.push(words_); } else icons++;
+  }
+  // A picture drawn inside the field itself: its own background image, or
+  // an image whose centre lies in the field's box (a magnifier in a search
+  // box; 5.A 1.18.0, #137 step 29). It may be the field's visible label.
+  const fb = el.getBoundingClientRect();
+  let inside = /url\(/.test(getComputedStyle(el).backgroundImage || '');
+  if (!inside) for (const m of J.all('img,svg,[role=img]')) {
+    if (el.contains(m) || !shown(m)) continue;
+    const b = m.getBoundingClientRect();
+    const mx = (b.left + b.right) / 2, my = (b.top + b.bottom) / 2;
+    if (b.width < fb.width && mx > fb.left && mx < fb.right && my > fb.top && my < fb.bottom) { inside = true; break; }
   }
   // Pictures near the field, not another field's: one may be its label
   // (J1's "graphic"), so a field with one is never failed for having no text.
@@ -356,6 +387,8 @@ FOCUS_JS = (
   }
   return {
     focused: J.active() === el,
+    seen_as_label: anchor !== el,
+    picture_inside: inside,
     labels, nearby: near.map((x) => x.t), nearby_other: nbr.slice(0, 6),
     nearby_own: near.filter((x) => !x.g).map((x) => x.t), nearby_buttons: btns.slice(0, 6), nearby_images: imgs, icon_buttons: icons, attached_buttons: attached.slice(0, 6),
     nearby_css: css.slice(0, 6).map((x) => x.t),
@@ -404,11 +437,18 @@ class Comp(BaseModel):
     labels: list[str] = Field(default_factory=list)
     group_labels: list[str] = Field(default_factory=list)
     placeholder: str = ""
+    # A drop-down: the text of the option it shows, and whether that is its
+    # first option (5.A 1.19.0: a prompt such as "Choose a file format").
+    shown_option: str = ""
+    shown_first: bool = False
     aria_label: str = ""
     title: str = ""
     own_text: str = ""
     row_text: str = ""  # a button: the text of the row it sits in, without its own
     menu: bool = False  # a menu or disclosure button (aria-expanded, aria-haspopup)
+    # A press only shows and hides content: a second press restores it
+    # (reveal.toggles; 5.B 1.17.0). None: not tried.
+    toggles: bool | None = None
     heading: str = (
         ""  # an option's nearest visible heading in its form or section (5.C)
     )
@@ -433,6 +473,18 @@ class Comp(BaseModel):
     attached_buttons: list[str] = Field(default_factory=list)
     # Text drawn by CSS (::before / ::after) nearby: 5.C counts it as shown
     nearby_css: list[str] = Field(default_factory=list)
+    # A checkbox or radio button the page's style hides, pictured and read
+    # from its shown label[for] (5.A 1.18.0, 5.B 1.16.0).
+    seen_as_label: bool = False
+    # A picture is drawn inside the field (its background image, or an image
+    # over its box): it may be its label (5.A 1.18.0).
+    picture_inside: bool = False
+    # A frame field's picture was taken in the frame on its page (True), or
+    # could not be (False; no picture then); None outside frames (5.A 1.18.0).
+    pictured_in_place: bool | None = None
+    # The page's visible text beside the frame, in the picture's region;
+    # also added at the end of `nearby` (5.A 1.18.0).
+    beside_frame: list[str] = Field(default_factory=list)
     placeholder_shown: bool = False
     image: str | None = None
     # name, desc, group, dangers, warnings; inside a web component, which
@@ -551,6 +603,8 @@ async def read_session(
         c.icon_buttons = r.get("icon_buttons") or 0
         c.attached_buttons = r.get("attached_buttons") or []
         c.nearby_css = r.get("nearby_css") or []
+        c.seen_as_label = bool(r.get("seen_as_label"))
+        c.picture_inside = bool(r.get("picture_inside"))
         if images:
             try:
                 ctx.shots.mkdir(parents=True, exist_ok=True)
@@ -659,12 +713,107 @@ async def _read_frames(ctx, s: Session, docs: list[FrameDoc], lp: LabelsPass) ->
             lp.incomplete.append(
                 f"ANDI could not run in the frame {frame_name(d.title, d.url)}."
             )
+    await _picture_in_place(ctx, docs, lp)
     if skipped:
         lp.incomplete.append(
             f"{skipped} frame{'' if skipped == 1 else 's'} could not be opened as a "
             "page of its own, so the form fields inside "
             f"{'it' if skipped == 1 else 'them'} were not checked."
         )
+
+
+# Visible text of the top document (not inside its frames) in a region of the
+# window: the words beside a frame (5.A 1.18.0). Headings are left out, as
+# FOCUS_JS leaves them out.
+BESIDE_FRAME_JS = """(function (reg) {
+  const out = [];
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    const p = n.parentElement;
+    if (!p || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'OPTION'].includes(p.tagName)) continue;
+    if (p.closest('h1,h2,h3,h4,h5,h6,[role=heading]')) continue;
+    if (!p.checkVisibility || !p.checkVisibility({ visibilityProperty: true })) continue;
+    const t = n.textContent.replace(/\\s+/g, ' ').trim();
+    if (!t) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    const b = rg.getBoundingClientRect();
+    if (!b.width) continue;
+    if (b.right > reg.l && b.left < reg.r && b.bottom > reg.t && b.top < reg.b) out.push(t);
+  }
+  return out.slice(0, 6);
+})"""
+
+
+async def _picture_in_place(ctx, docs: list[FrameDoc], lp: LabelsPass) -> None:
+    """Picture each frame field where people see it: in the frame on its page
+    (5.A 1.18.0; #137 step 37). The frame opened alone (above) is still what
+    is read, ANDI included; only the picture changes, for every frame field,
+    so the judge sees the text beside the frame whatever it then answers
+    (round 2's 4914, 5340, 5144). One fresh load of the page; a field not
+    found there keeps no picture, never the frame-alone one."""
+    from tobi508.traverse import open_session
+
+    framed = [c for c in lp.components if c.frame_chain and c.entry and c.image]
+    if not framed or ctx.out_of_time():
+        return
+    s = await open_session(ctx.new_page, ctx.quiet_ms)
+    try:
+        page = s.page
+        vw, vh = page.viewport_size["width"], page.viewport_size["height"]
+        taken: dict[str, Any] = {}
+        for c in framed:
+            fr = taken.get(c.frame_url or "")
+            if fr is None:
+                fr = next((f for f in page.frames[1:] if f.url == c.frame_url), None)
+                taken[c.frame_url or ""] = fr
+            box = None
+            if fr is not None:
+                try:
+                    h = await fr.query_selector(c.css)
+                    if h is not None:
+                        await h.scroll_into_view_if_needed(timeout=2000)
+                        await h.focus()
+                        await page.wait_for_timeout(100)
+                        box = await h.bounding_box()  # in the page's window
+                except Exception:
+                    box = None
+            if not box:
+                c.image = None
+                c.pictured_in_place = False
+                continue
+            left = max(0.0, box["x"] - LEFT)
+            top = max(0.0, box["y"] - UP)
+            right = min(float(vw), box["x"] + box["width"] + RIGHT)
+            bottom = min(float(vh), box["y"] + box["height"] + DOWN)
+            reg = {"l": left, "t": top, "r": right, "b": bottom}
+            try:
+                beside = await s.traversal.reader.evaluate_top(
+                    f"{BESIDE_FRAME_JS}({json.dumps(reg)})"
+                )
+            except Exception:
+                beside = None
+            c.beside_frame = [t for t in beside or [] if t not in c.nearby][:6]
+            c.nearby = c.nearby + c.beside_frame
+            try:
+                p = ctx.shots / f"5a-lp-{c.n}.png"
+                await screenshot(
+                    page,
+                    path=str(p),
+                    clip={
+                        "x": left,
+                        "y": top,
+                        "width": max(1.0, right - left),
+                        "height": max(1.0, bottom - top),
+                    },
+                    animations="disabled",
+                )
+                c.image = p.resolve().relative_to(ctx.rel.resolve()).as_posix()
+                c.pictured_in_place = True
+            except Exception:
+                c.image = None
+                c.pictured_in_place = False
+    finally:
+        await s.close()
 
 
 def frame_name(title: str, url: str) -> str:

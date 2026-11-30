@@ -70,6 +70,14 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M9"],
         "answers": NOT_TOLD,
     },
+    # #137 (5.D 1.15.0, wording): a change that goes to the form's own
+    # address with its fields sends the form, though no submit event fires
+    # (the page's own log leaves with the page).
+    "f33-change-sends-form-by-address": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
     "f04-radio-opens-window": {"outcome": "FAIL", "rows": ["M9"], "answers": NOT_TOLD},
     "f05-phone-auto-advance": {
         "outcome": "FAIL",
@@ -156,6 +164,34 @@ EXPECTED: dict[str, dict] = {
     # H-11: leaving the field only changes the #fragment: not a change of
     # context (before: reported as a navigation, J1 asked, FAIL on "not told").
     "f22-hash-change-on-blur": {"outcome": "PASS", "rows": []},
+    # #137 step 35b (5.D 1.15.0). A filter whose request the recording cannot
+    # answer shows the site's error and moves focus: what the answer would
+    # have done is unknown (M16). Round 3's blog filters.
+    "f29-filter-request-unanswered": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M16", "M16"],
+    },
+    # Focus on the field's own wrapper, or on the same field drawn again, is
+    # not a move: the change is the content's (M11 on J2's answer).
+    "f30-focus-on-own-wrapper": {
+        "outcome": "PASS",
+        "rows": ["M11", "M11"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    "f31-focus-on-same-field-redrawn": {
+        "outcome": "PASS",
+        "rows": ["M11", "M11"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    # The filters and the feed drawn again replace the element Tab went to:
+    # focus falls to the page, which is not focus moved to another control
+    # (M17, a person looks). Round 2's SVS home. Leaving the last box goes to
+    # the link after the filters, which the draw keeps: M11.
+    "f32-filter-redraw-loses-focus": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M11", "M17"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
 }
 HELPERS = {"f01-other", "f09-frame", "f20-frame"}
 # Pages from other tests: no form fields at all. A small page: row A1 does
@@ -427,3 +463,20 @@ async def test_tab_away_says_which_read_counted(settings, server, drafts):  # no
     )
     name = _attempts(settings, got["run_id"])["Name"]
     assert name["leave_read"] == "immediate" and name["leave_expected"] is True
+
+
+async def test_a_navigation_carrying_the_form_reads_as_sending_it(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 item 7: the request is the evidence that stays, so the sentence
+    says the form was sent, not only that the page went elsewhere."""
+    got = await run_check(
+        settings,
+        f"{server.base}/5d/f33-change-sends-form-by-address.html",
+        TestId.T5D,
+        NOT_TOLD,
+    )
+    text = " ".join(i.plain or "" for i in got["finding"].instances)
+    assert "sends the form" in text, text

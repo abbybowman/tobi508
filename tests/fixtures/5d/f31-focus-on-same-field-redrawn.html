@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F31 Filters</title></head><body>
+<h1>Stories</h1>
+<form id="filters" onsubmit="return false"><fieldset><legend>Topic</legend><div id="boxes"></div></fieldset></form>
+<p id="count">Showing 12 stories.</p>
+<p><a href="#top">Back to top</a></p>
+<script>
+// The filter list is drawn again whenever a box just changed is left, and the draw puts
+// focus on the new copy of the box that was left.
+const state = {earth: false, sun: false};
+function draw(focusId) {
+  const box = document.getElementById("boxes");
+  box.innerHTML = Object.keys(state).map((k) =>
+    `<div><input type="checkbox" id="${k}" data-k="${k}"${state[k] ? " checked" : ""}> <label for="${k}">${k === "earth" ? "Earth" : "Sun"}</label></div>`
+  ).join("");
+  for (const b of box.querySelectorAll("input")) {
+    b.addEventListener("change", () => { state[b.dataset.k] = b.checked; b.dataset.changed = "1"; });
+    b.addEventListener("blur", () => {
+      if (b.isConnected && b.dataset.changed) draw(b.dataset.k);
+    });
+  }
+  if (focusId) box.querySelector(`[data-k=${focusId}]`).focus();
+  const c = 12 - (state.earth ? 5 : 0) - (state.sun ? 3 : 0);
+  document.getElementById("count").textContent = "Showing " + c + " stories.";
+}
+draw(null);
+</script>
+</body></html>

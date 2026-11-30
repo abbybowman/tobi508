@@ -13,28 +13,32 @@ from tobi508.pipeline import answer_questions, run_tt_tests
 
 from .conftest import FIXTURES
 from .drafts import drafts  # noqa: F401 (a fixture)
-from .harness import instance_rows
+from .harness import instance_rows, pick_quote, run_check
 from .harness_4c import assert_plain
 
 PICK_SEND = {"J0": {"choice": "element", "element": 2}}
 
 # name -> test -> expected outcome, instance rows, scripted answers
 EXPECTED: dict[str, dict[str, dict]] = {
-    # Step 21 (5.F 1.13.0, 5.G 1.11.0): the browser's own message is the
-    # browser's, shown one field at a time, worded by each browser: a person
-    # checks it (was PASS by M2 and N4; round 3's contact page, keyed Fail in
-    # Firefox). Never FAIL: the owner's open decision. f15 (the page cancels
-    # the message) keeps its FAIL.
+    # #137 (5.F 1.18.0, 5.G 1.13.0; Abby, 2026-11-29): the browser's own
+    # message is read on every run, in the browser the test ran in, and J1
+    # judges its words like a page's message (step 21 had left it for a
+    # person). Chrome's "Please fill out this field." names no field on this
+    # two-field form: FAIL; on a one-field form "this field" is enough
+    # (f13, f16, f25), as for a page's message. Chrome's words say how to
+    # fix the value: 5.G PASS.
+    # f15 (the page cancels the message) keeps its FAIL.
     "f01-native-validation": {
         "5.F": {
-            "outcome": "NEEDS_REVIEW",
-            "rows": ["M2", "M2", "M2"],
-            "says": "shows it for one field at a time",
+            "outcome": "FAIL",
+            "rows": ["M8", "M8", "M8"],
+            "answers": {"J1": {"choice": "not_identified"}},
+            "says": "browser's own message",
         },
         "5.G": {
-            "outcome": "NEEDS_REVIEW",
-            "rows": ["N8", "N8", "N8"],
-            "says": "its words differ from browser to browser",
+            "outcome": "PASS",
+            "rows": ["N4", "N4", "N4"],
+            "answers": {"J1": {"choice": "guides", "quote": "Please"}},
         },
     },
     # M-06 (part D, 5.F 1.9.0): an error shown inside a web component is new
@@ -283,11 +287,28 @@ EXPECTED: dict[str, dict[str, dict]] = {
         },
     },
     # Native date fields get a date outside their range (spec 0.6.0). Both
-    # errors are the browser's own messages: a person checks them (step 21;
-    # was PASS by M2 and N4).
+    # errors are the browser's own messages, judged by their words (#137).
     "f13-date-after-max": {
-        "5.F": {"outcome": "NEEDS_REVIEW", "rows": ["M2", "M2"]},
-        "5.G": {"outcome": "NEEDS_REVIEW", "rows": ["N8", "N8"]},
+        "5.F": {
+            "outcome": "PASS",
+            "rows": ["M6", "M6"],
+            "answers": {
+                "J1": {
+                    "choice": "described",
+                    "quotes": ["Please fill out this field.", "or earlier"],
+                }
+            },
+        },
+        "5.G": {
+            "outcome": "PASS",
+            "rows": ["N4", "N4"],
+            "answers": {
+                "J1": {
+                    "choice": "guides",
+                    "quotes": ["Please fill out this field.", "or earlier"],
+                }
+            },
+        },
     },
     "f14-birth-date-in-future": {
         "5.F": {
@@ -322,10 +343,18 @@ EXPECTED: dict[str, dict[str, dict]] = {
         },
     },
     # No button: both attempts press Enter in the field (empty, then "abc");
-    # the browser's own messages show both ran (step 21: NEEDS REVIEW).
+    # the browser's own messages show both ran, judged by their words (#137).
     "f16-no-button": {
-        "5.F": {"outcome": "NEEDS_REVIEW", "rows": ["M2", "M2"]},
-        "5.G": {"outcome": "NEEDS_REVIEW", "rows": ["N8", "N8"]},
+        "5.F": {
+            "outcome": "PASS",
+            "rows": ["M6", "M6"],
+            "answers": {"J1": {"choice": "described", "quote": "Please"}},
+        },
+        "5.G": {
+            "outcome": "PASS",
+            "rows": ["N4", "N4"],
+            "answers": {"J1": {"choice": "guides", "quote": "Please"}},
+        },
     },
     # Post-round 1 fix 17 (Abby, 2026-11-05): a site search accepts any
     # input, so both are Does Not Apply (A3s), though it was sent.
@@ -341,14 +370,51 @@ EXPECTED: dict[str, dict[str, dict]] = {
         "5.F": {"outcome": "NEEDS_REVIEW", "rows": ["M1", "M1"]},
         "5.G": {"outcome": "NEEDS_REVIEW", "rows": ["N1", "N1"]},
     },
+    # #137 step 30 (5.F 1.18.0, 5.G 1.13.0): a site search with filters
+    # beside its box (checkboxes, a select), nothing required or limited,
+    # is A3s; marked required, it is not (f37); a page with a site search
+    # and a contact form is decided by the contact form (f38). Round 3's
+    # search results page.
+    "f36-search-with-filters": {
+        "5.F": {"outcome": "DNA", "rows": []},
+        "5.G": {"outcome": "DNA", "rows": []},
+    },
+    "f37-search-with-filters-marked-required": {
+        "5.F": {"outcome": "NEEDS_REVIEW", "rows": []},
+        "5.G": {"outcome": "NEEDS_REVIEW", "rows": []},
+    },
+    "f38-site-search-and-contact-form": {
+        "5.F": {
+            "outcome": "FAIL",
+            "rows": ["M7"],
+            "answers": {
+                "J1": {
+                    "choice": "described",
+                    "quote": "Error: Email address is required.",
+                }
+            },
+        },
+        "5.G": {
+            "outcome": "PASS",
+            "rows": ["N4"],
+            "answers": {
+                "J1": {"choice": "guides", "quote": "Email address is required"}
+            },
+        },
+    },
     "f18-site-search": {
         "5.F": {"outcome": "DNA", "rows": []},
         "5.G": {"outcome": "DNA", "rows": []},
     },
-    # A required search box is not free input: empty, the browser names it
-    # (M2); with "abc" it is sent, and the server's reply cannot be seen (A4).
+    # A required search box is not free input: empty, the browser's message
+    # is judged; with "abc" it is sent, and the server's reply cannot be seen
+    # (A4), so the page stays NEEDS REVIEW.
     "f19-site-search-required": {
-        "5.F": {"outcome": "NEEDS_REVIEW", "rows": []},
+        "5.F": {
+            "outcome": "NEEDS_REVIEW",
+            "rows": [],
+            "answers": {"J1": {"choice": "not_identified"}},
+        },
         "5.G": {
             "outcome": "NEEDS_REVIEW",
             "rows": [],
@@ -360,8 +426,21 @@ EXPECTED: dict[str, dict[str, dict]] = {
     # error message there (FAIL when nothing stops the walk); the second has
     # the trap after the last field, so its outcome is unchanged.
     "f24-trap-before-second-form": {
-        "5.F": {"outcome": "NEEDS_REVIEW", "rows": ["M2"], "page_rows": ["WK"]},
-        "5.G": {"outcome": "NEEDS_REVIEW", "rows": ["N8"]},
+        "5.F": {
+            "outcome": "NEEDS_REVIEW",
+            "rows": ["M6"],
+            "page_rows": ["WK"],
+            "answers": {
+                "J1": {"choice": "described", "quote": "Please fill out this field."}
+            },
+        },
+        "5.G": {
+            "outcome": "NEEDS_REVIEW",
+            "rows": ["N4"],
+            "answers": {
+                "J1": {"choice": "guides", "quote": "Please fill out this field."}
+            },
+        },
     },
     # M-01 (5.F 1.7.0, 5.G 1.5.0): a form checked by a type=button control.
     # f26 shows a described error when it is pressed (PASS: DOES NOT APPLY
@@ -388,21 +467,40 @@ EXPECTED: dict[str, dict[str, dict]] = {
     # second field in both directions, so the walk wraps having reached 1 of
     # the page's 2 fields, and the second is never tested. f25 below is the
     # nearest page with no row WK: a trap, but every field reached (it was a
-    # PASS until step 21 made the browser's own message NEEDS REVIEW).
+    # PASS until step 21; its message is judged by its words since #137).
     "f28-field-skipped-by-script": {
         "5.F": {
             "outcome": "NEEDS_REVIEW",
-            "rows": ["M2"],
+            "rows": ["M6"],
             "page_rows": ["WK"],
             "walk": (1, 2),
+            "answers": {
+                "J1": {"choice": "described", "quote": "Please fill out this field."}
+            },
         },
-        "5.G": {"outcome": "NEEDS_REVIEW", "rows": ["N8"]},
+        "5.G": {
+            "outcome": "NEEDS_REVIEW",
+            "rows": ["N4"],
+            "answers": {
+                "J1": {"choice": "guides", "quote": "Please fill out this field."}
+            },
+        },
     },
-    # Since step 21 its only error is the browser's own message, so it is
-    # NEEDS REVIEW by M2 and N8 alone: the walk is complete (no row WK).
+    # Its only error is the browser's own message, judged by its words
+    # (#137): the walk is complete (no row WK).
     "f25-trap-after-last-field": {
-        "5.F": {"outcome": "NEEDS_REVIEW", "rows": ["M2"], "no_page_rows": ["WK"]},
-        "5.G": {"outcome": "NEEDS_REVIEW", "rows": ["N8"], "no_page_rows": ["WK"]},
+        "5.F": {
+            "outcome": "PASS",
+            "rows": ["M6"],
+            "no_page_rows": ["WK"],
+            "answers": {"J1": {"choice": "described", "quote": "Please"}},
+        },
+        "5.G": {
+            "outcome": "PASS",
+            "rows": ["N4"],
+            "no_page_rows": ["WK"],
+            "answers": {"J1": {"choice": "guides", "quote": "Please"}},
+        },
     },
 }
 
@@ -433,7 +531,9 @@ async def run_both(settings, url: str, answers: dict[str, dict]) -> dict:
             sent.append(
                 Answer(
                     question_id=q.question_id,
-                    choice=ChoiceAnswer(**{"reasons": "scripted test answer", **f}),
+                    choice=ChoiceAnswer(
+                        **{"reasons": "scripted test answer", **pick_quote(q, f)}
+                    ),
                     rationale="scripted test answer",
                     seen="scripted: the picture was not opened",
                 )
@@ -477,13 +577,11 @@ async def test_outcome(name, settings, server, drafts):  # noqa: F811
     "test,row",
     [
         ("5.F", "M1"),
-        ("5.F", "M2"),
         ("5.F", "M5"),
         ("5.F", "M9"),
         ("5.G", "N1"),
         ("5.G", "N6"),
         ("5.G", "N7"),
-        ("5.G", "N8"),
         ("5.F", "M10"),
         ("5.G", "N9"),
     ],
@@ -546,3 +644,21 @@ def test_the_wrong_value_by_the_fields_kind(info, value):
     from tobi508.checks.t5f import wrong_value
 
     assert wrong_value(info) == value
+
+
+async def test_a_site_search_with_filters_does_not_apply_to_5h(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 step 30 (5.H 1.11.0): a site search with filters sets up no
+    obligation and changes no stored data, whichever control sends it
+    (round 3's search results page, NEEDS REVIEW before: the pressed control
+    may not have sent it)."""
+    got = await run_check(
+        settings,
+        f"{server.base}/5f/f36-search-with-filters.html",
+        TestId.T5H,
+        {"J1": {"choice": "not_consequential", "element": 1}},
+    )
+    assert got["finding"].outcome.value == "DNA", got["finding"].rows

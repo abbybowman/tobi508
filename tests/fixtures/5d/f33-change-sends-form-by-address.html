@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F33 Results</title></head><body>
+<main><h1>Results</h1>
+<form id="f" action="f33-change-sends-form-by-address.html" method="get">
+<p><label for="o">Order</label> <select id="o" name="order"><option value="new">Newest</option><option value="old">Oldest</option></select></p>
+<p><button type="submit">Apply</button></p>
+</form>
+<ol><li>First result</li><li>Second result</li></ol>
+</main>
+<script>
+// Choosing an order goes to the form's own address with its fields: the
+// form is sent, though no submit event fires.
+document.getElementById("o").addEventListener("change", () => {
+  const f = document.getElementById("f");
+  location.href = f.action + "?" + new URLSearchParams(new FormData(f));
+});
+</script>
+</body></html>

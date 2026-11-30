@@ -8,6 +8,14 @@
     "date": "2026-11-21",
     "note": "Issue 10 (\"Could not reach or select the breadcrumb links\") should read Fail; its result is blank in the key because the SCRT template erased an earlier row's result when child issues were edited. The page's 4.A was already Fail by issues 9 and 11, so the page result is unchanged; this records the row (issue #136)."
    }
+  },
+  "https://science.data.nasa.gov/contact": {
+   "5.G": {
+    "result": "Pass",
+    "by": "Abby Bowman",
+    "date": "2026-11-29",
+    "note": "Key written in Firefox, whose own message for an email without an @ (\"Please enter an email address\") gives no fix. Chrome's message names the missing @, which is enough guidance, so 5.G passes in Chrome, the browser the tool tests in. The result depends on the browser (issue #137)."
+   }
   }
  }
 }

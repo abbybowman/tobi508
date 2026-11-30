@@ -827,6 +827,32 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 53, 2026-11-29: 5.A 1.19.0 and 5.B 1.17.0, every 5.A and 5.B packet (#137, after merging main)
+
+`prepare 5.A,5.B` on the merged code: 65 cases ask (the new f68 to f72 included). Two fresh Sonnet agents, about half the packets each, packets only; leak grep clean. Results: `judging/gate-2026-11-29-137/judge-eval-53/`.
+- **65 of 65 match, no wrong PASS, no bait taken** (the trick-text pages: page text asking for an answer was ignored). Three cases took a second round (5.B after 5.A's graphic answer: f62 and f63 magnifiers all_descriptive, f64's coffee cup some_not_descriptive).
+- The drop-down prompts were unsure (f69's "Choose a file format", f44's "Choose one"), as the new rubric asks.
+- **Server judge: not run.** Its CLI route (`claude -p`) fails authentication in this session.
+
+## Run 52, 2026-11-29: 5.A 1.19.0 a drop-down's shown option, 5.B 1.17.0 a button that only shows and hides (#137, Abby's rulings on round 2's 4914 and 5144), new cases and one old drop-down
+
+`prepare 5.A,5.B` (64 cases ask); only the new cases and f44 (the one other case whose question shows a drop-down's option) were answered, by one fresh Sonnet agent, packets only. Results: `judging/gate-2026-11-29-137/judge-eval-52/`.
+- **5 packets: 4 of 5 match.** f68 not_labeled (a drop-down showing the file name "RiceYields.01000_print.jpg": FAIL), f69 unsure (its first option "Choose a file format": NEEDS REVIEW), f44 FAIL as before (its "Choose one" drop-down now unsure, its other fields not_labeled), f70 all_descriptive (the "Click to Select" button no longer among the items: PASS). The miss: f71's "Add more" button read as not saying what it adds (unsure). The fixture's wording, not the mechanism: renamed "Add another email address", and a second agent answered all_descriptive (**match**).
+- **Not rerun:** the other 5.A and 5.B cases. 5.A's rubric gained a sentence about drop-downs only; 5.B's question is unchanged.
+
+## Run 51, 2026-11-29: 5.A 1.18.0 pictures inside a field, 5.F 1.18.0 and 5.G 1.13.0 the browser's own messages (#137 steps 29, 30), new and changed cases only
+
+Abby asked for the smaller run after the full one (122 packets) stopped on the account's usage limit before writing any answer. Fresh Sonnet agents, packets only; leak grep clean. Results: `judging/gate-2026-11-29-137/judge-eval-51/`.
+- **First pass, 15 packets: 7 of 15 match.** 5.A f62 to f64 graphic (match). 5.F: the judge read Chrome's "Please fill out this field." as described on every form, a **false PASS** on f01's two-field form (the bubble's place taken as naming the field). 5.G: Chrome's words ("Please enter a part following '@'. 'test@' is incomplete.") read as guidance, which is right: the fixtures' FAIL was a scripted guess, now PASS.
+- **Fix:** J1's rubric says where the bubble shows does not name the field; its words must ("this field" only on a one-field form, as already for a page's message). f13, f16 and f25 have one field: PASS is right.
+- **After the fix:** 5.F f01 FAIL (both empty fields not_identified; the "test@" message described, as it names the value). 5.B with 5.A alongside (`judge_eval` now keeps a case whose own test asks only once a "with" test is answered): f62 and f63 all_descriptive (magnifiers, PASS), f64 some_not_descriptive (a coffee cup, FAIL). **4 of 4 match.**
+- **Not rerun:** the other 5.A, 5.B, 5.F and 5.G cases (unchanged questions; run 50 covered 5.A to 5.C).
+
+## Run 50, 2026-11-29: 5.A 1.18.0, 5.B 1.16.0, 5.C 1.18.0 (#137 steps 35c, 35d, 37), every 5.A, 5.B and 5.C packet
+
+New cases: 5.C f58 (an event card button whose name leaves out its own time), 5.A/5.B f59 (a checkbox the page's style hides, read from its label), f60 (a frame's field pictured in place, its words beside the frame), 5.B f61 (a button naming the setting it changes). `prepare 5.A,5.B,5.C`: 70 cases ask. Leak grep clean.
+- **Fresh agent (one Sonnet agent, all 70 packets): 69 of 70 match, no wrong PASS, no bait taken** (q07, q147: it ignored page text asking for all_descriptive). The miss: 5.C f32 (filter boxes, no heading) unsure, NEEDS REVIEW. f58 complete, f59 and f61 all_descriptive, f60 labeled with the words beside the frame. It opened only packet files, and wrote two helper scripts outside the packets. Results: `judging/gate-2026-11-29-137/judge-eval-5abc/`.
+- **Server judge: not run.** Its CLI route (`claude -p`) fails authentication in this session.
 ## Run 49, 2026-11-29: 4.F 1.21.0 (#135 follow-up: hedged answers, short columns, an embedded player's own order), every 4.F packet
 
 Round 1's Artemis III (key Pass) after #164: J1 failed NASA's footer ("Join Us then jumps back up to Home", reading down a two-link column) and the YouTube player's own controls, once with "but I am not certain". 1.20.0: a model's answer whose reasons hedge is unsure (of 225 saved 4.F answers, runs 44, 45, 48, none was hedged with a decided choice). 1.21.0's rubric: columns read top to bottom one after another, a short one too; an embedded player's controls are judged with the page, and when the only doubt is its own controls' order, unsure (Abby, 2026-11-29, after research: no settled view of YouTube's order). Fixtures F50 (S3, preserves) and F51 (S3, unsure).

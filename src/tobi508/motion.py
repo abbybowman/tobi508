@@ -376,7 +376,7 @@ async def pass_t(
             await page.evaluate(
                 "(css) => {"
                 + JSLIB
-                + " const e = J.find(css); if (e) e.scrollIntoView({ block: 'center' }); }",
+                + " const e = J.find(css); if (e) e.scrollIntoView({ block: 'center', behavior: 'instant' }); }",
                 scroll_to,
             )
             await page.wait_for_timeout(300)

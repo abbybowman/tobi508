@@ -342,3 +342,116 @@ async def test_a_page_with_no_form_groups_by_header_and_navigation(
     assert labels == judged, labels
     assert left_out not in labels
     assert got["finding"].outcome.value == "PASS", got["finding"].rows
+
+
+async def test_a_checkbox_the_style_hides_is_read_from_its_label(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 step 35d (5.A 1.18.0, 5.B 1.16.0): a checkbox the page's style
+    hides and draws itself is seen as its label[for], so 5.B judges the
+    label people see (round 3's FITS verifier: label read as empty, and the
+    picture showed the file button, not the checkbox)."""
+    asked: list = []
+    got = await run_tests(
+        settings,
+        f"{server.base}/5a/f59-styled-checkbox-label.html",
+        ["5.A", "5.B"],
+        {"5.A": {"J1": {"choice": "labeled"}}, "5.B": ALL},
+        asked=asked,
+    )
+    [q] = [q for q in asked if q.question_id == "5.B-f1-J1"]
+    labels = [i["label"] for i in q.input["items"]]
+    assert labels == ["Choose a data file", "Show the file's header lines"], labels
+    assert got["5.B"].outcome.value == "PASS", got["5.B"].rows
+
+
+async def test_an_answer_that_did_not_see_an_item_is_unsure(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 step 35d (5.B 1.16.0, row M5): J1 answered some_not_descriptive
+    while its `seen` says the checkbox is not in the picture: the answer
+    cannot rest on looking, NEEDS REVIEW. The same holds for all_descriptive."""
+    for choice in (_not(2), ALL):
+        j1 = {**choice["J1"], "seen": "A file button and its text; no checkbox visible"}
+        got = await run_tests(
+            settings,
+            f"{server.base}/5a/f59-styled-checkbox-label.html",
+            ["5.A", "5.B"],
+            {"5.A": {"J1": {"choice": "labeled"}}, "5.B": {"J1": j1}},
+        )
+        f = got["5.B"]
+        assert (f.outcome.value, instance_rows(f)) == ("NEEDS_REVIEW", ["M5", "M5"]), (
+            choice,
+            f.rows,
+        )
+
+
+async def test_a_button_checkbox_is_not_labelled_by_its_value(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 (5.A 1.18.0): a <button role="checkbox" value="on"> with no text
+    (a Radix checkbox) shows no words; its value is never shown, so "on" is
+    not its label (round 2's 5340: five items read 'The button labelled
+    "on"', 5.B FAIL against a Pass key)."""
+    asked: list = []
+    await run_tests(
+        settings,
+        f"{server.base}/5a/f67-button-checkbox-value-on.html",
+        ["5.A", "5.B"],
+        {"5.A": {"J1": {"choice": "labeled", "quote": "Your name"}}, "5.B": ALL},
+        asked=asked,
+    )
+    shown = json.dumps([q.input for q in asked if q.question_id.startswith("5.B")])
+    assert '"on"' not in shown, shown
+
+
+@pytest.mark.parametrize(
+    ("name", "judged"),
+    [
+        # A press hides the panel and a second shows it again: a disclosure,
+        # not judged (round 2's 5144, "Click to Select").
+        (
+            "f70-button-shows-and-hides-panel",
+            ["Constellations", "Radio quiet", "Radio loud"],
+        ),
+        # f70 in a frame from another site, pressed on the frame's own page.
+        (
+            "f72-frame-button-shows-and-hides-panel",
+            ["Constellations", "Radio quiet", "Radio loud"],
+        ),
+        # A press adds a field and a second adds another: it acts on the form,
+        # so it is judged.
+        (
+            "f71-button-adds-a-field",
+            ["Email address", "Add another email address", "Save"],
+        ),
+    ],
+)
+async def test_a_button_that_only_shows_and_hides_is_not_judged(
+    name,
+    judged,
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 (5.B 1.17.0; Abby, 2026-11-29): a button with no show/hide
+    marker that a press shows to only show and hide content is not one of
+    the form's buttons."""
+    asked: list = []
+    got = await run_tests(
+        settings,
+        f"{server.base}/5a/{name}.html",
+        ["5.A", "5.B"],
+        {"5.A": {"J1": {"choice": "labeled"}}, "5.B": ALL},
+        asked=asked,
+    )
+    [q] = [q for q in asked if q.question_id == "5.B-f1-J1"]
+    labels = [i["label"] for i in q.input["items"]]
+    assert labels == judged, labels
+    assert got["5.B"].outcome.value == "PASS", got["5.B"].rows

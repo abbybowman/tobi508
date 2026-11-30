@@ -1,0 +1,110 @@
+{
+ "5.B-f62-search-box-picture-in-dark-bar": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "Magnifier picture is the field's own (picture_inside), box blends into the bar."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Magnifier picture is the field's own (picture_inside), box blends into the bar."
+   },
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Magnifier is the field's own picture and means search."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Magnifier is the field's own picture and means search."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f63-search-box-picture-over-it": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "A magnifier icon drawn inside the field is its picture; placeholder does not count."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "A magnifier icon drawn inside the field is its picture; placeholder does not count."
+   },
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "reasons": "Magnifier icon in the field is a commonly understood symbol for search."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Magnifier icon in the field is a commonly understood symbol for search."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ },
+ "5.B-f64-search-box-unrelated-picture": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "Picture is drawn inside the field (picture_inside); rubric says graphic whatever it shows."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Picture is drawn inside the field (picture_inside); rubric says graphic whatever it shows."
+   },
+   {
+    "choice": {
+     "choice": "some_not_descriptive",
+     "elements": [
+      1
+     ],
+     "reasons": "Picture is a coffee cup, unrelated to a search field."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Picture is a coffee cup, unrelated to a search field."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M2",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ }
+}

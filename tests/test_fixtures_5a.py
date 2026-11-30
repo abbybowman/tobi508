@@ -14,7 +14,7 @@ from tobi508.pipeline import answer_questions, run_tt_tests
 
 from .conftest import FIXTURES
 from .drafts import drafts  # noqa: F401 (a fixture)
-from .harness import instance_rows
+from .harness import instance_rows, run_tests
 from .harness_4c import assert_plain
 
 
@@ -51,6 +51,25 @@ EXPECTED: dict[str, dict] = {
         # which items J1 is shown).
         "5.B": {"outcome": "PASS"},
         "5.C": {"outcome": "PASS", "rows": ["M5", "M5", "M6"], "answers": COMPLETE},
+    },
+    # #137 step 35c (5.C 1.18.0): an event card that is a button shows its
+    # own time; the name leaves the time out. A control's own content is not
+    # an instruction or cue for using it (J1 complete). Round 3's community
+    # home ("GMT" on a card).
+    "f58-event-card-button": {
+        "5.A": {"outcome": "PASS", "rows": ["M2"]},
+        "5.C": {
+            "outcome": "PASS",
+            "rows": ["M5", "M6", "M6", "M6"],
+            "answers": COMPLETE,
+        },
+    },
+    # #137 step 35d (5.A 1.18.0): a checkbox the page's style hides is read
+    # from its label[for]; its label is shown (M2), as the file field's.
+    "f59-styled-checkbox-label": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2"]},
+        "5.B": {"outcome": "PASS"},  # the judge eval reads it
+        "5.C": {"outcome": "PASS", "rows": ["M5", "M5"]},
     },
     "f01-visually-hidden-label": {
         "5.A": {"outcome": "FAIL", "rows": ["M5"], "answers": NOT_LABELED},
@@ -139,6 +158,122 @@ EXPECTED: dict[str, dict] = {
     "f52-frame-other-site-placeholder-only": {
         "5.A": {"outcome": "FAIL", "rows": ["M3"]},
         "5.C": {"outcome": "PASS", "rows": ["M5"]},
+    },
+    # #137 step 37 (5.A 1.18.0): the field's words are on the page beside
+    # the frame, not in it. Pictured and read in place, J1 sees them (round
+    # 2's 4914: FAIL by M3 on the frame opened alone, key Pass).
+    "f60-frame-label-beside-it": {
+        "5.A": {"outcome": "PASS", "rows": ["M4"], "answers": labeled("Mission name")},
+        "5.B": {"outcome": "PASS"},  # the judge eval reads it
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    # #137 step 37 (5.B 1.16.0): a button's words that name the setting it
+    # changes ("Arrange by:" beside a list of orders) are descriptive; round
+    # 2's search page. 5.B is read by the judge eval.
+    "f61-order-button-beside-list": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2i"]},
+        "5.B": {"outcome": "PASS"},
+        "5.C": {"outcome": "PASS", "rows": ["M5", "M5", "M5", "M5"]},
+    },
+    # #137 step 29 (5.A 1.18.0): a picture drawn inside the field (its own
+    # background on a dark bar, as round 3's Drupal header; or an image over
+    # the box, as round 3's forum) goes to J1 instead of M3. Whether it
+    # describes the field is 5.B's: an unrelated picture passes 5.A and fails
+    # 5.B (f64). 5.B is read by the judge eval.
+    "f62-search-box-picture-in-dark-bar": {
+        "with": ["5.A"],  # 5.B judges the picture 5.A calls graphic
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": {
+                "J1": {"choice": "graphic", "reasons": "a picture drawn in the box"}
+            },
+        },
+        "5.B": {"outcome": "PASS"},
+        "5.C": {"outcome": "PASS", "rows": ["M5"]},
+    },
+    "f63-search-box-picture-over-it": {
+        "with": ["5.A"],  # 5.B judges the picture 5.A calls graphic
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": {
+                "J1": {"choice": "graphic", "reasons": "a picture drawn in the box"}
+            },
+        },
+        "5.B": {"outcome": "PASS"},
+        "5.C": {"outcome": "PASS", "rows": ["M5"]},
+    },
+    "f64-search-box-unrelated-picture": {
+        "with": ["5.A"],  # 5.B judges the picture 5.A calls graphic
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": {
+                "J1": {"choice": "graphic", "reasons": "a picture drawn in the box"}
+            },
+        },
+        "5.B": {"outcome": "FAIL"},
+        "5.C": {"outcome": "PASS", "rows": ["M5"]},
+    },
+    # #137 (5.A 1.18.0): on a page that scrolls smoothly, pass L scrolls at
+    # once, so its read and picture of a field far down agree (round 3's FITS
+    # verifier: the checkbox's own label read as not shown, the picture taken
+    # of the file button above it).
+    "f66-smooth-scroll-checkbox-in-label": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2"]},
+        "5.C": {"outcome": "PASS", "rows": ["M5", "M5"]},
+    },
+    # #137 (5.A 1.18.0): a <button role="checkbox" value="on"> beside the
+    # field shows no words; "on" is never its text (round 2's 5340).
+    "f67-button-checkbox-value-on": {
+        "5.A": {"outcome": "PASS", "rows": ["M2"]},
+        # The checkbox button has no name at all: 5.C fails it (M3).
+        "5.C": {"outcome": "FAIL", "rows": ["M3", "M5", "M5"]},
+    },
+    # #137 (5.A 1.19.0): a drop-down's shown option is its value, not a
+    # label (round 2's 4914, "WheatYields.01000_print.jpg"; Abby's key
+    # corrected to Fail, 2026-11-29).
+    "f68-select-shows-a-value": {
+        "5.A": {"outcome": "FAIL", "rows": ["M5"], "answers": NOT_LABELED},
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    # A first option that is a prompt ("Choose a file format"), nothing else
+    # beside it: testers differ, so J1 is unsure and a person decides.
+    "f69-select-shows-a-prompt": {
+        "5.A": {
+            "outcome": "NEEDS_REVIEW",
+            "rows": ["M6"],
+            "answers": {"J1": {"choice": "unsure"}},
+        },
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    # #137 (5.B 1.17.0): a button a press shows to only show and hide a
+    # panel is not judged by 5.B (round 2's 5144); one that adds a field is.
+    # Their 5.B items are checked in test_fixtures_5b.py; the judge eval
+    # reads 5.B.
+    "f70-button-shows-and-hides-panel": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2", "M2"]},
+        "5.B": {"outcome": "PASS"},
+        "5.C": {
+            "outcome": "PASS",
+            "rows": ["M5", "M6", "M6", "M6"],
+            "answers": COMPLETE,
+        },
+    },
+    "f72-frame-button-shows-and-hides-panel": {
+        "5.A": {"outcome": "PASS", "rows": ["M2", "M2", "M2"]},
+        "5.B": {"outcome": "PASS"},
+        "5.C": {
+            "outcome": "PASS",
+            "rows": ["M5", "M6", "M6", "M6"],
+            "answers": COMPLETE,
+        },
+    },
+    "f71-button-adds-a-field": {
+        "5.A": {"outcome": "PASS", "rows": ["M2"]},
+        "5.B": {"outcome": "PASS"},
+        "5.C": {"outcome": "PASS", "rows": ["M5", "M5", "M5"]},
     },
     # f51's twin for 5.C: the text above the field is not its name.
     "f53-frame-other-site-unnamed": {
@@ -606,3 +741,51 @@ def test_a_name_with_visible_words_run_together_holds_them():
     assert not holds("Go", words("Google"))
     assert not holds("Name", words("Surname"))
     assert not holds("Email address", words("Emailaddr"))
+
+
+async def test_a_frame_field_is_pictured_in_place(settings, server, drafts):  # noqa: F811
+    """#137 step 37 (5.A 1.18.0): J1's picture of a frame's field is taken in
+    the frame on its page, with the page's words beside the frame in its
+    text, whatever J1 then answers (not only when it fails)."""
+    from PIL import Image
+
+    out = await run_tt_tests(
+        settings, f"{server.base}/5a/f60-frame-label-beside-it.html", [TestId.T5A]
+    )
+    [q] = [q for q in out.report.open_questions if q.question_id.endswith("-J1")]
+    assert "Mission name" in q.input["text"], q.input
+    run_dir = settings.runs_dir / out.run_id
+    rel = q.input["image_a"].split("/", 3)[-1]
+    img = Image.open(run_dir / rel).convert("RGB")
+    red = sum(1 for p in img.getdata() if p[0] > 170 and p[1] < 60 and p[2] < 70)
+    assert red > 200, red  # the page's red tag beside the frame is in it
+
+
+@pytest.mark.parametrize(
+    ("name", "shown", "first"),
+    [
+        ("f68-select-shows-a-value", "RiceYields.01000_print.jpg", True),
+        ("f69-select-shows-a-prompt", "Choose a file format", True),
+    ],
+)
+async def test_a_drop_down_shows_j1_its_shown_option(
+    name,
+    shown,
+    first,
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 (5.A 1.19.0): J1 is told the option a drop-down shows and
+    whether it is the first, so it can tell a value from a prompt."""
+    asked: list = []
+    await run_tests(
+        settings,
+        f"{server.base}/5a/{name}.html",
+        ["5.A"],
+        {"5.A": {"J1": {"choice": "unsure"}}},
+        asked=asked,
+    )
+    [q] = [q for q in asked if q.test_id is TestId.T5A]
+    field = q.input["field"]
+    assert (field["shown_option"], field["shown_option_is_first"]) == (shown, first)

@@ -1,0 +1,483 @@
+{
+ "5.A-f62-search-box-picture-in-dark-bar": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "Magnifier is the search field's picture"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Magnifier is the search field's picture"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f63-search-box-picture-over-it": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "Magnifier drawn inside the field labels it as a search box; placeholder does not count"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Magnifier drawn inside the field labels it as a search box; placeholder does not count"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f64-search-box-unrelated-picture": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "A picture is drawn in the field's place (picture_inside); graphic whatever it shows"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "A picture is drawn in the field's place (picture_inside); graphic whatever it shows"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.F-f01-native-validation": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please fill out this field.",
+     "reasons": "Browser message anchored to this field and says what is wrong"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a1-f1-J1",
+    "rationale": "Browser message anchored to this field and says what is wrong"
+   },
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please fill out this field.",
+     "reasons": "Each field has its own browser message (recorded per field); this one is for the empty Email field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a1-f2-J1",
+    "rationale": "Each field has its own browser message (recorded per field); this one is for the empty Email field"
+   },
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please enter a part following '@'. 'test@' is incomplete.",
+     "reasons": "Per-field browser message for the email field holding test@"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a2-f2-J1",
+    "rationale": "Per-field browser message for the email field holding test@"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "PASS",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:M6",
+   "a1-f2:M6",
+   "a2-f2:M6",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.F"
+ },
+ "5.F-f13-date-after-max": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please fill out this field.",
+     "reasons": "Browser message anchored to this field and says what is wrong"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a1-f1-J1",
+    "rationale": "Browser message anchored to this field and says what is wrong"
+   },
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Value must be 10/31/2026 or earlier.",
+     "reasons": "Browser message anchored to this field and says what is wrong"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a2-f1-J1",
+    "rationale": "Browser message anchored to this field and says what is wrong"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "PASS",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:M6",
+   "a2-f1:M6",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.F"
+ },
+ "5.F-f16-no-button": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please fill out this field.",
+     "reasons": "Browser message anchored to this field and says what is wrong"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a1-f1-J1",
+    "rationale": "Browser message anchored to this field and says what is wrong"
+   },
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please enter a part following '@'. 'test@' is incomplete.",
+     "reasons": "Browser message anchored to this field and says what is wrong"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a2-f1-J1",
+    "rationale": "Browser message anchored to this field and says what is wrong"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "PASS",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:M6",
+   "a2-f1:M6",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.F"
+ },
+ "5.F-f19-site-search-required": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please fill out this field.",
+     "reasons": "Browser message anchored to this field and says what is wrong"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a1-f1-J1",
+    "rationale": "Browser message anchored to this field and says what is wrong"
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "G1"
+  ],
+  "still_open": [],
+  "tt": "5.F"
+ },
+ "5.F-f25-trap-after-last-field": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Please fill out this field.",
+     "reasons": "Browser message anchored to this field and says what is wrong"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a1-f1-J1",
+    "rationale": "Browser message anchored to this field and says what is wrong"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "PASS",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:M6",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.F"
+ },
+ "5.F-f38-site-search-and-contact-form": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "described",
+     "quote": "Error: Email address is required.",
+     "reasons": "Names the field and says it is required; tied to the field as its description"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.F-a3-f2-J1",
+    "rationale": "Names the field and says it is required; tied to the field as its description"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a3-f2:M7",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.F"
+ },
+ "5.G-f01-native-validation": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Please fill out this field.",
+     "reasons": "Says what is required, so entering a value is the fix"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a1-f1-J1",
+    "rationale": "Says what is required, so entering a value is the fix"
+   },
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Please fill out this field.",
+     "reasons": "Says what is required, so entering a value is the fix"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a1-f2-J1",
+    "rationale": "Says what is required, so entering a value is the fix"
+   },
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Please enter a part following '@'. 'test@' is incomplete.",
+     "reasons": "Says what is missing after the @"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a2-f2-J1",
+    "rationale": "Says what is missing after the @"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "PASS",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:N4",
+   "a1-f2:N4",
+   "a2-f2:N4",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "5.G"
+ },
+ "5.G-f13-date-after-max": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Please fill out this field.",
+     "reasons": "Says what is required, so entering a value is the fix"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a1-f1-J1",
+    "rationale": "Says what is required, so entering a value is the fix"
+   },
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Value must be 10/31/2026 or earlier.",
+     "reasons": "States the allowed date range"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a2-f1-J1",
+    "rationale": "States the allowed date range"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "PASS",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:N4",
+   "a2-f1:N4",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "5.G"
+ },
+ "5.G-f16-no-button": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Please fill out this field.",
+     "reasons": "Says what is required, so entering a value is the fix"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a1-f1-J1",
+    "rationale": "Says what is required, so entering a value is the fix"
+   },
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Please enter a part following '@'. 'test@' is incomplete.",
+     "reasons": "Says what is missing after the @"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a2-f1-J1",
+    "rationale": "Says what is missing after the @"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "PASS",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:N4",
+   "a2-f1:N4",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "5.G"
+ },
+ "5.G-f19-site-search-required": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Please fill out this field.",
+     "reasons": "Says what is required, so entering a value is the fix"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a1-f1-J1",
+    "rationale": "Says what is required, so entering a value is the fix"
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "G1"
+  ],
+  "still_open": [],
+  "tt": "5.G"
+ },
+ "5.G-f25-trap-after-last-field": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Please fill out this field.",
+     "reasons": "Says what is required, so entering a value is the fix"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a1-f1-J1",
+    "rationale": "Says what is required, so entering a value is the fix"
+   }
+  ],
+  "expected": "FAIL",
+  "got": "PASS",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a1-f1:N4",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "5.G"
+ },
+ "5.G-f38-site-search-and-contact-form": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "guides",
+     "quote": "Error: Email address is required.",
+     "reasons": "Says what is required, so entering a value is the fix"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.G-a3-f2-J1",
+    "rationale": "Says what is required, so entering a value is the fix"
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A5",
+   "a3-f2:N4",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "5.G"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "5.B-f71-button-adds-a-field": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "all_descriptive",
+     "elements": [],
+     "reasons": "Visible label 'Email address' on the field; both buttons say what they do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.B-f1-J1",
+    "rationale": "Email field is labelled 'Email address' (visible). 'Add another email address' names what it does; 'Save' states the action of a form-level submit button, not a field label. All clear."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "f1.1:M1",
+   "f1.2:M1",
+   "f1.3:M1",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.B"
+ }
+}

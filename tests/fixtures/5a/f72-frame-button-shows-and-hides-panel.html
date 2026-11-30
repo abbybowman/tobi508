@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><title>Pulsar catalog</title></head><body>
+<h1>Pulsar catalog</h1>
+<div id="slot"></div>
+<script>
+// f70's panel in a frame from another site (round 2's 5144: the viewer is on
+// web.wwtassets.org).
+var f = document.createElement('iframe');
+f.title = 'Pulsar map';
+f.width = 700; f.height = 460;
+f.src = new URL('frames/pulsar-panel.html', location.href).href.replace('127.0.0.1', 'localhost');
+document.getElementById('slot').appendChild(f);
+</script>
+</body></html>

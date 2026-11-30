@@ -210,7 +210,9 @@ async def _place(page: Page, r: Region) -> dict | None:
         return None
     loc = frame.locator(r.content_css).first
     try:
-        await loc.evaluate("(e) => e.scrollIntoView({ block: 'center' })")
+        await loc.evaluate(
+            "(e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })"
+        )
         box = await loc.bounding_box()
     except Exception:
         return None

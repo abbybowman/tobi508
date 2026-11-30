@@ -72,9 +72,11 @@ re-testing): confirm and remove, or remove the mark.
 - **Web components and frames** are read by every reader and decided
   on the same rows (step 8). Not read: a closed shadow root, and a
   frame the recording lacks (PASS and DOES NOT APPLY are held,
-  `frames_missing`). A frame's fields are pictured with the frame
-  opened alone, so the judge does not see text beside the frame on the
-  page (round 2: 5.A and 5.B; step 37, [#137](https://github.com/abbybowman/tobi508/issues/137)).
+  `frames_missing`). A frame's fields are read on the frame opened
+  alone and pictured in place on the page, with the page's words beside
+  the frame added to their nearby text (5.A 1.18.0, #137 step 37). For a
+  frame inside a frame, only the top page's words are added. 4.F's J1 on
+  a frame's pop-up order (round 2 p09) still reads the frame alone.
 - **Content that opens.** Menus, tabs, accordions and filters are opened
   on a fresh load (`reveal.py`; guards RV and RC), and 4.C and 4.E walk
   what opened (`opened.py`, step 6g), 4.D pictures it (4.D 1.13.0,
@@ -232,7 +234,8 @@ re-testing): confirm and remove, or remove the mark.
 - **4.C:** traps past the cap of 60 stops have no budget of their own.
   A page whose controls a frame from another site holds can leave the
   walk short of its press limit on a slow machine (the grid's
-  `frame-other` page in CI, once; 12 runs under load ended normally):
+  `frame-other` page in CI, twice: once more on #137's pull request,
+  2026-11-29, passing alone locally; 12 runs under load ended normally):
   NEEDS REVIEW, not wrong. A menu whose controls the Tab key does not
   reach, or that could not be opened, is NEEDS REVIEW (as in 4.E and
   5.D).
@@ -298,7 +301,10 @@ re-testing): confirm and remove, or remove the mark.
 ## 5.A to 5.H: forms
 
 - **5.A to 5.C:** how often nearby text sends a field to J1 is not
-  measured on real pages.
+  measured on real pages 5.C's J1 counts a control's own content (a
+  card button's date or time zone) as content, not a cue (5.C 1.18.0,
+  #137 step 35c); a name that leaves out content that is also the only
+  cue (a date shown inside a date picker's own button) is then complete.
 - **5.B:** icon-only buttons are left out (pass L has no picture of
   buttons); a field whose only label is an icon button beside it is
   judged by that picture, one whose only cue is its own button's words
@@ -311,12 +317,34 @@ re-testing): confirm and remove, or remove the mark.
   rest of the page every control is still one group, so a button there
   joins every field there. A dropdown made of a menu button (SDE home's
   "All" category, which the key judges) is never an item. The judge
-  is often unsure, so many cells wait for a person.
-- **5.D:** after a retry, a submission that navigates away reads as
-  navigation (only the wording differs); a jump forward past a field
-  after Tab-away is not detected; on a filter whose request the
-  recording lacks, focus landing on the field's own label reads as a
-  move (round 3's blog: a false FAIL; step 35b, [#137](https://github.com/abbybowman/tobi508/issues/137)). `FIELD_MAX` (40) and
+  is often unsure, so many cells wait for a person. A button with no
+  show/hide marker in its code is left out when a press
+  shows it only shows and hides content (5.B 1.17.0; round 2's 5144):
+  at most 6 buttons a page are pressed, `<input>` submit and reset
+  buttons never, and one not tried is judged by its words. A drop-down
+  whose only cue is a first option that is a prompt ("Choose a file
+  format") is unsure, so a person decides (5.A 1.19.0). A checkbox or radio
+  button the page's style hides is read from its shown label (5.A
+  1.18.0, #137 step 35d); a file field drawn as a button is not. J1's
+  `seen` saying an item is not in the picture holds the answer for a
+  person (M5): a word match on `seen`, so an answer that says so in other
+  words is not caught, and one that mentions something else not shown
+  ("no error message visible") is held too. 5.A's and 5.C's J1 have no
+  such check.
+- **5.D:** a navigation sends the form when it is a POST or a GET to a
+  form's own address carrying one of its fields (5.D 1.15.0, #137); a
+  script that sends the fields somewhere else reads as navigation (the
+  outcome is the same). A jump forward past a field
+  after Tab-away is not detected. A field whose request the recording
+  lacks (a filter that asks the server for its list) is left for a
+  person (M16, 5.D 1.15.0, #137 step 35b): the replay cannot show what
+  the answer would have done, so round 3's blog filters are NEEDS
+  REVIEW, not PASS. Only same-host fetch and XHR requests count; one to
+  another host is not read. "The same field drawn again" is a field of
+  the same kind and name in the same frame, so focus moved to another
+  field with the same name reads as no move. Focus lost to the page
+  after a redraw is left for a person when J2 says content only (M17;
+  round 2's SVS filters). `FIELD_MAX` (40) and
   `FIELD_SECONDS` (1.1 s) are not calibrated on real pages. Fields
   inside a menu or section that opens are filled (pass FO, 5.D 1.13.0,
   #135); what 4.C's walk did not reach there still leaves it NEEDS
@@ -325,16 +353,25 @@ re-testing): confirm and remove, or remove the mark.
   content only past the content's end is not filled. Round 3 has no
   field inside opened content, so pass FO is shown on fixtures only
   (f25 to f28).
-- **5.F and 5.G:** the browser's own error messages are left for a
-  person (5.F 1.13.0, 5.G 1.11.0): the browser shows one field's message
-  at a time and its words differ by browser, so a form checked only that
-  way is NEEDS REVIEW until Abby decides whether TT 5.F fails it. Text
+- **5.F and 5.G:** the browser's own error messages are judged by their
+  words, as the browser the test ran in shows them (5.F 1.18.0, 5.G
+  1.13.0, #137): Chromium's are read; another browser or version can word
+  them otherwise, and only a run in it reads those. The browser shows one
+  field's message at a time, so only the first field in error of each
+  attempt gets one. A site search with filters beside its box is DOES NOT
+  APPLY only when the page marks the form as a search (round 3's blog
+  filters, posting to `/blog`, stay NEEDS REVIEW). Text
   with no word (two letters in a row) is not a message (5.F 1.14.0, 5.G
   1.12.0), so a one-character message in Chinese or Japanese is left
   for a person. `time`, `datetime-local`, `month` and `week` fields are
   left as loaded in attempt 2. Error handling done on the server cannot
   be replayed from a recording: a form that is sent is NEEDS REVIEW, as
   is a change that cannot be read as an error.
+- **5.A:** a picture drawn inside a field (its background, or an image
+  over its box) sends the field to J1 (5.A 1.18.0, #137 step 29); a
+  picture beside the field but outside its box is read as a nearby
+  picture, as before. A button that opens one field is not counted as its
+  label (no page has needed it yet; Abby, 2026-11-29).
 - **5.F to 5.H:** a form that is only a button (M-02). **⚑ Check:** the
   review marks M-02 fixed in part B (guard CN holds it at NEEDS
   REVIEW), so this may now only be "not tested", not "not seen".

@@ -10,7 +10,7 @@ prompt `round1-v1`, round 3's 10 frozen pages. A and B ran as 5 groups of 2 page
 
 | Run | Cells | Agree | Unsafe (PASS/DNA, key Fail) | FAIL/DNA, key Pass | Other | Left for a person |
 | --- | --- | --- | --- | --- | --- | --- |
-| round 3 blind (reference) | 220 | 118 | 3 | 28 | 0 | 71 |
+| round 3 blind (reference) | 220 | 119 | 2 | 28 | 0 | 71 |
 | A run 1 | 220 | 136 | 0 | 7 | 0 | 77 |
 | A run 2 | 220 | 135 | 0 | 8 | 0 | 77 |
 | A run 3 | 220 | 136 | 0 | 7 | 0 | 77 |
