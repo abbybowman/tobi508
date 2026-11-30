@@ -109,12 +109,28 @@ class Walked(BaseModel):
         which opens 5 s after load, takes focus and keeps Tab inside it).
         The walk then read the pop-up, not what opened. The first such stop's
         path, or None. A dialog already open at the start (`modal`) is the
-        page's state, not a diversion (4.F fixture F16)."""
-        if self.modal:
-            return None
-        inside = set(self.opened) | {stop_key(k) for k in self.source_all}
+        page's state, not a diversion (4.F fixture F16), unless it took
+        focus itself before the first Tab (4.F 1.21.0, F52)."""
+        return self.diverted_from(None)
+
+    def diverted_from(self, inside: set[str] | None) -> str | None:
+        """`diverted`, against a given set of what opened (stop keys) when
+        the reader knows it better: 4.F's region a trigger names
+        (aria-controls), since a pop-up that shows itself while the menu
+        opens is among what the opening showed (4.F 1.21.0; round 1's
+        Artemis III rerun: 17 opened elements, the menu's 12 and the
+        slide-in's 5). None: what this walk counts as opened."""
+        if inside is None:
+            inside = set(self.opened) | {stop_key(k) for k in self.source_all}
+        # Focus already in a dialog outside what opened before the first Tab:
+        # the dialog took focus itself (4.F 1.21.0; F52, round 1's Artemis
+        # III rerun), open as the walk began or not.
         if self.start_dialog and self.start and self.start not in inside:
             return self.start
+        # A dialog open as the walk began that Tab walks into is the page's
+        # order (F16: an overlay between a menu button and its menu).
+        if self.modal:
+            return None
         for x in [*self.steps, *self.onward]:
             st = x.stop
             if st.kind == "element" and st.modal and st.path_key not in inside:

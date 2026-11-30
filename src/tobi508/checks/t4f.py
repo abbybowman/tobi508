@@ -131,7 +131,10 @@ J1_RUBRIC = (
     "sense; focus jumping back and forth between unrelated areas; a menu's or "
     "dialog's content reached far from its trigger; a positive tabindex "
     "sending focus to an unrelated place first. preserves: columns read one "
-    "after another; a grid of cards, or columns of footer links, read row by "
+    "after another, each from top to bottom, so focus goes from the bottom of "
+    "one column up to the top of the next, even when a column is shorter than "
+    "the others (a footer column of two links, then the first link of the next "
+    "column); a grid of cards, or columns of footer links, read row by "
     "row with each card's or item's parts together (its image link, then its "
     "title link); tiles in a row or a slider reached from right to left or "
     "left to right when each tile is independent and its own parts stay "
@@ -152,6 +155,11 @@ J1_RUBRIC = (
     "focus goes next or get to the item they want, so the order does not let "
     "them use the group: does_not_preserve, or unsure when the image does not "
     "show the items clearly. "
+    "An embedded media player's controls are part of the page's order and are "
+    "judged like the rest; when the only doubt is the order of a player's own "
+    "controls among themselves (a big Play button first, then the controls "
+    "along its edges: its title, channel, Share), careful testers can differ: "
+    "answer unsure. "
     "does_not_matter: independent items whose order cannot change meaning, "
     "such as a row of social media icons (never a group S7 names). unsure: whenever the evidence does "
     "not settle it (the image does not show the numbered elements the signals "
@@ -686,10 +694,12 @@ async def _reveal_shared(ctx: RunContext, st: State4F) -> None:
                 "next_tab_is_inside": next_inside,
             },
         )
-        if w.diverted:
+        if w.diverted_from(inside):
             # 1.19.0: Tab went into a pop-up that opened by itself during the
             # walk, not one the opening showed (opened.py `diverted`): the
             # walk read the pop-up, so its order is not the trigger's (M1).
+            # 1.21.0: measured against what 4.F counts as revealed (the
+            # region the trigger names, when it names one).
             inst.unreliable = True
             inst.detail["diverted_by_popup"] = True
         if not moved_in and not next_inside:
@@ -1248,6 +1258,20 @@ def apply_answers(st: State4F, report) -> None:
 
 # ── Rules ────────────────────────────────────────────────────────────────────
 
+
+def _j1(i: Inst4F, choice: str) -> bool:
+    """J1 answered `choice`, and, when a model answered, with reasons that do
+    not hedge (1.20.0; 4.A's Terms, hedged reasons): round 1's Artemis III,
+    "does not preserve" with "The order is confusing, but I am not certain".
+    A person's answer is theirs as given."""
+    from tobi508.judgment import hedged
+
+    j = i.j1 or {}
+    if j.get("choice") != choice:
+        return False
+    return j.get("decided_by") == "human" or not hedged(j.get("reasons"))
+
+
 APPLICABILITY = [
     Row(
         "A1",
@@ -1291,19 +1315,19 @@ INSTANCE_ROWS = [
     # M5: signals, so J1 decides (M6-M9).
     Row(
         "M6",
-        lambda i: (i.j1 or {}).get("choice") == "does_not_preserve",
+        lambda i: _j1(i, "does_not_preserve"),
         Outcome.FAIL,
         "p. 23 ER 1-2",
     ),
     Row(
         "M7",
-        lambda i: (i.j1 or {}).get("choice") == "preserves",
+        lambda i: _j1(i, "preserves"),
         Outcome.PASS,
         "p. 23 ER 1-2",
     ),
     Row(
         "M8",
-        lambda i: (i.j1 or {}).get("choice") == "does_not_matter",
+        lambda i: _j1(i, "does_not_matter"),
         Outcome.DNA,
         "p. 23 Note 2",
     ),
