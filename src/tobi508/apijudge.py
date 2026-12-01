@@ -110,6 +110,7 @@ class CallResult:
     seconds: float = 0.0
     usage: dict[str, int] = field(default_factory=dict)
     model_reported: str = ""
+    tool_choice: str = ""  # Messages route: "tool" (forced) or "auto"
 
 
 @dataclass
@@ -286,11 +287,18 @@ class ClaudeCli:
         return res
 
 
-def _http_error(e: urllib.error.HTTPError) -> str:
+class ModelApiError(RuntimeError):
+    def __init__(self, text: str, code: int, message: str):
+        super().__init__(text)
+        self.code, self.message = code, message
+
+
+def _http_error(e: urllib.error.HTTPError) -> ModelApiError:
     """The status and the API's error type (a fixed word such as
     invalid_request_error) for the run's log. The message can echo the
     request, which holds page text, so it goes only to the server's own log
-    (`podman logs`), never to the run or its caller (#162)."""
+    (`podman logs`) and to the fallback test in `call`, never to the run or
+    its caller (#162)."""
     kind, message = "", ""
     try:
         err = json.loads(e.read() or b"{}").get("error") or {}
@@ -302,7 +310,8 @@ def _http_error(e: urllib.error.HTTPError) -> str:
         pass
     if message:
         _log.warning("model API HTTP %s %s: %s", e.code, kind, message)
-    return f"HTTP {e.code} from the model API" + (f" ({kind})" if kind else "")
+    text = f"HTTP {e.code} from the model API" + (f" ({kind})" if kind else "")
+    return ModelApiError(text, e.code, message)
 
 
 class AnthropicMessages:
@@ -321,6 +330,7 @@ class AnthropicMessages:
     ):
         self.base, self._key, self.model = base.rstrip("/"), key, model
         self.auth_header, self.timeout_s = auth_header, timeout_s
+        self.tool_choice = "tool"
 
     def _post(self, body: dict[str, Any]) -> dict[str, Any]:
         req = urllib.request.Request(
@@ -336,33 +346,34 @@ class AnthropicMessages:
             with urllib.request.urlopen(req, timeout=self.timeout_s) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
-            raise RuntimeError(_http_error(e)) from None
+            raise _http_error(e) from None
 
     async def call(self, system, blocks, pictures, schema) -> CallResult:
-        body = {
-            "model": self.model,
-            "max_tokens": 8192,
-            "temperature": 0,
-            "system": system,
-            "messages": [{"role": "user", "content": _content(blocks, pictures)}],
-            "tools": [
-                {
-                    "name": "answer",
-                    "description": "Give the answer to every question.",
-                    "input_schema": schema,
-                }
-            ],
-            "tool_choice": {"type": "tool", "name": "answer"},
-        }
         t0 = time.monotonic()
         try:
-            raw = await asyncio.to_thread(self._post, body)
-        except Exception as exc:
-            return CallResult(
-                ok=False,
-                error=type(exc).__name__ + ": " + str(exc)[:120],
-                seconds=round(time.monotonic() - t0, 1),
+            raw = await asyncio.to_thread(
+                self._post, self._body(system, blocks, pictures, schema)
             )
+        except ModelApiError as exc:
+            # Some gateways' models refuse a forced tool call (VAST's
+            # claude-sonnet-5-5-gov, #162). Ask again letting the model choose,
+            # and keep that for the rest of the run; a reply in text instead
+            # of the tool call leaves its questions open.
+            if not (
+                self.tool_choice == "tool"
+                and exc.code == 400
+                and "tool_choice" in exc.message
+            ):
+                return self._failed(exc, t0)
+            self.tool_choice = "auto"
+            try:
+                raw = await asyncio.to_thread(
+                    self._post, self._body(system, blocks, pictures, schema)
+                )
+            except Exception as exc2:
+                return self._failed(exc2, t0)
+        except Exception as exc:
+            return self._failed(exc, t0)
         got = next(
             (
                 b.get("input")
@@ -380,7 +391,37 @@ class AnthropicMessages:
                 k: v for k, v in (raw.get("usage") or {}).items() if isinstance(v, int)
             },
             model_reported=str(raw.get("model") or ""),
+            tool_choice=self.tool_choice,
         )
+
+    def _failed(self, exc: Exception, t0: float) -> CallResult:
+        return CallResult(
+            ok=False,
+            error=type(exc).__name__ + ": " + str(exc)[:120],
+            seconds=round(time.monotonic() - t0, 1),
+            tool_choice=self.tool_choice,
+        )
+
+    def _body(self, system, blocks, pictures, schema) -> dict[str, Any]:
+        if self.tool_choice == "tool":
+            choice = {"type": "tool", "name": "answer"}
+        else:
+            choice = {"type": "auto"}
+        return {
+            "model": self.model,
+            "max_tokens": 8192,
+            "temperature": 0,
+            "system": system,
+            "messages": [{"role": "user", "content": _content(blocks, pictures)}],
+            "tools": [
+                {
+                    "name": "answer",
+                    "description": "Give the answer to every question.",
+                    "input_schema": schema,
+                }
+            ],
+            "tool_choice": choice,
+        }
 
 
 def connection_for(settings: Any) -> Connection:
@@ -726,6 +767,7 @@ class Stats:
     cache_creation_input_tokens: int = 0
     seconds_in_calls: float = 0.0
     models_reported: set[str] = field(default_factory=set)
+    tool_choices: set[str] = field(default_factory=set)
 
     def add_call(self, r: CallResult) -> None:
         self.calls += 1
@@ -739,6 +781,8 @@ class Stats:
             setattr(self, k, getattr(self, k) + int(r.usage.get(k) or 0))
         if r.model_reported:
             self.models_reported.add(r.model_reported)
+        if r.tool_choice:
+            self.tool_choices.add(r.tool_choice)
 
 
 async def _call(
@@ -907,6 +951,7 @@ def judge_record(settings: Any, stats: Stats | None) -> dict[str, Any]:
     if stats is not None:
         rec |= {
             "models_reported": sorted(stats.models_reported),
+            "tool_choices": sorted(stats.tool_choices),
             "requests": stats.requests,
             "calls": stats.calls,
             "failed_calls": stats.failed_calls,
