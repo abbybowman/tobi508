@@ -244,7 +244,9 @@ report out of the agent's context.
   fails is listed, and one the user declines can be dismissed (G-06,
   G-07).
 - The rest of bundle 7 as planned: the run index, answers kept by
-  content hash and spec version, retention, the disk check.
+  content hash and spec version, retention, the disk check. The results
+  service (2026-11-30, [plan](2026-11-30-results-service.md)) keys the
+  store by domain and page as well as by run.
 
 **The surface an agent sees.**
 
