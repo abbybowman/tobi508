@@ -555,6 +555,58 @@ async def test_the_key_never_appears_in_a_report_a_log_or_an_error(
     assert isinstance(res, CallResult)
 
 
+async def test_a_model_that_refuses_a_forced_tool_call_is_asked_with_auto(
+    monkeypatch,
+):
+    """#162: VAST's gateway answered every forced tool call with a 400. The
+    same request is sent again with tool_choice auto, and auto is kept for the
+    rest of the run; any other 400 is not sent again."""
+    import urllib.error
+    import urllib.request
+
+    sent: list[dict] = []
+
+    def gateway(req, timeout=None):
+        body = json.loads(req.data)
+        sent.append(body)
+        if body["tool_choice"]["type"] == "tool" or body["model"] == "bad":
+            msg = (
+                'tool_choice: type "tool" and "any" are not supported for this model.'
+                if body["model"] != "bad"
+                else "model: not found"
+            )
+            err = {"error": {"type": "invalid_request_error", "message": msg}}
+            raise urllib.error.HTTPError(
+                req.full_url,
+                400,
+                "Bad Request",
+                {},
+                io.BytesIO(json.dumps(err).encode()),
+            )
+        reply = {"content": [{"type": "tool_use", "name": "answer", "input": {"a": 1}}]}
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", gateway)
+    conn = apijudge.AnthropicMessages("https://g.invalid", "k", "m")
+    first = await conn.call("s", [Block("x")], [], {"type": "object"})
+    assert first.ok and first.structured == {"a": 1} and first.tool_choice == "auto"
+    assert [b["tool_choice"]["type"] for b in sent] == ["tool", "auto"]
+    assert sent[0] | {"tool_choice": None} == sent[1] | {"tool_choice": None}
+    second = await conn.call("s", [Block("y")], [], {"type": "object"})
+    assert second.ok and [b["tool_choice"]["type"] for b in sent[2:]] == ["auto"]
+
+    sent.clear()
+    other = apijudge.AnthropicMessages("https://g.invalid", "k", "bad")
+    res = await other.call("s", [Block("x")], [], {"type": "object"})
+    assert not res.ok and "HTTP 400" in res.error and len(sent) == 1
+    assert "not found" not in res.error  # the message stays in the server log
+
+    stats = Stats()
+    for r in (first, second):
+        stats.add_call(r)
+    assert stats.tool_choices == {"auto"}
+
+
 async def test_judging_does_not_hold_a_browser_slot(settings, server, monkeypatch):
     """B-04: with one browser slot, a run being judged has given its slot
     back, so a queued run can start meanwhile."""
