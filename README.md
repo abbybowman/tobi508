@@ -62,19 +62,19 @@ Counts and the run each comes from: [evals/STATUS.md](evals/STATUS.md). A test m
 | --- | --- | --- | --- | --- |
 | 2.A | Audio control | [1.4.2](https://www.w3.org/TR/WCAG20/#visual-audio-contrast-dis-audio) | [1.2.0](specs/rules/2a-audio-control.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 2.B | Blinking moving scrolling | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.5.0](specs/rules/2b-blinking-moving-scrolling.md) | ✅ agrees with a tester; see known wrong outcomes below |
-| 2.C | Auto updating | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.2.0](specs/rules/2c-auto-updating.md) | ✅ agrees with a tester; see known wrong outcomes below |
-| 2.D | Change notify auto | [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.3.0](specs/rules/2d-change-notify-auto.md) | ✅ agrees with a tester |
+| 2.C | Auto updating | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.2.0](specs/rules/2c-auto-updating.md) | ⚠️ mostly left for a person; see known wrong outcomes below |
+| 2.D | Change notify auto | [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.3.0](specs/rules/2d-change-notify-auto.md) | ⚠️ mostly left for a person |
 | 3.A | Flashing | [2.3.1](https://www.w3.org/TR/WCAG20/#seizure-does-not-violate) | [1.4.0](specs/rules/3a-flashing.md) | ✅ agrees with a tester; see known wrong outcomes below |
-| 4.A | Keyboard access | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.24.0](specs/rules/4a-keyboard-access.md) | ⚠️ often fails pages a tester passes |
+| 4.A | Keyboard access | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.24.0](specs/rules/4a-keyboard-access.md) | ✅ agrees with a tester |
 | 4.B | No keystroke timing | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.4.0](specs/rules/4b-no-keystroke-timing.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 4.C | No keyboard trap | [2.1.2](https://www.w3.org/TR/WCAG20/#keyboard-operation-trapping) | [1.21.0](specs/rules/4c-no-keyboard-trap.md) | ✅ agrees with a tester |
 | 4.D | Focus visible | [2.4.7](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-focus-visible) | [1.14.0](specs/rules/4d-focus-visible.md) | ⚠️ mostly left for a person |
 | 4.E | On focus | [3.2.1](https://www.w3.org/TR/WCAG20/#consistent-behavior-receive-focus) | [1.11.0](specs/rules/4e-on-focus.md) | ✅ agrees with a tester |
 | 4.F | Focus order meaning | [2.4.3](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-focus-order) | [1.21.0](specs/rules/4f-focus-order-meaning.md) | ✅ agrees with a tester |
 | 5.A | Label provided | [3.3.2](https://www.w3.org/TR/WCAG20/#minimize-error-cues) | [1.19.0](specs/rules/5a-label-provided.md) | ✅ agrees with a tester |
-| 5.B | Label descriptive | [2.4.6](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-descriptive) | [1.17.0](specs/rules/5b-label-descriptive.md) | ⚠️ often fails pages a tester passes |
+| 5.B | Label descriptive | [2.4.6](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-descriptive) | [1.17.0](specs/rules/5b-label-descriptive.md) | ⚠️ mostly left for a person |
 | 5.C | Programmatic label | [1.3.1](https://www.w3.org/TR/WCAG20/#content-structure-separation-programmatic), [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.18.0](specs/rules/5c-programmatic-label.md) | ✅ agrees with a tester |
-| 5.D | On input | [3.2.2](https://www.w3.org/TR/WCAG20/#consistent-behavior-unpredictable-change) | [1.15.0](specs/rules/5d-on-input.md) | ⚠️ often fails pages a tester passes |
+| 5.D | On input | [3.2.2](https://www.w3.org/TR/WCAG20/#consistent-behavior-unpredictable-change) | [1.15.0](specs/rules/5d-on-input.md) | ⚠️ mostly left for a person |
 | 5.F | Error identification | [3.3.1](https://www.w3.org/TR/WCAG20/#minimize-error-identified) | [1.18.0](specs/rules/5f-error-identification.md) | ⚠️ mostly left for a person |
 | 5.G | Error suggestion | [3.3.3](https://www.w3.org/TR/WCAG20/#minimize-error-suggestions) | [1.13.0](specs/rules/5g-error-suggestion.md) | ⚠️ mostly left for a person |
 | 5.H | Error prevention | [3.3.4](https://www.w3.org/TR/WCAG20/#minimize-error-reversible) | [1.11.0](specs/rules/5h-error-prevention.md) | ✅ agrees with a tester; see known wrong outcomes below |
