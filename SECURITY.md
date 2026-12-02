@@ -179,6 +179,42 @@ Sign-in and per-user separation of runs are built
 
 ## Known gaps
 
+- **Chromium runs without its own sandbox, everywhere** (found
+  2026-11-30, #142). TOBI never passes `--no-sandbox` itself, but
+  Playwright adds it to every Chromium launch unless the launch sets
+  `chromium_sandbox=True`, and `browser.launch_browser` does not. The
+  check in Playwright's driver is `if (options.chromiumSandbox !== true)
+  chromeArguments.push("--no-sandbox")`, with no test of the user, the
+  operating system or the channel (read in 1.63.0 and 1.65.2). So the
+  headless shell, full Chromium and a tester's installed Chrome
+  (`BROWSER_CHANNEL=chrome`, Windows included) all run with it. Without
+  the sandbox, a bug in Chromium's renderer that a page exploits runs
+  with the server's own rights (its run folders, its environment's
+  secrets, the egress proxy's port) instead of inside a locked-down
+  process. What keeps the risk down today: the browser only shows
+  recordings and allowlisted `.gov` and `.mil` pages, the egress proxy
+  checks every connection, and the image runs as uid 1000 with every
+  capability dropped. Where it runs:
+  - *A Claude Code cloud container*: as root (uid 0). Verified
+    (2026-11-30, a script that launches each browser and reads `ps`): the
+    browser and its renderers carry `--no-sandbox`, and a launch with
+    `chromium_sandbox=True` fails at once, since Chromium refuses its
+    sandbox as root.
+  - *The image* (`Dockerfile`, uid 1000) *and VAST*
+    (`deploy/vast/tobi508.yaml`: `runAsNonRoot`, uid 1000,
+    `seccompProfile: RuntimeDefault`, `allowPrivilegeEscalation: false`,
+    all capabilities dropped): `--no-sandbox` on every launch, from the
+    driver code above (verified by reading it; not run in the image,
+    which needs a Docker daemon this container lacks). Assumed, not
+    checked: that turning the sandbox on there fails too, because the
+    runtime's default seccomp profile refuses the user namespaces
+    Chromium's sandbox needs, and `no_new_privs` stops the setuid helper.
+  - *A tester's own machine* (Windows, installed Chrome): `--no-sandbox`
+    from the same code. Assumed: the sandbox would start there with no
+    other change, since Chrome on Windows sandboxes without special
+    rights.
+  Not changed: turning it on is a launch-flag change, and in the image it
+  may need a seccomp profile on VAST. Tracked in #174 (testers' machines first, then the image, then VAST if needed).
 - In headed Chrome 156 on Windows, two egress tests do not exercise the
   guard (Chrome never sends the requests they check). Nothing leaked, and
   the default headless run exercises it (`docs/ROADMAP.md`).

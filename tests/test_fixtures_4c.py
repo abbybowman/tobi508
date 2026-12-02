@@ -377,15 +377,45 @@ async def test_f09_exit_key_in_comment_only(open_fixture, name, frees, text_visi
     assert visible == (1 if text_visible else 0)
 
 
+# Where the next Tab starts after Escape closes a modal <dialog> is the
+# browser's choice (its sequential focus navigation starting point), and
+# Chrome changed it in 157 (#142). Each entry: the first Chrome major
+# version it holds for, and the first two Tabs after Escape on f10.
+F10_AFTER_ESCAPE = [
+    # Chrome 153 (Linux, Playwright 1.63.0) and 156 (Windows, installed,
+    # headed): from the top of the page.
+    (0, ["open", "behind-link"]),
+    # Chrome 157 and 158 (the cloud container's) and 159 (Playwright
+    # 1.65.2): from the dialog's place, the end of the page, so the first
+    # Tab leaves the page and the second wraps to its top.
+    (157, ["OUT", "open"]),
+]
+
+
+def f10_expected(browser_version: str) -> list[str]:
+    major = int(browser_version.split(".")[0])
+    return [seq for since, seq in F10_AFTER_ESCAPE if major >= since][-1]
+
+
 async def test_f10_native_dialog_escape_closes(open_fixture):
     page = await open_fixture("f10-native-dialog")
+    dialog = {"name", "save", "close"}
     assert await page.evaluate("document.getElementById('dlg').open")
     seq = await keys(page, "Tab", 8)
-    assert set(seq) <= {"name", "save", "close", "OUT"}
-    assert {"name", "save", "close"} <= set(seq)
+    assert set(seq) <= dialog | {"OUT"}
+    assert dialog <= set(seq)
     await page.keyboard.press("Escape")
     assert not await page.evaluate("document.getElementById('dlg').open")
-    assert await keys(page, "Tab", 2) == ["open", "behind-link"]
+    after = await keys(page, "Tab", 2)
+    # The rule 4.C relies on, on every browser (M3, "Escape then Tab
+    # exits"): the first Tab after Escape lands outside the dialog (a stop
+    # behind it, or out of the page), and Tab then reaches the page behind
+    # it, never the dialog again.
+    assert after[0] not in dialog
+    assert not set(after) & dialog
+    assert set(after) & {"open", "behind-link"}
+    # The browser fact: which order this Chrome gives.
+    assert after == f10_expected(page.context.browser.version)
 
 
 async def test_f11_aria_modal_close_by_enter_escape_ignored(open_fixture):

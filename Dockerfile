@@ -20,8 +20,10 @@ WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --group dev --no-install-project
 
-# Chromium and the system libraries it needs.
-RUN uv run --no-sync playwright install --with-deps chromium \
+# Chromium and the system libraries it needs. Playwright's driver runs its own
+# Node.js, which since 1.65.1 needs libatomic1 (not in the slim image).
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && uv run --no-sync playwright install --with-deps chromium \
     && rm -rf /var/lib/apt/lists/*
 
 COPY . .
