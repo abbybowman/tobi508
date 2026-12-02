@@ -157,6 +157,10 @@ certified Trusted Tester results; a development site, one repeat.
 - **Not verified here:** repeats; 9.A-9.C beside the other tests in one
   full run (the cap changes no other test's read).
 
+## Gate 2026-11-30-142: Chrome 153 vs 159 on all three rounds (#142)
+
+Every built test, judge off, open questions to fresh Sonnet agents; on Chrome 159 all 822 answered. No cell on either browser is a PASS or DOES NOT APPLY where a key fails. Rules-only, 10 cells moved between browsers; 3 runs each sort 8 as the browser (all to NEEDS REVIEW: 2.C/2.D on three svs pages, where a CSS fade is caught by the clock check; 2.B/3.A on nasa.gov/careers) and 2 as timing. The 159 side's scores are the README status table's source (`evals/judging/gate-2026-11-30-142/`). Cost: about 6 hours of scans and 174 packet agents (about 17M Sonnet tokens).
+
 ## Gate 2026-11-28-135h: #135's rerun of every test on all three rounds' frozen pages
 
 The branch at `42d842d` (H-08, S7, 4.C and 4.E's onward Tabs); all 22 of

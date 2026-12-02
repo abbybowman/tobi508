@@ -61,6 +61,7 @@ Each needs a small test in headed Chrome on Windows through Playwright before th
 | V13 | Arrow keys on a native select on Windows: change value without opening, and fire change events | P4 |
 | V14 | Recording focus and blur events with targets and times across frames and shadow roots, injected before page scripts run. Top-frame log tested (`tests/test_traverse.py`); frames and shadow roots still to test | Settle rule, F35 |
 | V15 | Whether script focus() pulls keyboard focus back from the browser UI (toolbar) in headed Chrome. Linux test passes: it does, so d2f5325f cycles both ways | OUT detection, d2f5325f, 0ec0e93e |
+| V16 | Where the next Tab starts after Escape closes a modal `<dialog>`. Checked (Linux, 2026-11-30, #142): Chrome 153 (and 156, Windows Run B) starts from the top of the page; Chrome 157, 158 and 159 start from the dialog's place, so the first Tab leaves the page. Either way that Tab lands outside the dialog, so M3's "Escape then Tab exits" holds and f10 stays PASS. `tests/test_fixtures_4c.py::test_f10_native_dialog_escape_closes` asserts the rule on every version and names the order per version | M3, modal exception |
 
 <a id="4d"></a>
 

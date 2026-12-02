@@ -212,6 +212,33 @@ script failed (without it: 13 scripts refused, W4). A recording made in a
 new environment must have its CSS and scripts at status 200; the freeze
 calls a page whose CSS, fonts and scripts mostly failed suspect.
 
+## A cloud container: run on Playwright's own browser, not the preinstalled one (2026-11-30, #142)
+
+**Problem.** The Claude Code cloud container ships a Chromium under
+`/opt/pw-browsers` (`PLAYWRIGHT_BROWSERS_PATH`) whose folder name is the
+one an older Playwright looks for (`chromium-1243`, Playwright 1.63.0),
+but whose build is newer: Chrome 157 on 2026-11-26, 158.0.8127.36 on
+2026-11-30. On 1.63.0 the tests ran on it without a word, so a run there
+was not on the pinned browser (principle 4), and 4.C's f10 failed on it
+(#142). On 1.65.2, which looks for `chromium-1255`, Playwright does not
+find it at all.
+
+**What we do.** Install the pinned Playwright's own browser into a
+scratch folder and point every command at it:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=<scratch>/pw uv run playwright install chromium chromium-headless-shell
+PLAYWRIGHT_BROWSERS_PATH=<scratch>/pw uv run pytest -n 6
+```
+
+To compare two pins, keep a `git worktree` of `main` with its own `uv
+sync` and its own browser folder. Check what ran: a report's
+`versions.browser`, or `browser.version` from a one-line launch.
+
+**How we know.** 2026-11-30: 1.63.0 installed 153.0.8010.12 and 1.65.2
+installed 159.0.8154.6 (Chrome for Testing), each in its own folder; the
+full suite ran on each (`docs/how-to/upgrade-the-browser.md`).
+
 ## A cloud container: long jobs die while the session is idle (2026-11-19)
 
 A background command in an agent session also has its own time limit (30
