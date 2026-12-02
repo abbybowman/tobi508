@@ -3,7 +3,9 @@
 TOBI drives the Chromium build that its exact Playwright pin ships. A new
 Playwright release brings a new Chromium, and with it Chrome's security
 fixes, so the pin moves once a month (the roadmap's "Browser upgrade"
-row), not once a year. Each upgrade is one issue, one branch and one
+row), not once a year. Dependabot opens the pull request each month
+(`.github/dependabot.yml`, Playwright only, labelled "browser upgrade");
+its CI runs the suite and builds the image, and the steps below finish it. Each upgrade is one issue, one branch and one
 draft pull request. The first one, 1.63.0 to 1.65.2 (Chrome 153 to 159),
 is [#142](https://github.com/abbybowman/tobi508/issues/142).
 

@@ -1,0 +1,23 @@
+# Dependabot version updates (#142). Once a month it opens a pull request
+# that moves Playwright, and with it the Chromium TOBI tests in, to the latest
+# release; the pull request runs the full suite and the container image build.
+# Before merging, follow docs/how-to/upgrade-the-browser.md (release notes, the
+# suite on both browsers, the three rounds' rerun, Abby's approval).
+#
+# Security updates are separate: GitHub's Dependabot security updates (a
+# repository setting) open pull requests as soon as an advisory names a locked
+# package. Chrome's own security fixes are not filed against the playwright
+# package, so they arrive through this monthly update, or a bump by hand.
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    allow:
+      - dependency-name: "playwright"
+    open-pull-requests-limit: 1
+    labels:
+      - "browser upgrade"
+    commit-message:
+      prefix: "Browser upgrade"
