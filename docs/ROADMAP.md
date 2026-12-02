@@ -81,9 +81,10 @@ and [the pivot plan](plans/2026-11-07-server-judge-pivot.md).
 | Unsure says what would settle it | 42 | Every "unsure" judge answer says what would settle it (a picture the question lacks, a clause of the rubric, a value the input does not give), so each one is a to-do for the evidence, not a dead end. Why: in the 2026-11-19 compare the judge was unsure 69 times where the calling agent answered, and its reasons were mostly missing pictures (5.A, 5.B, 5.C, 4.F) or the page's markup against the picture (4.E); `docs/solutions/server-judge.md`, "Why the judge is unsure more often". A new field in the answer, no change to any outcome rule; run the judge eval (`evals/`) after the change, and compare the unsure answers' new field against the missing pictures |
 | Coverage | 14, 14b, 14c | Every reading reports what it covered (14); a click past a trap's stops reach 4.D and 4.E (14b); 4.A, 4.B and 4.F past a forward trap (14c) |
 | Meaning to the judge | 16 | 5.H's, 4.B's and 2.x's word lists become questions |
-| Live status page | 41 | A read-only page on the server, open without sign-in, showing each run it holds as it goes (page, tests, progress) and, when done, its outcomes, with its pre-SCRT file opened in the viewer; a link to it in the tool's results. Runs the server still holds only; the lasting store is 17. Touches no test or spec, so it can run beside the rows above. Not the demo's live log (`/live`, #123: a token-gated log of every call's payload, off by default); build on its parts, under its own path (e.g. `/status`): the `Job.progress` hook, the text-only page under a strict CSP (`livepage.py`, `live/`), the outcome line, and its tests (POST refused, markup stays text, open while `/mcp` answers 401) |
+| Live status page | 41 | A read-only page on the server, open without sign-in, showing each run it holds as it goes (page, tests, progress) and, when done, its outcomes, with its pre-SCRT file opened in the viewer; a link to it in the tool's results. Runs the server still holds only; the lasting store is 17, and once it is built this page reads from it and grows into the results service's dashboard (step 46). Touches no test or spec, so it can run beside the rows above. Not the demo's live log (`/live`, #123: a token-gated log of every call's payload, off by default); build on its parts, under its own path (e.g. `/status`): the `Job.progress` hook, the text-only page under a strict CSP (`livepage.py`, `live/`), the outcome line, and its tests (POST refused, markup stays text, open while `/mcp` answers 401) |
 | Hosting on VAST | 12b (rest) | Sign-in at the dev URL works (step 12b; the smoke test passed 2026-11-18). Left: the token's groups and audience, so a group can limit who signs in; a namespace and pod of TOBI's own from YAML for the cluster admins ([guide, sections 6a and 9](how-to/deploy-on-vast.md)); the Forgejo mirror that releases each image |
-| The service | 17, 18 | The store, a thin MCP surface, one writer per run (17); a person's answer only from TOBI's own page (18) |
+| The service | 17, 18 | The store, a thin MCP surface, one writer per run (17); a person's answer only from TOBI's own page (18). The store is redesigned around domains and pages for the results service (step 46) |
+| The results service | 46 | TOBI tests public NASA pages from a queue on VAST (five tiers, from admin down to discovery by sitemap and DAP traffic), keeps each page's latest result, and shows it in a dashboard built on the pre-SCRT viewer, so site teams look up results without running their own. Template labels for 9.A-9.C, and the site pass in place of testing a batch. Prerequisites and open questions: [plan](plans/2026-11-30-results-service.md) |
 | Measures | 10b, 11, 19 | Round 4, a blind round, when Abby keys one (10b); the second look's trial (11), then as a guard (19) |
 | SCRT files | 20 | Review, merge, export ([plan](plans/2026-11-02-scrt-io.md)) |
 | Changes the page makes on its own ([#167](https://github.com/abbybowman/tobi508/issues/167)) | 44 | 5.D blamed the search field for Artemis III's timed "Was this page helpful?" pop-up, which takes focus by itself (round 1 p06 in the #137 rerun; the site shows it on one load in ten). **Done for 5.D (2026-11-30, 5.D 1.16.0):** who made each `focus()` call is read (`cause.py`); a fill the page interrupts is done again on a fresh load (PASS when clean, M18 when interrupted again; Abby 2026-11-30); focus moved into a new layer by code that cannot be traced is M19; pass FO skips a menu walk a pop-up took over. The control replay was dropped (a 1-in-10 pop-up rarely shows in it). Left: 4.E's dialogs on focus could read `cause.py` too |
@@ -194,18 +195,12 @@ Moved to [KNOWN-LIMITS.md](KNOWN-LIMITS.md) (2026-11-14).
 - **Section 508 Baseline Alignment cases** for each new test: vendor with
   `tests/fixtures/baseline/sync_baseline.py` and load each in Chrome
   first.
-- **Testing a batch of pages:** each page tested in full in its own call,
-  the multi-page tests run once at the end, pages added to an existing
-  run. Plan it with the store (Next, 4). Detail (Abby, 2026-11-15, for
-  later, not built): with several pages of one site (a round's 8 to 10),
-  9.A-9.C and 19.A run as a second pass across the batch, not per page.
-  Each page of the site that any of them needs (the batch's pages, and
-  19.A's site map, parents, children, home page and suspected aliases)
-  is loaded and read once, and every link on it is matched against every
-  page of the batch in one go: one site map read answers 19.A for all
-  ten. Today the page cache (`pagecache.py`) already records and reads a
-  page once per server session, so the loads are shared, but each page's
-  run still decides alone and loads in its own order. With the batch pass, 19.A can search more widely and deeply (a site map's sub-pages, more related pages, every page's previous and next) because what one page's check finds is reused for the others instead of loaded again (Abby, 2026-11-15).
+- **Testing a batch of pages:** now the site pass of the results service
+  (step 46, [plan](plans/2026-11-30-results-service.md)), where the batch
+  is a domain. With it, 19.A can search more widely and deeply (a site
+  map's sub-pages, more related pages, every page's previous and next)
+  because what one page's check finds is reused for the others instead of
+  loaded again (Abby, 2026-11-15).
 - **A "test a page" prompt** for operators who are not Trusted Testers.
 - **The local runner** (part J; the pivot plan's decision 6): the
   browser on the user's machine for pages that are not public, the
