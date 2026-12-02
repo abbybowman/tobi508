@@ -352,7 +352,8 @@ for the Nov 20 demo and what comes after is in
 | 7 | `vast-deploy` | Store (run index, answers by content hash), retention and disk check, Keycloak, one page end to end | Not started (sign-in built against a stand-in: [plan](2026-11-06-hosted-auth.md)); the store now comes before bundle 6 and carries the thin MCP surface (part H of that plan) |
 | 8 | `scorer-round3` | Fixes 15-17 and 29 | 29 built; 17 partly |
 
-Later: cross-page tests from the store, the fix path, the local runner,
+Later: cross-page tests from the store (now the results service's site
+pass: [plan](2026-11-30-results-service.md)), the fix path, the local runner,
 internal pages after the security review. A separate results service and
 dashboard on Databricks (proposed 2026-11-04) was dropped on 2026-11-11:
 the store on VAST replaces it.

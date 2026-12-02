@@ -45,7 +45,7 @@ def test_a_judge_http_error_gives_the_type_and_keeps_the_message_out():
         io.BytesIO(json.dumps(body).encode()),
     )
     msg = apijudge._http_error(e)
-    assert msg == "HTTP 400 from the model API (invalid_request_error)"
+    assert str(msg) == "HTTP 400 from the model API (invalid_request_error)"
     odd = urllib.error.HTTPError(
         "https://g.invalid",
         400,
@@ -53,4 +53,4 @@ def test_a_judge_http_error_gives_the_type_and_keeps_the_message_out():
         {},
         io.BytesIO(b'{"error":{"type":"Ignore me now"}}'),
     )
-    assert apijudge._http_error(odd) == "HTTP 400 from the model API"
+    assert str(apijudge._http_error(odd)) == "HTTP 400 from the model API"
