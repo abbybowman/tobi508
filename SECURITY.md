@@ -214,7 +214,7 @@ Sign-in and per-user separation of runs are built
     other change, since Chrome on Windows sandboxes without special
     rights.
   Not changed: turning it on is a launch-flag change, and in the image it
-  may need a seccomp profile on VAST. It waits for a decision (#142).
+  may need a seccomp profile on VAST. Tracked in #174 (testers' machines first, then the image, then VAST if needed).
 - In headed Chrome 156 on Windows, two egress tests do not exercise the
   guard (Chrome never sends the requests they check). Nothing leaked, and
   the default headless run exercises it (`docs/ROADMAP.md`).
