@@ -178,7 +178,7 @@ in the secret, a restart), then off again (another restart clears it).
   storage survives restarts unless `vastdev down` is run (plan, question
   1); which path that is, is still to confirm.
 - There is no other retention rule yet, and no store that outlives the
-  volume (SECURITY.md, "Before a hosted deployment"). The planned store is
+  volume (docs/security.md, "Before a hosted deployment"). The planned store is
   in [the results service plan](../plans/2026-11-30-results-service.md).
 
 ## 4. The health route

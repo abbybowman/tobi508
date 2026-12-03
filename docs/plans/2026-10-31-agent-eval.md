@@ -11,7 +11,7 @@ Gemini and Ask Sage routes and DHS training pages. The server now judges
 ([pivot plan](2026-11-07-server-judge-pivot.md)), so later rounds measure
 the server judge against the tester's keys; what the scorer needs before
 round 3 is fixes 15-17 of the
-[post-round 2 fixes](2026-11-08-post-round2-fixes.md).
+[post-round 2 fixes](https://github.com/abbybowman/tobi508/blob/255b948/docs/plans/2026-11-08-post-round2-fixes.md).
 
 ## 1. What it measures
 
