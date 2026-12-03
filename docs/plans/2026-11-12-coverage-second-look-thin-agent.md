@@ -63,12 +63,12 @@ F's trial needs the server judge working on round 2's frozen pages
 ## Part A: quick fixes
 
 Built. Roadmap step 1 (PR #39) and step 6b (PR #53). The design notes, drafts and decisions are in
-[the archive](../archive/2026-11-12-plan-parts-a-b-d-built.md).
+[the archive](https://github.com/abbybowman/tobi508/blob/a0fec97/docs/archive/2026-11-12-plan-parts-a-b-d-built.md).
 
 ## Part B: a count of what exists, and a guard on DOES NOT APPLY
 
 Built. Roadmap step 2: `count.py`, the play hook and guard CN (`specs/rules/_template.md`). The design notes, drafts and decisions are in
-[the archive](../archive/2026-11-12-plan-parts-a-b-d-built.md).
+[the archive](https://github.com/abbybowman/tobi508/blob/a0fec97/docs/archive/2026-11-12-plan-parts-a-b-d-built.md).
 
 ## Part C: every reading reports what it covered
 
@@ -122,7 +122,7 @@ this part are marked fixed.
 ## Part D: one library for reading the page
 
 Built. Roadmap step 8 (PRs #58, #60 to #62, #64, #68, #79 and the last, after #79): `jslib.py`; web components and frames read by every reader; a frame opened as a page of its own for ANDI. The design notes, drafts and decisions are in
-[the archive](../archive/2026-11-12-plan-parts-a-b-d-built.md).
+[the archive](https://github.com/abbybowman/tobi508/blob/a0fec97/docs/archive/2026-11-12-plan-parts-a-b-d-built.md).
 
 What is left of it is in `docs/KNOWN-LIMITS.md`.
 
