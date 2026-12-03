@@ -172,8 +172,9 @@ Sign-in and per-user separation of runs are built
 - network-level egress rules on the host, as a second layer behind the
   proxy;
 - a retention rule for stored runs, and a store that outlives a restart;
-- a person's answer accepted only from TOBI's own signed-in page (today an
-  answer through MCP may still say it is a person's);
+- a person's answer accepted only from TOBI's own signed-in page (the page
+  is not built; since 2026-11-12, code review A-05, every answer sent
+  through MCP is recorded as the calling agent's, never a person's);
 - NASA's security review and ATO for the hosting environment;
 - NASA's software release review before the code is published.
 
