@@ -51,7 +51,7 @@ has. A row filed as an issue is worked as
 ## Decisions waiting for Abby
 
 - **Publishing the repository.** GSA asks for a GitHub repository;
-  SECURITY.md says NASA's release review comes first.
+  [security.md](security.md) says NASA's release review comes first.
 - **The status table's thresholds** (step 10d shows the counts first).
 - **Windows headed Chrome**, last run 2026-11-02: run it again, or state
   the limit.
@@ -61,9 +61,12 @@ has. A row filed as an issue is worked as
   `round2/adjudications.json`.
 - **Spec decisions left from the code review** (E-03, E-13, H-04, M-02,
   4.F's "order does not matter"), the settle rule, 2.B's random content,
-  a second browser, CLAUDE.md's lists and SECURITY.md's two [TO CONFIRM]
-  items: worded in
+  a second browser and CLAUDE.md's lists: worded in
   [the archive](archive/2026-11-17-roadmap-before-the-last-day.md).
+- **The two [TO CONFIRM] items:** the route for reporting a
+  vulnerability (`SECURITY.md`: NASA's disclosure policy, or a named
+  contact) and whether `runs/` needs an access rule
+  ([security.md](security.md)).
 
 ## Later
 
