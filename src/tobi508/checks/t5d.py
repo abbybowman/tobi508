@@ -13,11 +13,12 @@ Only evaluate() and the row tables decide outcomes.
 from __future__ import annotations
 
 import re
+from contextlib import asynccontextmanager
 from typing import Any
 
 from pydantic import BaseModel, Field
 
-from tobi508 import labels, reveal
+from tobi508 import cause, labels, reveal
 from tobi508.checks.base import RunContext, element_name
 from tobi508.engine import Row, first_match
 from tobi508.forms import (
@@ -217,6 +218,18 @@ class Attempt(BaseModel):
     # new dialog's or positioned layer's share, and whether a new dialog is
     # modal.
     cover: dict[str, Any] | None = None
+    # Who moved focus (1.16.0, #167; cause.py): each call that moved focus
+    # during the action, with `by` ("page", "action" or "unknown"); None on a
+    # load without the hook. `moved_by`: who moved it, when it moved ("page"
+    # only when every call was the page's; "none" when no call was seen).
+    # `layer`: the layer focus landed in and whether it was new. `interrupted`:
+    # "before" (focus had left the field when the action began) or "during"
+    # (the page alone moved focus off the field): the field is completed
+    # again on a fresh load (section 2).
+    focus_calls: list[dict[str, Any]] | None = None
+    moved_by: str | None = None
+    layer: dict[str, Any] | None = None
+    interrupted: str | None = None
 
 
 class Inst5D(BaseModel):
@@ -349,6 +362,20 @@ async def _attempt(
     sig0 = await reader.call(st, SIG_FN)
     v0 = info.get("value")
     keys = a.keys
+    # 1.16.0 (#167): from here, key presses are the action's (cause.py); and
+    # focus must still be on the field, or the keys would go somewhere else.
+    start = await cause.mark(s.page)
+    here = await _read(s)
+    if not _own(info, here):
+        a.interrupted = "before"
+        a.focus_first = {
+            "kind": here.kind,
+            "css_path": here.css_path,
+            "name": here.name,
+            "path_key": here.path_key,
+        }
+        a.focus_calls = await cause.calls(s.page, start)
+        return a
 
     async def press(k: str) -> None:
         if k == "type":
@@ -487,7 +514,40 @@ async def _attempt(
             "layer": c["share"],
             "modal": c["modal"],
         }
+    await _who_moved(s, a, start)
     return a
+
+
+async def _who_moved(s: Session, a: Attempt, start: dict[str, Any] | None) -> None:
+    """Who moved focus during the action (1.16.0, Terms; cause.py), and the
+    layer it landed in. A move the page alone made interrupts the fill; when
+    the action moved focus too, the action's move is the one the rows read
+    (its last target), not where the page then put focus."""
+    calls = await cause.calls(s.page, start)
+    a.focus_calls = calls
+    moved = a.focus_moved_on_complete or (a.leave_expected is False and not a.landed)
+    if not moved or calls is None:
+        return
+    by = {c["by"] for c in calls}
+    if "action" in by:
+        a.moved_by = "action"
+        last = [c for c in calls if c["by"] == "action"][-1]
+        if calls[-1]["by"] == "page" and a.focus_moved_on_complete:
+            a.focus_moved_on_complete = {
+                "kind": "element",
+                "css_path": last.get("css"),
+                "frame_chain": [],
+                "role": None,
+                "name": None,
+            }
+    elif by == {"page"}:
+        a.moved_by = "page"
+        a.interrupted = "during"
+    elif calls:
+        a.moved_by = "unknown"
+    else:
+        a.moved_by = "none"
+    a.layer = await cause.layer(s.page)
 
 
 async def _dialogs(s: Session) -> list[dict[str, Any]]:
@@ -562,7 +622,7 @@ def _mechanical(e: Effect | None) -> bool:
 def change_of(inst: Inst5D) -> str | None:
     """The change of context an attempt shows, mechanically (rows M4-M7)."""
     a = inst.last
-    if a is None:
+    if a is None or a.interrupted:
         return None
     effects = [*a.complete, *([a.leave] if a.leave else [])]
     kinds = {k for e in effects for k in e.kinds}
@@ -689,6 +749,14 @@ async def run_field(
         await s.close()
         return None, inst
     inst.attempts.append(a)
+    if a.interrupted and sum(1 for x in inst.attempts if x.interrupted) == 1:
+        # 1.16.0 (#167): the page took focus by itself, so the field was not
+        # fully tested: complete it again, once, on a fresh load.
+        await s.close()
+        return await run_field(ctx, st, fields, i, None, value)
+    if a.interrupted:
+        await s.close()
+        return None, inst
     if change_of(inst) in ("submitted", "navigation", "new_page", "focus"):
         st.skip.append(f.path_key)
         await s.close()
@@ -727,6 +795,24 @@ def _revealed(
     )
 
 
+def _diverted(trig) -> bool:
+    """A pop-up the page opened by itself took over the walk through what
+    `trig` opened (1.16.0; opened.py `diverted_from`), measured against the
+    region the trigger names when it names one, as 4.A 1.24.0 does: a pop-up
+    shown while the menu opened is among what the opening showed."""
+    from tobi508.opened import stop_key
+
+    w = trig.walked
+    if w is None:
+        return False
+    region = (
+        {stop_key(k) for k in trig.in_region}
+        if trig.controls and trig.in_region is not None
+        else None
+    )
+    return w.diverted_from(region) is not None
+
+
 def opened_fields(rv, taken: set[str]) -> list[list[Field5D]]:
     """Pass FO's fields (spec section 2): for each trigger reveal.py opened
     whose P8 walk stopped on fields inside its opened content, those fields
@@ -739,6 +825,8 @@ def opened_fields(rv, taken: set[str]) -> list[list[Field5D]]:
         w = trig.walked
         if w is None or trig.status != reveal.OPENED:
             continue
+        if _diverted(trig):
+            continue  # 1.16.0: a pop-up took the walk over (see _collect)
         inside = set(w.opened)
         steps = w.steps
         mine: list[Field5D] = []
@@ -844,7 +932,25 @@ async def _fill_pass(
     return len(fields)
 
 
+@asynccontextmanager
+async def _traced(ctx: RunContext):
+    """Pass F's loads carry cause.py's hook (1.16.0, #167), so who moved
+    focus can be read; other tests' loads are unchanged."""
+    plain = ctx.new_page
+    if ctx.open_traced is not None:
+        ctx.new_page = ctx.open_traced
+    try:
+        yield
+    finally:
+        ctx.new_page = plain
+
+
 async def collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
+    async with _traced(ctx):
+        return await _collect(ctx, walk)
+
+
+async def _collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
     st = State5D(
         p1={"end": walk.p1.end, "presses": len(walk.p1.steps)},
         field_stops=_field_stops(walk),
@@ -877,6 +983,15 @@ async def collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
             st.incomplete.append(
                 f'Tabbing through what opening "{trig.name or "a control"}" '
                 f"showed did not finish ({w.end})."
+            )
+        elif w is not None and trig.status == reveal.OPENED and _diverted(trig):
+            # 1.16.0 (#167; 4.A 1.23.0, 4.F 1.19.0): a pop-up the page opened
+            # by itself took the walk over, so its stops are the pop-up's, not
+            # what the trigger opened: left for a person.
+            st.incomplete.append(
+                f'Tabbing through what opening "{trig.name or "a control"}" '
+                "showed was taken over by a pop-up that the page opened by "
+                "itself, so the form fields it shows were not filled in."
             )
     taken = {f.group or f.path_key for f in fields} | {f.path_key for f in fields}
     groups = opened_fields(rv, taken)
@@ -912,6 +1027,11 @@ async def collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
 
 async def retry_with_j3(ctx: RunContext, st: State5D) -> list[str]:
     """Complete again, on its own replay, every field whose J3 gave a value."""
+    async with _traced(ctx):
+        return await _retry_with_j3(ctx, st)
+
+
+async def _retry_with_j3(ctx: RunContext, st: State5D) -> list[str]:
     errors: list[str] = []
     fields = st.fields
     for i, f in enumerate(fields):
@@ -955,7 +1075,13 @@ def _field_input(inst: Inst5D) -> dict[str, Any]:
 
 def _j1_change(inst: Inst5D) -> str | None:
     """The change J1 asks about, in plain words; None when J1 is not asked."""
-    if not inst.arrived or inst.unreliable or _unreliable(inst) or _unknown(inst):
+    if (
+        not inst.arrived
+        or inst.unreliable
+        or _unreliable(inst)
+        or _unknown(inst)
+        or _held(inst)
+    ):
         return None
     ch = change_of(inst)
     if ch is None:
@@ -1043,7 +1169,13 @@ def questions_for(st: State5D, evidence_refs: list[str]) -> list[OpenQuestion]:
     base = evidence_refs[0].rsplit("/evidence/", 1)[0] if evidence_refs else ""
     groups = {g[0].id: g for g in j1_groups(st)}
     for inst in st.instances:
-        if not inst.arrived or inst.unreliable or _unreliable(inst) or _unknown(inst):
+        if (
+            not inst.arrived
+            or inst.unreliable
+            or _unreliable(inst)
+            or _unknown(inst)
+            or _held(inst)
+        ):
             continue
         ch = change_of(inst)
         a = inst.last
@@ -1167,6 +1299,28 @@ def _asks_j1(i: Inst5D) -> bool:
     return ch in MECH or (ch == "content" and _j2(i) == "changes_context")
 
 
+def _interrupted(i: Inst5D) -> bool:
+    """Row M18 (1.16.0): the page took focus by itself on the refill too."""
+    return bool(i.last and i.last.interrupted)
+
+
+def _untraced_layer(i: Inst5D) -> bool:
+    """Row M19 (1.16.0): focus landed in a new layer, and who moved it there
+    is not known (no call seen, or one cause.py cannot trace)."""
+    a = i.last
+    return (
+        change_of(i) == "focus"
+        and a is not None
+        and a.moved_by in ("unknown", "none")
+        and bool(a.layer and a.layer.get("new"))
+    )
+
+
+def _held(i: Inst5D) -> bool:
+    """Rows M18 and M19 decide without a question."""
+    return _interrupted(i) or _untraced_layer(i)
+
+
 def _no_completion(i: Inst5D) -> bool:
     a = i.last
     return a is not None and change_of(i) is None and a.completed is False
@@ -1178,6 +1332,18 @@ INSTANCE_ROWS = [
         lambda i: not i.arrived or i.unreliable or _unreliable(i),
         Outcome.NEEDS_REVIEW,
         "Spec rule",
+    ),
+    Row(
+        "M18",
+        _interrupted,
+        Outcome.NEEDS_REVIEW,
+        "Spec rule: a pop-up the page opens by itself took focus on both loads",
+    ),
+    Row(
+        "M19",
+        _untraced_layer,
+        Outcome.NEEDS_REVIEW,
+        "Spec rule: focus went into a new layer, moved by code that cannot be traced",
     ),
     Row(
         "M16",
@@ -1299,6 +1465,8 @@ def _sentence(inst: Inst5D, rid: str) -> str:
     words = CHANGE_WORDS.get(ch or "", "something changed")
     return {
         "M1": f"Something happened when we filled in {fl} that we could not read reliably. Please check it: load the page and {keys[0].lower()}{keys[1:]}.",
+        "M18": f"A pop-up the page opens by itself took keyboard focus while we filled in {fl}, on two loads, so we could not finish checking the field. The pop-up is the page's own, not the field's. Please close the pop-up, fill in the field and tab away, and check whether the pop-up disorients keyboard users.",
+        "M19": f"When we filled in {fl}, a pop-up or panel appeared and took keyboard focus, and we could not tell whether the field or the page opened it. Please check: load the page and {keys[0].lower()}{keys[1:]}.",
         "M16": f"Filling in {fl} asks the site for something our copy of the page does not have, so what the page would do then could not be seen. Please check it: load the page and {keys[0].lower()}{keys[1:]}.",
         "M17": f"Filling in {fl} and tabbing away redraws part of the page, and keyboard focus is lost instead of moving on. Please check whether that disorients the user: load the page and {keys[0].lower()}{keys[1:]}.",
         "M2": f"We could not change {fl} with the keyboard, so we could not check it. Please try it by hand.",

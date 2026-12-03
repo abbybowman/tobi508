@@ -367,6 +367,22 @@ re-testing): confirm and remove, or remove the mark.
   content only past the content's end is not filled. Round 3 has no
   field inside opened content, so pass FO is shown on fixtures only
   (f25 to f28).
+  Focus the page moves by itself (a pop-up on a timer, round 1's
+  Artemis III) is told from the field's by who made the `focus()` call
+  (5.D 1.16.0, #167; `cause.py`). A fill the page interrupts is done once
+  more on a fresh load; a pop-up that opens on every load leaves the
+  field NEEDS REVIEW (M18), and a pop-up shown on one load in ten seldom
+  hits the refill too. What cannot be traced is "not known": code that
+  resumes after `await`, a poll (an interval, or a timer that re-arms
+  itself), a page event that fires after typing began, server replies
+  and frames. Into a new pop-up or panel that is NEEDS REVIEW (M19);
+  elsewhere today's rows read it, so a FAIL is kept. A page timer set
+  at load that reacts to typing through a value the field's handler set,
+  without reading the field and without re-arming itself before typing
+  began (a poll whose first tick falls inside the fill), would read as
+  the page's own: assumed rare, not seen on any round. Focus that moves
+  with no call (an element removed, `autofocus`) is not known. 4.E's
+  dialogs that open on focus do not use `cause.py` yet.
 - **5.F and 5.G:** the browser's own error messages are judged by their
   words, as the browser the test ran in shows them (5.F 1.18.0, 5.G
   1.13.0, #137): Chromium's are read; another browser or version can word

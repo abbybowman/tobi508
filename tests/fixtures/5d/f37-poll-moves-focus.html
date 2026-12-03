@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F37 Code</title></head><body>
+<h1>Check a code</h1>
+<form onsubmit="return false"><label for="code">Code</label> <input id="code" name="code">
+<button type="button" id="check">Check</button></form>
+<p><a href="#top">Back to top</a></p>
+<script>
+// A timer set when the page loads checks the box every 100 ms and, once it has
+// a value, moves focus to the button.
+const code = document.getElementById("code");
+setInterval(() => {
+  if (code.value && document.activeElement === code) document.getElementById("check").focus();
+}, 100);
+</script>
+</body></html>

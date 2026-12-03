@@ -24,7 +24,7 @@ here.
 | File | What it covers |
 | --- | --- |
 | [trap-seen-once.md](trap-seen-once.md) | 4.C: a trap seen on one load only is confirmed on a second |
-| [form-fields.md](form-fields.md) | 5.x: read vendored cases first; one control kind per stop; date-input parts; changes outside a field |
+| [form-fields.md](form-fields.md) | 5.x: read vendored cases first; one control kind per stop; date-input parts; changes outside a field; a pop-up that opens by itself (who moved focus, `cause.py`) |
 | [opening-triggers.md](opening-triggers.md) | Opening menus, tabs and sections (`reveal.py`) and what it cost |
 | [multi-page.md](multi-page.md) | 9.A-9.C, 19.A: other pages come from the caller; read content, not stops; the live site search |
 | [watching-a-page-over-time.md](watching-a-page-over-time.md) | 2.A-2.D: pass T, its own load and browser, regions, the settle rule's ignore list |

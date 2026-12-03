@@ -192,8 +192,22 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M11", "M17"],
         "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
     },
+    # #167 (5.D 1.16.0): a field's handler opens a new panel and moves focus
+    # into it after `await`, which cannot be traced to the field or the page:
+    # a person looks (M19). Was FAIL (M9).
+    "f36-await-opens-panel": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M19"],
+        "answers": NOT_TOLD,
+    },
+    # A poll the page set at load moves focus once the box has a value: not
+    # the page's own (a poll can read the field), so today's rows: FAIL.
+    "f37-poll-moves-focus": {"outcome": "FAIL", "rows": ["M9"], "answers": NOT_TOLD},
 }
 HELPERS = {"f01-other", "f09-frame", "f20-frame"}
+# Pages a pop-up opens on by itself on a timer (#167): tested only with the
+# fill held so the timer fires during it (HELD, below).
+TIMED = {"f34-timed-popup-search", "f35-timed-popup-field-moves-focus"}
 # Pages from other tests: no form fields at all. A small page: row A1 does
 # not depend on page size, and the 100-link page cost a 50 s walk here.
 REUSED = {"../4d/f01-background-change.html": {"outcome": "DNA", "rows": []}}
@@ -201,7 +215,7 @@ REUSED = {"../4d/f01-background-change.html": {"outcome": "DNA", "rows": []}}
 
 def test_every_fixture_is_listed():
     names = {p.stem for p in (FIXTURES / "5d").glob("*.html")}
-    assert names == set(EXPECTED) | HELPERS
+    assert names == set(EXPECTED) | HELPERS | TIMED
     for n in names:
         assert re.fullmatch(r"f\d{2}-[a-z0-9-]+", n), n
 
@@ -230,6 +244,64 @@ async def test_outcome(name, settings, server, drafts):  # noqa: F811
         low, high = COVERS[name]
         share = int(q.input["covers_window"].rstrip("%"))
         assert low <= share <= high and q.input["modal"] is False, q.input
+
+
+# ── A pop-up that opens by itself on a timer (#167, 5.D 1.16.0) ─────────────
+# Round 1 p06 (Artemis III): a "Was this page helpful?" pop-up opens 5 s after
+# load (on one load in ten) and takes focus; on a slow run it fired while 5.D
+# typed in the search box, and 5.D blamed the box. A timer from load cannot be
+# made to land in a fill on a busy machine (#151), so these tests hold 5.D's
+# completion until just before the page's timer (`__popAt`, page time) for
+# the first `attempts` fills; later fills run at their own pace (before the
+# timer), as Artemis III's refill is clean on nine loads in ten.
+HELD = {
+    # The pop-up takes focus during the fill: not the field's; the refill on a
+    # fresh load is clean: PASS (M14). Was FAIL (M9).
+    ("f34-timed-popup-search", 1, 0.15): {"outcome": "PASS", "rows": []},
+    # The pop-up takes focus during the fill on the refill too: a person
+    # looks (M18). Was FAIL (M9).
+    ("f34-timed-popup-search", 2, 0.15): {"outcome": "NEEDS_REVIEW", "rows": ["M18"]},
+    # Typing a full code moves focus to the button (the field's change), and
+    # the pop-up takes it after: still FAIL.
+    ("f35-timed-popup-field-moves-focus", 1, 0.6): {"outcome": "FAIL", "rows": ["M9"]},
+    # The pop-up first, then the refill shows the field's own move: FAIL.
+    ("f35-timed-popup-field-moves-focus", 1, 0.15): {"outcome": "FAIL", "rows": ["M9"]},
+}
+
+
+def _hold_fill(monkeypatch, attempts: int, lead_s: float) -> None:
+    """Hold 5.D's first `attempts` completions until `lead_s` before the
+    page's pop-up timer fires."""
+    import asyncio
+
+    orig = t5d.observe
+    held = {"n": 0}
+
+    async def observe(s, quiet_ms, act, own, *a, **k):
+        if own is not None and k.get("submits") and held["n"] < attempts:
+            held["n"] += 1
+            left = await s.page.evaluate(
+                "() => (window.__popAt || 0) - performance.now()"
+            )
+            if left / 1000 > lead_s:
+                await asyncio.sleep(left / 1000 - lead_s)
+        return await orig(s, quiet_ms, act, own, *a, **k)
+
+    monkeypatch.setattr(t5d, "observe", observe)
+
+
+@pytest.mark.parametrize("case", sorted(HELD), ids=lambda c: f"{c[0]}-{c[1]}-{c[2]}")
+async def test_timed_popup(case, monkeypatch, settings, server, drafts):  # noqa: F811
+    name, attempts, lead = case
+    e = HELD[case]
+    _hold_fill(monkeypatch, attempts, lead)
+    url = f"{server.base}/5d/{name}.html?held={attempts}-{lead}"
+    got = await run_check(settings, url, TestId.T5D, NOT_TOLD)
+    f = got["finding"]
+    assert (f.outcome.value, instance_rows(f)) == (e["outcome"], e["rows"]), (
+        f.rationale,
+        f.summary,
+    )
 
 
 # Fixture -> the range J2's covers_window must fall in (percent).
