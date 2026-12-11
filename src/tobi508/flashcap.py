@@ -117,6 +117,14 @@ async def screencast(page: Page, seconds: float = SCREENCAST_S) -> flash.Analysi
         await cdp.detach()
     except Exception:
         pass
+    return analyze_screencast(got, vw)
+
+
+def analyze_screencast(got: list[tuple[float, str]], vw: float) -> flash.Analysis:
+    """Count screencast frames (time in s, base64 PNG) in the order Chrome
+    drew them: it can deliver them out of order (#151: on f07 a swap across
+    a change added two transitions)."""
+    got = sorted(got, key=lambda g: g[0])
     if len(got) < 2:
         return flash.Analysis(frames=len(got))
     t0 = got[0][0]
