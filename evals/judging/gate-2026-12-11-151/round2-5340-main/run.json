@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-11-151",
+ "round": 2,
+ "types": "3.A",
+ "tests": "3.A",
+ "frozen_pages_mode": "replay",
+ "repeat": 3,
+ "pages": [
+  "https://svs.gsfc.nasa.gov/5340/"
+ ],
+ "dry": false,
+ "started": "2026-12-11T20:45:53.775653+00:00"
+}

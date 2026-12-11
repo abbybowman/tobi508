@@ -80,3 +80,13 @@ async def test_page(case, settings, server):
     for w in words:
         assert w in f.summary, (w, f.summary)
     assert got["asked"] == []  # 3.A asks no questions (spec section 4)
+
+
+async def test_a_burst_that_has_ended_is_read_as_it_started(settings, server):
+    """f08's one-off animation has ended before pass T's watch does; it is
+    read as it starts (spec 1.5.0, section 2), so the stepped capture
+    measures it every run, whatever the screencast saw (#151: Chrome sent no
+    screencast frame during the burst in about one run in three)."""
+    url = f"{server.base}/3a/f08-seven-transitions.html"
+    f = (await run_check(settings, url, TestId.T3A))["finding"]
+    assert "animation: " in f.rationale, f.rationale

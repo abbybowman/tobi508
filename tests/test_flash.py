@@ -267,3 +267,28 @@ def test_window_counts_half_open():
     cells = np.zeros(7, np.int64)
     cand, counts = flash.window_counts(tms, end, cells, 1)
     assert counts.max() == 6  # [0, 1 s) holds 6; 1 s starts the next window
+
+
+def test_screencast_frames_are_counted_in_time_order():
+    """Chrome can deliver screencast frames out of order (#151: on f07, the
+    frame drawn at 622 ms arrived before the one at 606 ms). Counted in the
+    order they arrived, a swap across a change adds two transitions, and a
+    steady 3 flashes a second read as flashing (G19: six is not)."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    from tobi508 import flashcap
+
+    def png(state):
+        buf = io.BytesIO()
+        Image.fromarray(frames([state])[0]).save(buf, "PNG")
+        return base64.b64encode(buf.getvalue()).decode()
+
+    # 3 flashes a second: a change every 10 frames at 60 a second, for 2 s.
+    states = [BLACK if (k // 10) % 2 == 0 else WHITE for k in range(120)]
+    got = [(1000.0 + t / 1000, png(s)) for t, s in zip(times(120), states)]
+    got[9], got[10] = got[10], got[9]  # the frame after a change arrives first
+    a = flashcap.analyze_screencast(got, 64)
+    assert a.general.peak == 6 and not a.flashing

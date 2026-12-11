@@ -226,16 +226,26 @@ async def collect(ctx: RunContext, walk: KeyboardWalk | None) -> State3A:
         st.motion_ok, st.error = False, mp.error or "the page could not be watched"
         return st
     st.triggers, st.unmeasured = triggers(mp)
-    # The net (spec section 2): a short screencast of an ordinary load.
-    if ctx.open_motion is not None and not ctx.out_of_time():
-        try:
-            c, page = await ctx.open_motion()
+    # The net (spec section 2): a short screencast of an ordinary load. One
+    # that did not run leaves the net out: A3 (1.5.0), never DOES NOT APPLY.
+    if ctx.open_motion is not None:
+        net = "watching the page for flashing as it plays"
+        if ctx.out_of_time():
+            st.unmeasured.append(flashcap.Unmeasured(what=net, why=ctx.time_reason()))
+        else:
             try:
-                st.screencast = await flashcap.screencast(page)
-            finally:
-                await c.close()
-        except Exception:
-            st.screencast = None
+                c, page = await ctx.open_motion()
+                try:
+                    st.screencast = await flashcap.screencast(page)
+                finally:
+                    await c.close()
+            except Exception as exc:
+                st.screencast = None
+                st.unmeasured.append(
+                    flashcap.Unmeasured(
+                        what=net, why=f"the recording failed: {safe_error(exc)}"
+                    )
+                )
         if st.screencast is not None and st.screencast.flashing:
             st.triggers.append(
                 Trigger(

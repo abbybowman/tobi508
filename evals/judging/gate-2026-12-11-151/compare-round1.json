@@ -1,0 +1,800 @@
+{
+ "round": 1,
+ "note": "Agent-assisted results, not certified Trusted Tester results.",
+ "baseline": "gate-2026-11-17-9c",
+ "per_test": {},
+ "moved": [
+  {
+   "page": "p01",
+   "test": "2.D",
+   "key": null,
+   "9c": [
+    null,
+    "not_scored"
+   ],
+   "142": [
+    null,
+    "not_scored"
+   ],
+   "now": [
+    "Fail",
+    "not_scored"
+   ],
+   "rows": [
+    "A3",
+    "G2"
+   ],
+   "judge_decided": false
+  },
+  {
+   "page": "p05",
+   "test": "2.C",
+   "key": null,
+   "9c": [
+    "Does Not Apply",
+    "not_scored"
+   ],
+   "142": [
+    "Does Not Apply",
+    "not_scored"
+   ],
+   "now": [
+    null,
+    "not_scored"
+   ],
+   "rows": [
+    "A2",
+    "G1"
+   ],
+   "judge_decided": false
+  },
+  {
+   "page": "p05",
+   "test": "2.D",
+   "key": null,
+   "9c": [
+    "Does Not Apply",
+    "not_scored"
+   ],
+   "142": [
+    "Does Not Apply",
+    "not_scored"
+   ],
+   "now": [
+    null,
+    "not_scored"
+   ],
+   "rows": [
+    "A1",
+    "2.C-A2",
+    "G1"
+   ],
+   "judge_decided": false
+  }
+ ],
+ "sides": {
+  "real": [
+   {
+    "page": "p01",
+    "url": "https://www.nasa.gov/spot-the-station/",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p01",
+    "url": "https://www.nasa.gov/spot-the-station/",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p01",
+    "url": "https://www.nasa.gov/spot-the-station/",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A5",
+     "G3"
+    ],
+    "instance_rows": 1
+   },
+   {
+    "page": "p01",
+    "url": "https://www.nasa.gov/spot-the-station/",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Fail",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G2"
+    ],
+    "instance_rows": 1
+   },
+   {
+    "page": "p01",
+    "url": "https://www.nasa.gov/spot-the-station/",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p02",
+    "url": "https://www.nasa.gov/?search=artemis",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p02",
+    "url": "https://www.nasa.gov/?search=artemis",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p02",
+    "url": "https://www.nasa.gov/?search=artemis",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p02",
+    "url": "https://www.nasa.gov/?search=artemis",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A1",
+     "2.C-A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p02",
+    "url": "https://www.nasa.gov/?search=artemis",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A4"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p03",
+    "url": "https://www.nasa.gov/forms/nssc-accounts-receivable",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p03",
+    "url": "https://www.nasa.gov/forms/nssc-accounts-receivable",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p03",
+    "url": "https://www.nasa.gov/forms/nssc-accounts-receivable",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p03",
+    "url": "https://www.nasa.gov/forms/nssc-accounts-receivable",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A1",
+     "2.C-A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p03",
+    "url": "https://www.nasa.gov/forms/nssc-accounts-receivable",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A4"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p04",
+    "url": "https://www.nasa.gov/careers/",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p04",
+    "url": "https://www.nasa.gov/careers/",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": true,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1",
+     "CN"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p04",
+    "url": "https://www.nasa.gov/careers/",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p04",
+    "url": "https://www.nasa.gov/careers/",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A1",
+     "2.C-A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p04",
+    "url": "https://www.nasa.gov/careers/",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": true,
+    "inside": false,
+    "rows": [
+     "A4",
+     "CN"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p05",
+    "url": "https://www.nasa.gov/missions/",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p05",
+    "url": "https://www.nasa.gov/missions/",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p05",
+    "url": "https://www.nasa.gov/missions/",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p05",
+    "url": "https://www.nasa.gov/missions/",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A1",
+     "2.C-A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p05",
+    "url": "https://www.nasa.gov/missions/",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A4"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p06",
+    "url": "https://www.nasa.gov/mission/artemis-iii/",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p06",
+    "url": "https://www.nasa.gov/mission/artemis-iii/",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p06",
+    "url": "https://www.nasa.gov/mission/artemis-iii/",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p06",
+    "url": "https://www.nasa.gov/mission/artemis-iii/",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A1",
+     "2.C-A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p06",
+    "url": "https://www.nasa.gov/mission/artemis-iii/",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p07",
+    "url": "https://www.nasa.gov/feature/naca-at-110-special-feature/",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p07",
+    "url": "https://www.nasa.gov/feature/naca-at-110-special-feature/",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Fail",
+    "judge_decided": true,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A6",
+     "G2"
+    ],
+    "instance_rows": 6
+   },
+   {
+    "page": "p07",
+    "url": "https://www.nasa.gov/feature/naca-at-110-special-feature/",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p07",
+    "url": "https://www.nasa.gov/feature/naca-at-110-special-feature/",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A1",
+     "2.C-A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p07",
+    "url": "https://www.nasa.gov/feature/naca-at-110-special-feature/",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": null,
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p08",
+    "url": "https://www.nasa.gov/news-release/nasa-releases-max-power-key-events-for-media-participants/",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p08",
+    "url": "https://www.nasa.gov/news-release/nasa-releases-max-power-key-events-for-media-participants/",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p08",
+    "url": "https://www.nasa.gov/news-release/nasa-releases-max-power-key-events-for-media-participants/",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p08",
+    "url": "https://www.nasa.gov/news-release/nasa-releases-max-power-key-events-for-media-participants/",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "2.C-A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p08",
+    "url": "https://www.nasa.gov/news-release/nasa-releases-max-power-key-events-for-media-participants/",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A4"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p09",
+    "url": "https://www.nasa.gov/gallery/ksc-history/",
+    "test": "2.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p09",
+    "url": "https://www.nasa.gov/gallery/ksc-history/",
+    "test": "2.B",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p09",
+    "url": "https://www.nasa.gov/gallery/ksc-history/",
+    "test": "2.C",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p09",
+    "url": "https://www.nasa.gov/gallery/ksc-history/",
+    "test": "2.D",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A2",
+     "2.C-A3",
+     "G1"
+    ],
+    "instance_rows": 0
+   },
+   {
+    "page": "p09",
+    "url": "https://www.nasa.gov/gallery/ksc-history/",
+    "test": "3.A",
+    "verdict": "not_scored",
+    "key": null,
+    "tool": "Does Not Apply",
+    "judge_decided": false,
+    "cn": false,
+    "inside": false,
+    "rows": [
+     "A4"
+    ],
+    "instance_rows": 0
+   }
+  ]
+ }
+}

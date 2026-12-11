@@ -104,6 +104,7 @@
     if (!r || watched.has(r)) return;
     watched.add(r);
     try { obs.observe(r, OBS); fx.observe(r, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) {}
+    if (r !== document) try { M.watchAnims(r); } catch (e) {}
   };
   const oas = Element.prototype.attachShadow;
   Element.prototype.attachShadow = function (...a) {
@@ -349,30 +350,61 @@
   // than 3 times a second (keyframe changes, each
   // steps(n) easing counting n, per iteration).
   const FLASHY = /^(color|background(Color|Image|Position|PositionX|PositionY|Size)?|opacity|visibility|filter|fill|stroke|border(Top|Right|Bottom|Left)?Color|outlineColor|boxShadow|textShadow)$/;
+  // One animation's record when it changes those properties more than 3
+  // times a second, else null.
+  const fastRec = (a) => {
+    try {
+      if (!a || !a.effect || !a.effect.getKeyframes) return null;
+      const t = a.effect.getComputedTiming();
+      const dur = typeof t.duration === 'number' ? t.duration : 0;
+      if (!(dur > 0)) return null;
+      const kf = a.effect.getKeyframes();
+      const look = (k) => Object.keys(k).filter((p) => FLASHY.test(p)).map((p) => p + ':' + k[p]).sort().join('|');
+      let changes = 0;
+      for (let i = 1; i < kf.length; i++) {
+        if (look(kf[i]) === look(kf[i - 1])) continue;
+        const m = /steps\((\d+)/.exec(kf[i - 1].easing || '');
+        changes += m ? Number(m[1]) : 1;
+      }
+      if (kf.length > 1 && look(kf[kf.length - 1]) !== look(kf[0]) && !String(t.direction || '').includes('alternate')) changes++;
+      const perS = changes * 1000 / dur * Math.abs(a.playbackRate || 1);
+      if (perS <= 3) return null;
+      const tg = a.effect.target;
+      return { css: tg && tg.nodeType === 1 ? path(tg) : '', name: a.animationName || a.transitionProperty || a.id || '',
+        per_s: Math.round(perS * 100) / 100, duration_ms: Math.round(dur) };
+    } catch (e) { return null; }
+  };
+  // Read as each one starts (3.A spec 1.5.0), so an animation that has ended
+  // before the end of the watch still counts: a one-off burst (fixture f08).
+  M.fastSeen = new Map();
+  const noteAnim = (a) => {
+    if (!a || M.fastSeen.has(a) || M.fastSeen.size >= 20) return;
+    const r = fastRec(a);
+    if (r) M.fastSeen.set(a, r);
+  };
+  const onAnimStart = (e) => {
+    try {
+      const el = e.composedPath ? e.composedPath()[0] : e.target;
+      if (el && el.getAnimations) for (const a of el.getAnimations()) noteAnim(a);
+    } catch (err) {}
+  };
+  M.watchAnims = (root) => {
+    for (const k of ['animationstart', 'transitionrun']) root.addEventListener(k, onAnimStart, true);
+  };
+  M.watchAnims(window);
+  const oan = Element.prototype.animate;
+  if (oan) Element.prototype.animate = function (...a) { const r = oan.apply(this, a); try { noteAnim(r); } catch (e) {} return r; };
   M.fastAnims = () => {
-    const out = [];
+    const out = [], seen = new Set();
     for (const a of document.getAnimations()) {
       if (out.length >= 20) break;
-      try {
-        if (a.playState !== 'running' || !a.effect || !a.effect.getKeyframes) continue;
-        const t = a.effect.getComputedTiming();
-        const dur = typeof t.duration === 'number' ? t.duration : 0;
-        if (!(dur > 0)) continue;
-        const kf = a.effect.getKeyframes();
-        const look = (k) => Object.keys(k).filter((p) => FLASHY.test(p)).map((p) => p + ':' + k[p]).sort().join('|');
-        let changes = 0;
-        for (let i = 1; i < kf.length; i++) {
-          if (look(kf[i]) === look(kf[i - 1])) continue;
-          const m = /steps\((\d+)/.exec(kf[i - 1].easing || '');
-          changes += m ? Number(m[1]) : 1;
-        }
-        if (kf.length > 1 && look(kf[kf.length - 1]) !== look(kf[0]) && !String(t.direction || '').includes('alternate')) changes++;
-        const perS = changes * 1000 / dur * Math.abs(a.playbackRate || 1);
-        if (perS <= 3) continue;
-        const tg = a.effect.target;
-        out.push({ css: tg && tg.nodeType === 1 ? path(tg) : '', name: a.animationName || a.transitionProperty || a.id || '',
-          per_s: Math.round(perS * 100) / 100, duration_ms: Math.round(dur) });
-      } catch (e) {}
+      if (a.playState !== 'running') continue;
+      const r = fastRec(a);
+      if (r) { out.push(r); seen.add(a); }
+    }
+    for (const [a, r] of M.fastSeen) {
+      if (out.length >= 20) break;
+      if (!seen.has(a)) out.push(r);
     }
     return out;
   };
