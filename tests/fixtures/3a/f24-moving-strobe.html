@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><title>A strobe that moves</title>
+<style>
+body { margin: 0; font: 16px sans-serif; background: #808080; }
+h1 { margin: 8px; font-size: 20px; }
+/* 5 flashes a second over 400 x 300 px, moving 100 px a second. */
+@keyframes f { 0%, 49.9% { background: #000; } 50%, 100% { background: #fff; } }
+@keyframes move { from { transform: translateX(0); } to { transform: translateX(500px); } }
+#s { position: absolute; left: 0; top: 60px; width: 400px; height: 300px;
+     animation: f 200ms steps(1) infinite, move 5s linear infinite; }
+</style>
+</head>
+<body>
+<main>
+<h1>A strobe that moves</h1>
+<div id="s" role="img" aria-label="Banner"></div>
+</main>
+</body>
+</html>

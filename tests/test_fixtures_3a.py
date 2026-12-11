@@ -63,6 +63,11 @@ CASES = {
     "f21-four-videos": ("NEEDS_REVIEW", ["A3"], ["a video past the first three"]),
     # No file until the page gives one on play: not measured, never "streams".
     "f22-no-file-yet": ("NEEDS_REVIEW", ["A3"], ["no file we can see"]),
+    # A panel that slides into place once (round 2's 5340, 1.6.0): motion,
+    # not flashing.
+    "f23-slide-in": ("DNA", ["A4"], ["does not apply"]),
+    # A large strobe that moves: still flashing where it goes (1.6.0).
+    "f24-moving-strobe": ("NOT_TESTED", ["A2", "F2"], ["fails WCAG 2.3.1"]),
     # 2.B's marquee page: a marquee runs by the wall clock (V7): not measured.
     "../2x/t-marquee": ("NEEDS_REVIEW", ["A3"], ["marquee"]),
 }

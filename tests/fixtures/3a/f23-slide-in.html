@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><title>A panel slides in</title>
+<style>
+body { margin: 0; font: 16px sans-serif; background: #fff; }
+h1 { margin: 8px; font-size: 20px; }
+#frame { position: absolute; left: 40px; top: 60px; width: 480px; height: 360px; overflow: hidden; background: #fff; }
+/* A dialog's entrance, as round 2's 5340 has it: a short fade, and the
+   panel slides up into place once. Dark bars stand in for lines of text. */
+@keyframes enter { from { opacity: 0.9; } }
+@keyframes slide { from { transform: translateY(320px); } }
+#frame { animation: enter 150ms; }
+#panel { animation: slide 450ms ease-out; }
+.bar { height: 6px; margin: 0 16px 10px; background: #000; }
+.block { height: 80px; margin: 0 16px 12px; background: #222; }
+</style>
+</head>
+<body>
+<main>
+<h1>A panel slides in</h1>
+<div id="frame">
+<div id="panel" role="dialog" aria-label="What will be our climate legacy?">
+<div class="block"></div>
+<div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+<div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+<div class="block"></div>
+<div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+</div>
+</div>
+</main>
+</body>
+</html>
