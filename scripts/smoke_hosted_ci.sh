@@ -34,7 +34,7 @@ IP_KC=172.30.0.2 IP_PROXY=172.30.0.3 IP_TOBI=172.30.0.4 IP_PAGE=172.30.0.10
 PAGE=http://page.tobi508-smoke.gov/
 # The proxy's host port: any free one (a runner can hold 443 already), or
 # PROXY_PORT. The server's Host check reads it from PUBLIC_BASE_URL.
-PROXY_PORT=${PROXY_PORT:-$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')}
+PROXY_PORT=${PROXY_PORT:-$(python3 -c 'import socket; s=socket.socket(); s.bind(("", 0)); print(s.getsockname()[1])')}
 BASE=https://tobi.smoke.test:$PROXY_PORT
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
