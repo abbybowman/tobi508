@@ -30,7 +30,7 @@ does not say which, and 2.2 computes chromaticity from linear values.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 
 import numpy as np
 from pydantic import BaseModel, Field
@@ -626,6 +626,100 @@ def analyze(
             int(round(cell_px)),
         ]
     return out
+
+
+# ── Motion is not flashing (spec 1.6.0, Terms) ────────────────────────────
+
+MOTION_TILE = 32  # CSS px per tile side
+MOTION_SHIFTS = 8  # the strongest shifts tried, besides none
+
+
+def _shifts(lp: np.ndarray, lc: np.ndarray, k: int) -> list[tuple[int, int]]:
+    """The `k` strongest shifts (dy, dx) taking `lp` to `lc`: peaks of the
+    phase correlation, over the part of the frames that changed (with a
+    margin as wide as the largest move tried)."""
+    ys, xs = np.nonzero(np.abs(lc - lp) > EPS)
+    if not len(ys):
+        return []
+    h, w = lc.shape
+    m = max(h, w) // 4
+    y0, y1 = max(0, ys.min() - m), min(h, ys.max() + 1 + m)
+    x0, x1 = max(0, xs.min() - m), min(w, xs.max() + 1 + m)
+    a, b = lp[y0:y1, x0:x1], lc[y0:y1, x0:x1]
+    f = np.fft.rfft2(a) * np.conj(np.fft.rfft2(b))
+    r = np.fft.irfft2(f / (np.abs(f) + EPS), s=a.shape)
+    hh, ww = r.shape
+    out: list[tuple[int, int]] = []
+    for i in np.argsort(r.ravel())[::-1]:
+        dy, dx = divmod(int(i), ww)
+        dy, dx = (dy - hh if dy > hh // 2 else dy), (dx - ww if dx > ww // 2 else dx)
+        if (dy, dx) != (0, 0) and (dy, dx) not in out:
+            out.append((dy, dx))
+        if len(out) == k:
+            break
+    return out
+
+
+def _moved(lp: np.ndarray, lc: np.ndarray, cell: int, tile: int) -> np.ndarray:
+    """Cells (of `cell` px) that a shift of the previous frame explains, a
+    whole tile at a time: every cell of the tile within GENERAL_DELTA of the
+    previous frame moved by no shift or one of the main shifts. A shift
+    other than none explains only a tile that is not of one even brightness,
+    so a flat area that changes brightness is never put down to movement."""
+    h, w = lc.shape
+    cc = blocks(lc, cell)
+    gh, gw = cc.shape
+    t = max(1, tile // cell)
+    th, tw = -(-gh // t), -(-gw // t)
+
+    def tiles(a: np.ndarray, fill: float) -> np.ndarray:
+        a = np.pad(a, ((0, th * t - gh), (0, tw * t - gw)), constant_values=fill)
+        return a.reshape(th, t, tw, t)
+
+    ct = tiles(cc, np.nan)
+    flat = (np.nanmax(ct, axis=(1, 3)) - np.nanmin(ct, axis=(1, 3))) < GENERAL_DELTA
+    ok = np.zeros((th, tw), bool)
+    for dy, dx in [(0, 0), *_shifts(lp, lc, MOTION_SHIFTS)]:
+        ref = np.full((h, w), np.nan, np.float32)
+        ys, ye = max(0, -dy), min(h, h - dy)
+        xs, xe = max(0, -dx), min(w, w - dx)
+        if ys >= ye or xs >= xe:
+            continue
+        ref[ys:ye, xs:xe] = lp[ys + dy : ye + dy, xs + dx : xe + dx]
+        # A cell partly off the previous frame is not reproduced (nan).
+        good = np.abs(cc - blocks(ref, cell)) < GENERAL_DELTA
+        g = tiles(good, True)
+        tile_ok = g.all(axis=(1, 3))
+        if (dy, dx) != (0, 0):
+            tile_ok &= ~flat
+        ok |= tile_ok
+    cells = np.repeat(np.repeat(ok, t, 0), t, 1)[:gh, :gw]
+    return cells
+
+
+def still(
+    frames: Iterable[np.ndarray], cell: int = CELL, tile: int = MOTION_TILE
+) -> Iterator[np.ndarray]:
+    """Frames with movement taken out (spec 1.6.0, "Motion is not flashing"):
+    in each frame, the cells a shift of the frame before explains keep the
+    pixels they had in the frame given before, so only a change of
+    brightness reaches the count. `cell` and `tile`: frame px."""
+    prev = out = lp = None
+    for frame in frames:
+        f = np.asarray(frame)[..., :3]
+        if prev is None or f.shape != prev.shape:
+            out, prev, lp = f, f, luminance(linear(f))
+            yield out
+            continue
+        if np.array_equal(f, prev):
+            yield out
+            continue
+        lc = luminance(linear(f))
+        keep = np.repeat(np.repeat(_moved(lp, lc, cell, tile), cell, 0), cell, 1)
+        keep = keep[: f.shape[0], : f.shape[1]]
+        out = np.where(keep[..., None], out, f)
+        prev, lp = f, lc
+        yield out
 
 
 def steps_ms(seconds: float, fps: int = 60) -> list[int]:

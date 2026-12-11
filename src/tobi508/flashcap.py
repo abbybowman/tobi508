@@ -135,7 +135,14 @@ def analyze_screencast(got: list[tuple[float, str]], vw: float) -> flash.Analysi
     if len({a.shape for a in arrays}) > 1:
         return flash.Analysis(frames=len(got))
     px = vw / arrays[0].shape[1]
-    return flash.analyze(arrays, [(t - t0) * 1000 for t, _ in got], px=px, fine=False)
+    # Motion is not flashing (1.6.0): tiles of MOTION_TILE CSS px, whole cells.
+    tile = max(flash.CELL, round(flash.MOTION_TILE / px / flash.CELL) * flash.CELL)
+    return flash.analyze(
+        flash.still(arrays, flash.CELL, tile),
+        [(t - t0) * 1000 for t, _ in got],
+        px=px,
+        fine=False,
+    )
 
 
 # ── The stepped capture ───────────────────────────────────────────────────
@@ -296,9 +303,22 @@ def changed_box(pngs: list[bytes], cell: int = flash.CELL) -> list[int] | None:
     return [x0, y0, x1, y1]
 
 
-def _crops(pngs: list[bytes], box: list[int]) -> Iterator[np.ndarray]:
-    for png in pngs:
-        yield np.asarray(Image.open(io.BytesIO(png)).convert("RGB").crop(box))
+def _crops(
+    pngs: list[bytes], box: list[int], mask: np.ndarray | None = None
+) -> Iterator[np.ndarray]:
+    """The frames inside `box`, with movement taken out (1.6.0) over the whole
+    screen first, so content that moves in from outside the box is still
+    found. Masked pixels (real-time media) are black before that."""
+
+    def full() -> Iterator[np.ndarray]:
+        for png in pngs:
+            a = np.asarray(Image.open(io.BytesIO(png)).convert("RGB"))
+            if mask is not None and mask.shape == a.shape[:2]:
+                a = np.where(mask[..., None], 0, a).astype(np.uint8)
+            yield a
+
+    for f in flash.still(full()):
+        yield f[box[1] : box[3], box[0] : box[2]]
 
 
 def analyze_stepped(pngs: list[bytes], mask: np.ndarray | None) -> flash.Analysis:
@@ -310,7 +330,7 @@ def analyze_stepped(pngs: list[bytes], mask: np.ndarray | None) -> flash.Analysi
         )
     m = None if mask is None else mask[box[1] : box[3], box[0] : box[2]]
     return flash.analyze(
-        _crops(pngs, box), _times(len(pngs)), mask=m, origin=(box[0], box[1])
+        _crops(pngs, box, mask), _times(len(pngs)), mask=m, origin=(box[0], box[1])
     )
 
 
