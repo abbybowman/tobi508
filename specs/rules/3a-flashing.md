@@ -10,7 +10,7 @@ source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3
 
 The tool gives each page one 3.A outcome: DOES NOT APPLY, NOT TESTED or NEEDS REVIEW. It never gives PASS or FAIL, because the TT does not (p. 18). This is the one test whose TT text names NOT TESTED (p. 6; `tt.json` `not_tested_named`).
 
-When flashing is found, the finding also carries the tool's own *assessment* against WCAG 2.0 SC 2.3.1: fails, does not fail, or could not assess, with the evidence. It is kept in the report and in the SCRT export's comment, so the results stay on record. The assessment is never an outcome.
+When flashing is found, the finding also carries the tool's own *assessment* against WCAG 2.0 SC 2.3.1: fails, does not fail, or could not assess, with the evidence. It is kept in the report and in the SCRT export's comment, so the results stay on record (research O1). The assessment is never an outcome.
 
 Pass T reads every image as [2.B](2b-blinking-moving-scrolling.md) section 2 says (not the first 30; lazy images after a scroll; type before size; redirects followed), and guard CN counts only the inventory's addresses it read; a page with a strobing GIF after the 31st image is NOT TESTED (flashing found). An animated image whose frames at the size shown would come to more than 100 MB of pixels is not measured, nor one whose measurement takes more than 60 s (A3: a capture time cut short); round 2's 14194 has a 192-frame GIF shown large, which reading every image found, and fetching its frames jammed the browser connection for the rest of the test. Built in `checks/t3a.py`, `flashcap.py` (capture) and `flash.py` (counting). Browser checks: [_browser-checks.md](_browser-checks.md#3a). Research: [research/2026-11-03-3a-flashing.md](../../docs/research/2026-11-03-3a-flashing.md) ("research" below).
 
@@ -18,7 +18,7 @@ Pass T reads every image as [2.B](2b-blinking-moving-scrolling.md) section 2 say
 
 **Other sources** (details and quotes in the research note, sections 2 and 3):
 
-- **WCAG 2.0 SC 2.3.1** decides the assessment, since Section 508 incorporates WCAG 2.0: [Understanding 2.3.1, WCAG 2.0](https://www.w3.org/TR/UNDERSTANDING-WCAG20/seizure-does-not-violate.html) (thresholds, Notes 1-3, the fine-pattern exception).
+- **WCAG 2.0 SC 2.3.1** decides the assessment, since Section 508 incorporates WCAG 2.0 (research O3): [Understanding 2.3.1, WCAG 2.0](https://www.w3.org/TR/UNDERSTANDING-WCAG20/seizure-does-not-violate.html) (thresholds, Notes 1-3, the fine-pattern exception).
 - **WCAG 2.2** ([Understanding](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)): its red-flash definition, reported where it differs; analysis at the largest scale a user may view (video at full screen); looping GIFs analyzed while looping.
 - **Techniques** [G19](https://www.w3.org/TR/2016/NOTE-WCAG20-TECHS-20161007/G19) (seven transitions are 3.5 flashes), [G176](https://www.w3.org/TR/2016/NOTE-WCAG20-TECHS-20161007/G176) (21,824 px) and [G15](https://www.w3.org/TR/2016/NOTE-WCAG20-TECHS-20161007/G15).
 - **No answer key:** no ACT rule, no DHS ACT data, no Baseline Alignment cases. Fixtures are custom pages (`tests/fixtures/3a/`).
@@ -35,7 +35,7 @@ Pass T reads every image as [2.B](2b-blinking-moving-scrolling.md) section 2 say
 - *Flashes in a window*: the transitions of a cell in a one-second window [t, t + 1 s), divided by 2; windows start at every frame. Seven transitions are 3.5 flashes (G19); six (three flashes) always end on the starting state, so they are not flashing.
 - *Flashing cell*: more than 6 general or more than 6 red transitions in some window.
 - *Fine pattern* (detection kept): a sample of single pixels (every other one across and down) is counted the same way (general only). A flashing pixel with no flashing cell within one cell of it is a fine, balanced pattern that the cells average out (a 2 px checkerboard inverting).
-- *Flashing found*: any flashing cell or fine pattern, whatever its size. Content flashing 3 times a second or less is blinking (2.B).
+- *Flashing found* (research O2): any flashing cell or fine pattern, whatever its size. Content flashing 3 times a second or less is blinking (2.B).
 - *Concurrent flashing area*: in one frame, the flashing cells of a window that are changing in that frame (between the old state's last frame and the new one's first), inside the best 341 × 256 rectangle, rounded up to whole cells (344 × 256). Counted per frame; the largest in the window is used.
 - *Over the threshold*: that area exceeds 21,824 px (25% of 341 × 256; G176).
 
@@ -44,7 +44,7 @@ Pass T reads every image as [2.B](2b-blinking-moving-scrolling.md) section 2 say
 | # | Evidence | Outcome | Source |
 | --- | --- | --- | --- |
 | A1 | Pass T could not run | NEEDS REVIEW, not performed, with the reason | p. 5 |
-| A2 | Flashing found in any source | NOT TESTED, with the assessment (section 3) | p. 18 test condition |
+| A2 | Flashing found in any source | NOT TESTED, with the assessment (section 3) | p. 18 test condition; research O1, O2 |
 | A3 | No flashing found, but something was not measured: a streaming player, media over the recording cap or not recorded, a video that cannot be decoded or has no file the tool can see (no `src`, a file the server does not have, a streaming address, a file over the cap), more than 3 videos on the page (the first 3, played ones first, are read; the rest are named), more than 20 audio and video elements in a frame (pass T reads 20), a video beyond the first 10 s (O4), a `<marquee>`, a capture that failed or that time cut short, or the screencast saw more flashing than every measurement explains (by more than one transition; the net for real-time content the capture cannot step, such as a CSS background GIF) | NEEDS REVIEW, not performed, naming what was not measured | p. 5; research section 4 |
 | A4 | No flashing found, and every trigger was measured (or there were none) | DOES NOT APPLY | p. 18 test condition |
 
@@ -83,9 +83,9 @@ Given only with A2. One assessment per flashing source (the stepped capture, an 
 | F4 | Two sources on the page (not video, which is analyzed full screen), each under the threshold, whose flashing places fit in one 341 × 256 rectangle and whose areas add up over 21,824 px. Their times cannot be aligned frame by frame (a decoded image beside the stepped capture). Sources in the same stepped capture are aligned and counted together (F2) | Could not assess: "flashing in several places at once may add up; a person should check" | WCAG 2.0 ("combined area of flashes occurring concurrently") |
 | F5 | Otherwise | Does not fail | WCAG 2.0 definition (2); G176 |
 
-The page's assessment is fails if any source fails; else could not assess if any could not; else does not fail. Where WCAG 2.2's red rule changes a source's result (F3 or F5), the note says so.
+The page's assessment is fails if any source fails; else could not assess if any could not; else does not fail. Where WCAG 2.2's red rule changes a source's result (F3 or F5), the note says so (research O3).
 
-**Plain-language sentences** (the note never explains the TT background):
+**Plain-language sentences** (research O1 wording; the note never explains the TT background):
 
 | Case | Sentence |
 | --- | --- |

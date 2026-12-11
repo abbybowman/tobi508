@@ -86,7 +86,7 @@ Each pair is an *instance*.
 
 ## 4. Judgment questions
 
-J1 is settled by looking (AGENTS.md principle 8): the agent compares two names a careful tester would read in ANDI's output, and answers unsure whenever they do not settle it.
+J1 is settled by looking (CONTRIBUTING.md principle 8): the agent compares two names a careful tester would read in ANDI's output, and answers unsure whenever they do not settle it.
 
 ### J1. Are these two components identified consistently?
 
@@ -117,7 +117,7 @@ J1 is settled by looking (AGENTS.md principle 8): the agent compares two names a
 | A description added on one page only | Not agreeing: J1 | Spec rule |
 | Components only on the tested page | Not compared (p. 44 Note) | Spec rule |
 | A footer "Home" here and a story bar's logo there, or a breadcrumb "Home" and that logo, go to one address | Not paired: two components; the same footer worded two ways on two pages is still paired | Spec rule; fixtures l1/l2 against l3/l4 |
-| Links in the pages' own content that go to one address with different words | Not paired by destination, so not compared; the same links inside the header, menu, search or footer are still paired by destination and compared, so a link renamed there is a FAIL | Spec rule; fixture g1/g2 against `renamed` |
+| Links in the pages' own content that go to one address with different words | Not paired by destination, so not compared; the same links inside the header, menu, search or footer are still paired by destination and compared like any other pair (section 3) | Spec rule; fixture g1/g2 against `renamed` |
 | A page whose Content-Security-Policy blocks ANDI | A2 NEEDS REVIEW for that page | V3 in [_browser-checks.md](_browser-checks.md#9a) |
 
 ## 6. What a FAIL records

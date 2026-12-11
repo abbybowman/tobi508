@@ -311,7 +311,7 @@ A built test's FAIL at the mechanism is named in the note.
 
 ## 4. Judgment questions
 
-J1 is settled by looking (AGENTS.md principle 8):
+J1 is settled by looking (CONTRIBUTING.md principle 8):
 the key press that stopped the content is the mechanical check. The agent
 judges only whether a user would recognize the control, and answers unsure
 whenever the evidence does not settle it. J2 never leads to PASS on its
@@ -348,7 +348,7 @@ V-numbers are in [_browser-checks.md](_browser-checks.md#2c).
 | A carousel that pauses on focus or hover (Slick, Splide) | K2, never PASS; pass T has no pointer over the page | V6 (research item 12) |
 | A carousel slower than the watch (8–10 s per slide) | The timer hook's period; A2 when nothing changed | V4 |
 | A ticker fed by polling | A2 (the replay repeats the first response) | V5 (research item 10) |
-| A control inside the carousel (its own pause button) | Inside the content: a candidate | |
+| A control inside the carousel (its own pause button) | Inside the content: a candidate | Terms (*content*: the whole carousel, its own controls included) |
 | A frequency field that needs a value (ACT efbfc7 passed 4) | K5, naming the field | ACT efbfc7 |
 | A control that opens a dialog of controls (ACT efbfc7 passed 5) | The opener has no effect on its own: K5 when J2 or the opener's name points to it; a person checks | ACT efbfc7 |
 | A timer or counter in an iframe | Regions and elements are read in every frame; iframe content counts inline | V7 |
