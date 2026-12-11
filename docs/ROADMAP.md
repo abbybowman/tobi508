@@ -5,7 +5,7 @@ lives. An item filed as a GitHub issue keeps its scope, cells, decisions
 and progress in the issue; its row here is only its step, a few words and
 the link, and the row is deleted when the issue closes. An item with no
 issue says what it is in a sentence or two and links its plan, if it has
-one. A decision goes into the spec, `CLAUDE.md` or `docs/solutions/`,
+one. A decision goes into the spec, `AGENTS.md` or `docs/solutions/`,
 not here. A plan in `docs/plans/` that is built is deleted (git keeps
 it); point what cited it at what is current.
 
@@ -51,7 +51,7 @@ has. A row filed as an issue is worked as
 ## Decisions waiting for Abby
 
 - **Publishing the repository.** GSA asks for a GitHub repository;
-  [security-controls.md](security-controls.md) says NASA's release review comes first.
+  [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md) says NASA's release review comes first.
 - **The status table's thresholds** (step 10d shows the counts first).
 - **Windows headed Chrome**, last run 2026-11-02: run it again, or state
   the limit.
@@ -61,12 +61,12 @@ has. A row filed as an issue is worked as
   `round2/adjudications.json`.
 - **Spec decisions left from the code review** (E-03, E-13, H-04, M-02,
   4.F's "order does not matter"), the settle rule, 2.B's random content,
-  a second browser and CLAUDE.md's lists: worded in
+  a second browser and AGENTS.md's lists: worded in
   [the archive](archive/2026-11-17-roadmap-before-the-last-day.md).
 - **The two [TO CONFIRM] items:** the route for reporting a
   vulnerability (`SECURITY.md`: NASA's disclosure policy, or a named
   contact) and whether `runs/` needs an access rule
-  ([security-controls.md](security-controls.md)).
+  ([SECURITY-CONTROLS.md](SECURITY-CONTROLS.md)).
 
 ## Later
 

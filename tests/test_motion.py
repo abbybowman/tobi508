@@ -1,5 +1,5 @@
 """Pass T (motion.py) on custom pages in tests/fixtures/2x/: the facts the
-2.x checks will read. No outcomes here (CLAUDE.md principle 2).
+2.x checks will read. No outcomes here (CONTRIBUTING.md principle 2).
 
 These run in the suite's browser (the headless shell, or TEST_BROWSER_CHANNEL)
 without the autoplay flag: none of these pages has media. Which browser

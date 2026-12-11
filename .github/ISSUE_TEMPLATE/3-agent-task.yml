@@ -1,0 +1,75 @@
+name: Agent-ready task
+description: Scoped work written so a coding agent can pick it up and finish it without more context. The issue holds everything the work needs.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue is one thread: one branch, and no TT test shared with another open thread at the same time. How every thread works, reruns and reports is in `docs/how-to/work-an-issue.md`; don't repeat it here.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is wrong or wanted today and why it matters, in a few sentences. Name the pages or fixtures it shows on.
+    validations:
+      required: true
+  - type: input
+    id: tests
+    attributes:
+      label: TT tests this changes
+      description: Used to find overlaps with other open issues. "None" if it changes no test.
+      placeholder: "4.D, 5.D"
+    validations:
+      required: true
+  - type: input
+    id: order
+    attributes:
+      label: Depends on, blocks, overlaps
+      placeholder: "Waits for #134. Blocks #137. Shares 5.D with #137."
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, in order
+      description: Wrong outcomes first, then NEEDS REVIEW turned into outcomes. Mark a step "approval" when it turns NEEDS REVIEW into an outcome or removes a FAIL an answer key confirms; it waits for a maintainer's yes.
+      value: |
+        | Step | What changes | What it should move | Approval |
+        | --- | --- | --- | --- |
+        |  |  |  | no |
+    validations:
+      required: true
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions for a maintainer
+      description: Questions the research leaves open (CONTRIBUTING.md, "Research before drafting").
+      value: |
+        - [ ]
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ] Each step merged, or moved to another issue with a reason
+        - [ ] Spec versions bumped and locked; a maintainer approved every "approval" step's spec text
+        - [ ] Judge eval run for each changed question, rubric or input
+        - [ ] The rerun on all three rounds' frozen pages (docs/how-to/work-an-issue.md), every moved cell shown beside the key
+        - [ ] README "Known wrong outcomes" and docs/KNOWN-LIMITS.md updated in the same commits
+  - type: textarea
+    id: detail
+    attributes:
+      label: Detail
+      description: Research found, links to code and evidence. Quote a short passage instead of linking to it.
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Agent prompt
+      description: Starts from this issue. Only what the issue does not already say.
+      value: |
+        ```text
+        Work issue abbybowman/tobi508#<n>. The issue is the scope: read its body and its comments first. Then read CONTRIBUTING.md, AGENTS.md and docs/how-to/work-an-issue.md.
+
+        <context the thread needs that the issue does not hold>
+
+        Order: <steps, with the approval gates>.
+
+        At the end, the rerun as the how-to says, for <tests>, and tick the issue's "Done when".
+        ```

@@ -1,14 +1,13 @@
 """What every TT check module provides, and the context a run gives it.
 
 One module per TT test (e.g. checks/t4c.py), registered in checks/__init__.py.
-A check never decides an outcome outside its rules spec (CLAUDE.md principle
+A check never decides an outcome outside its rules spec (CONTRIBUTING.md principle
 2): `evaluate` applies the spec's rows to the evidence, and nothing else does.
 
 Adding a check (4.D, 4.E, 4.F and 5.D were built this way; copy t4e.py, the
 smallest, t5d.py for a form test, or t9b.py for a multi-page test):
-  1. Research first (CLAUDE.md): the TT text, W3C Understanding and its
-     techniques, ACT rules and DHS's verdicts, the ICT Testing Baseline
-     test and its Baseline Alignment cases; read the vendored pages before
+  1. Research first, from every source CONTRIBUTING.md lists under
+     "Research before drafting"; read the vendored pages before
      writing rules (5.D's TC10.C-3-fail-2 changed a rule). Then draft
      specs/rules/<id>-<name>.md from _template.md at 0.1.0: only what the TT
      PDF asks a tester to do; reuse the walk, walk extras and the existing
@@ -41,8 +40,7 @@ smallest, t5d.py for a form test, or t9b.py for a multi-page test):
   6. When fixtures pass, make the spec match the code exactly (every row
      the code has, the spec has), set spec_version 1.0.0, move
      <id>-build-tasks.md's V-checks to specs/rules/_browser-checks.md and
-     what is left to docs/ROADMAP.md, delete the file, and add any lesson
-     that cost time to docs/solutions/.
+     what is left to an issue, and delete the file.
   7. Give it a time budget in config.TEST_BUDGETS_DEFAULT (about twice
      its longest collect on real pages, at least 60 s), and an AFTER entry
      below if it reads evidence another test's replays leave.
@@ -170,8 +168,8 @@ class RunContext:
     # recorded when a selected check compares pages (`uses_pages`).
     pages: list[PageRef] = field(default_factory=list)
     # Record one more live page on the tested page's host (19.A's site search
-    # only; CLAUDE.md). Returns its PageRef; raises ValueError if refused.
-    # None when resuming (no live loads then).
+    # only; docs/SECURITY-CONTROLS.md). Returns its PageRef; raises
+    # ValueError if refused. None when resuming (no live loads then).
     record_live: Any = None
     # A fresh load with pass T's hooks (motion.MOTION_INIT_JS) before page
     # scripts, for 2.A-2.D (motion.collect). None when not available.

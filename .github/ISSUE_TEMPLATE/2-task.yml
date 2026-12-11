@@ -1,0 +1,25 @@
+name: Task
+description: Something to build, change or tidy up that isn't a wrong result. Write what you know; it can be refined later.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What should change, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How we'll know it's finished.
+  - type: input
+    id: tests
+    attributes:
+      label: TT tests it touches, if any
+      placeholder: "4.D, 5.B, or None"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Links, related issues, anything else useful.

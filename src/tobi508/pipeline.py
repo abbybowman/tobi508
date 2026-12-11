@@ -469,7 +469,7 @@ def check_other_pages(
 ) -> list[str]:
     """The caller's other pages, deduplicated in order; raises RunRefused if
     one is not allowed, not on the tested page's host, or is the page itself.
-    Page content never adds to this list (CLAUDE.md principle 5)."""
+    Page content never adds to this list (CONTRIBUTING.md principle 5)."""
     out: list[str] = []
     for u in other:
         if not any(same_address(u, o) for o in out):
@@ -548,7 +548,7 @@ def _live_recorder(
     live_browser, settings, run, report, proxy, final_url, get_browser, tested_har=None
 ):
     """Pages 19.A loads itself, each by the code a caller's other page uses
-    (`capture_other`): its live site search (CLAUDE.md),
+    (`capture_other`): its live site search (docs/SECURITY-CONTROLS.md),
     its suspected aliases of the tested page
     and its suggested pages.
     Allowlisted on every hop and on the tested page's host after redirects;
@@ -1447,7 +1447,7 @@ async def run_tt_tests(
         except RunRefused:
             raise  # its folder is already removed
         except BaseException:
-            # A tool error leaves no run folder (CLAUDE.md).
+            # A tool error leaves no run folder (docs/ARCHITECTURE.md).
             shutil.rmtree(run.dir, ignore_errors=True)
             raise
         finally:

@@ -3,7 +3,7 @@
 Lessons from building 9.A, 9.B and 9.C (2026-11-02).
 
 **The other pages come from the caller, never from the page.** Following
-the tested page's links would let page content choose a URL (CLAUDE.md
+the tested page's links would let page content choose a URL (CONTRIBUTING.md
 principle 5). `other_pages` takes 1–5 URLs; each passes the allowlist and
 must be on the tested page's host before and after redirects, else the
 call is a tool error. Each is recorded as its own HAR

@@ -7,6 +7,24 @@ agents answer them for real, seeing only what a consumer agent would get.
 The agent eval (a model driving this server, against the same model with
 Playwright MCP) is in `agent/`: see [agent/README.md](agent/README.md).
 
+## Records
+
+- Never rewrite `judging/`: its runs, transcripts and `lock.json` hashes are records of what ran, and a locked round is scored with the code at its lock commit. The locked rounds keep old names and paths (`a11y_assist`, `docs/rules/`).
+- Every judging round's folder has the same layout ([run a judging round](../docs/how-to/run-a-judging-round.md), "The round's folder"): no per-round `.gitignore` lines, no working papers in it, `ARCHIVE.md` at its root, and nothing added to `results/` after the lock.
+- A rerun on a round's pages is development evidence; it never replaces the round's blind score.
+- After changing an open question, its rubric or its input, run the judge eval below ([judge-eval.md](../docs/solutions/judge-eval.md)): scripted answers in `tests/` test the rules, not the questions.
+
+## Commands at a glance
+
+```bash
+uv run python evals/judge_eval.py prepare /tmp/eval   # judge eval packets ...
+uv run python evals/judge_eval.py apply /tmp/eval     # ... after one agent answers them
+uv run python evals/judge_eval.py answer /tmp/eval --backend api --dry   # the server judge: size first, no model call
+uv run python evals/time_budget.py budget/agency-home.html   # where a run's time goes
+uv run python evals/judging.py scan evals/judging/<round>   # then apply, lock, score (below)
+uv run python -m evals.agent.freeze evals/judging/<round>   # agent eval: then run --arm a|b, lock, score
+```
+
 ## Run
 
 ```bash

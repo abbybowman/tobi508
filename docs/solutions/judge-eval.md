@@ -12,7 +12,7 @@ whose scripted answer was wrong (4.F f15).
 **What we do.** `evals/judge_eval.py` builds a packet per page from the real
 tool output, a fresh agent answers it, and `apply` sends the answers through
 `tobi_answer_questions` and scores. Run it after any change to a question, rubric
-or question input (CLAUDE.md principle 6).
+or question input (CONTRIBUTING.md principle 6).
 
 **Leaks we had to close** (each would have handed the agent the answer):
 - Fixture file names in link addresses, page-text sources and evidence

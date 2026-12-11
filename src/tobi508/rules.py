@@ -138,7 +138,8 @@ def load_specs(rules_dir: Path) -> dict[TestId, RuleSpec]:
         if (
             path.name.endswith("-build-tasks.md")
             or path.name.startswith("_")
-            or path.name == "CLAUDE.md"  # instructions for AI sessions, not a spec
+            # instructions for coding agents, not a spec
+            or path.name in ("AGENTS.md", "CLAUDE.md", "CLAUDE.local.md")
         ):
             continue
         spec = load_spec(path)

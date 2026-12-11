@@ -1,7 +1,7 @@
 """2.C's mechanism rows (K1-K8, E1-E4) on hand-built evidence, including
 rows no fixture page triggers reliably (K1, K5, a focus-only probe that
 failed). Expected outcomes live here
-(CLAUDE.md principle 2: the rows are the spec's, copied into t2c.py)."""
+(CONTRIBUTING.md principle 2: the rows are the spec's, copied into t2c.py)."""
 
 from __future__ import annotations
 

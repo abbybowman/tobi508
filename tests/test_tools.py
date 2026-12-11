@@ -269,7 +269,7 @@ async def test_a_walk_that_fails_still_gives_findings(settings, monkeypatch):
 
 
 async def test_an_unexpected_error_leaves_no_run_folder(settings, monkeypatch):
-    """A call that ends in a tool error leaves no run folder (CLAUDE.md)."""
+    """A call that ends in a tool error leaves no run folder (docs/ARCHITECTURE.md)."""
     from tobi508 import pipeline
 
     def broken(*a, **kw):

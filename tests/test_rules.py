@@ -53,14 +53,18 @@ def test_every_rules_file_is_a_spec_or_build_tasks() -> None:
     assert names - spec_names <= {
         p
         for p in names
-        if p.endswith("-build-tasks.md") or p.startswith("_") or p == "CLAUDE.md"
+        if p.endswith("-build-tasks.md")
+        or p.startswith("_")
+        or p in ("AGENTS.md", "CLAUDE.md", "CLAUDE.local.md")
     }
 
 
-def test_a_claude_md_in_the_rules_folder_is_not_read_as_a_spec(tmp_path: Path):
-    # Claude Code reads a folder's CLAUDE.md; the spec loader must skip it.
+def test_agent_instructions_in_the_rules_folder_are_not_read_as_specs(tmp_path: Path):
+    # Coding agents read a folder's AGENTS.md (or a local CLAUDE.md); the spec
+    # loader must skip them.
     (tmp_path / "4c-no-keyboard-trap.md").write_text(SPEC_4C)
-    (tmp_path / "CLAUDE.md").write_text("# Instructions, not a spec\n")
+    for name in ("AGENTS.md", "CLAUDE.md", "CLAUDE.local.md"):
+        (tmp_path / name).write_text("# Instructions, not a spec\n")
     assert [s.path.name for s in load_specs(tmp_path).values()] == [
         "4c-no-keyboard-trap.md"
     ]
