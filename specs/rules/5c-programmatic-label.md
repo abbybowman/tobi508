@@ -5,7 +5,6 @@ spec_version: 1.18.1
 guards: reveal, drawn-past-wait
 count: fields.shadow, fields.frames, fields_hidden, contenteditable, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 5.C (1.3.1-programmatic-label)

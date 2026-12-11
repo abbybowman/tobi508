@@ -5,7 +5,6 @@ spec_version: 1.21.1
 guards: unrecorded-code, reveal, drawn-past-wait
 count: focusable@dna
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 4.F (2.4.3-focus-order-meaning)

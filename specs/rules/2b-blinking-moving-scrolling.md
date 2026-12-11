@@ -1,10 +1,9 @@
 ---
 tt_test: 2.B
 tt_name: 2.2.2-blinking-moving-scrolling
-spec_version: 1.5.0
+spec_version: 1.5.1
 count: images
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 2.B (2.2.2-blinking-moving-scrolling)

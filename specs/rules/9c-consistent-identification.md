@@ -4,7 +4,6 @@ tt_name: 3.2.4-consistent-identification
 spec_version: 1.14.1
 count: landmarks.shadow, links.shadow
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 9.C (3.2.4-consistent-identification)
@@ -118,7 +117,7 @@ J1 is settled by looking (AGENTS.md principle 8): the agent compares two names a
 | A description added on one page only | Not agreeing: J1 | Spec rule |
 | Components only on the tested page | Not compared (p. 44 Note) | Spec rule |
 | A footer "Home" here and a story bar's logo there, or a breadcrumb "Home" and that logo, go to one address | Not paired: two components; the same footer worded two ways on two pages is still paired | Spec rule; fixtures l1/l2 against l3/l4 |
-| Links in the pages' own content that go to one address with different words | Not paired by destination, so not compared; the same links inside the header, menu, search or footer are | Spec rule; fixture g1/g2 against `renamed` |
+| Links in the pages' own content that go to one address with different words | Not paired by destination, so not compared; the same links inside the header, menu, search or footer are still paired by destination and compared, so a link renamed there is a FAIL | Spec rule; fixture g1/g2 against `renamed` |
 | A page whose Content-Security-Policy blocks ANDI | A2 NEEDS REVIEW for that page | V3 in [_browser-checks.md](_browser-checks.md#9a) |
 
 ## 6. What a FAIL records

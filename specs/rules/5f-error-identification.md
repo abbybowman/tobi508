@@ -5,7 +5,6 @@ spec_version: 1.18.1
 guards: unrecorded-code, drawn-past-wait
 count: fields_hidden, fields.shadow, fields.frames, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 5.F (3.3.1-error-identification)

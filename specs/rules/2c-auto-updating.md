@@ -3,7 +3,6 @@ tt_test: 2.C
 tt_name: 2.2.2-auto-updating
 spec_version: 1.2.1
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 2.C (2.2.2-auto-updating)

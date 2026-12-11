@@ -3,7 +3,6 @@ tt_test: X.Y
 tt_name: <TT test name, e.g. 2.4.7-focus-visible>
 spec_version: 0.1.0
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: <name>
 ---
 
 <!--

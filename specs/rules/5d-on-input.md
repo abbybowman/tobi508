@@ -5,7 +5,6 @@ spec_version: 1.16.1
 guards: unrecorded-code, reveal, reveal-walk
 count: fields, fields_hidden, contenteditable, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 5.D (3.2.2-on-input)

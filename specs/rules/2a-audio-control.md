@@ -1,10 +1,9 @@
 ---
 tt_test: 2.A
 tt_name: 1.4.2-audio-control
-spec_version: 1.2.0
+spec_version: 1.2.1
 count: media_played.light, media_played.shadow, media_played.frames, media_played.detached, media.shadow, media.frames
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 2.A (1.4.2-audio-control)

@@ -5,7 +5,6 @@ spec_version: 1.11.1
 guards: unrecorded-code
 count: forms_with_button, fields_hidden, fields.shadow, fields.frames, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 5.H (3.3.4-error-prevention)

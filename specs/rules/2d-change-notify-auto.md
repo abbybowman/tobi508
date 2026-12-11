@@ -3,7 +3,6 @@ tt_test: 2.D
 tt_name: 4.1.2-change-notify-auto
 spec_version: 1.3.1
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 2.D (4.1.2-change-notify-auto)

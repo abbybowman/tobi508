@@ -5,7 +5,6 @@ spec_version: 1.24.1
 guards: unrecorded-code, reveal, reveal-walk, drawn-past-wait
 count: canvases, draggable
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 4.A (2.1.1-keyboard-access)

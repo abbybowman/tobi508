@@ -1,10 +1,9 @@
 ---
 tt_test: 3.A
 tt_name: 2.3.1-flashing
-spec_version: 1.4.0
+spec_version: 1.4.1
 count: images, players
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 3.A (2.3.1-flashing)

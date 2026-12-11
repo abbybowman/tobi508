@@ -61,5 +61,5 @@ whenever the evidence does not settle it, and only those go to a person.
 - Research first, then draft from `_template.md` (the steps at the top of
   `src/tobi508/checks/base.py`). `_browser-checks.md` holds the V-checks of
   built tests; `<id>-build-tasks.md` exists only while a test is built.
-- Ask the owner before a rule change that removes a FAIL an answer key
+- Ask a maintainer before a rule change that removes a FAIL an answer key
   confirms or turns a NEEDS REVIEW into a PASS.

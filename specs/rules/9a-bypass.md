@@ -4,7 +4,6 @@ tt_name: 2.4.1-bypass-function
 spec_version: 1.10.1
 count: landmarks.shadow, links.shadow
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 9.A (2.4.1-bypass-function)

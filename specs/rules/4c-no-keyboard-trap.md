@@ -1,10 +1,9 @@
 ---
 tt_test: 4.C
 tt_name: 2.1.2-no-keyboard-trap
-spec_version: 1.21.0
+spec_version: 1.21.1
 guards: unrecorded-code, reveal, reveal-walk-onward, drawn-past-wait
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
-owner: Abby Bowman
 ---
 
 # Rules spec: Test 4.C (2.1.2-no-keyboard-trap)

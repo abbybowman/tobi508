@@ -60,14 +60,14 @@ Counts and the run each comes from: [evals/STATUS.md](evals/STATUS.md). A test m
 <!-- status-table:start -->
 | ID | Test name | WCAG SC | Spec | Status |
 | --- | --- | --- | --- | --- |
-| 2.A | Audio control | [1.4.2](https://www.w3.org/TR/WCAG20/#visual-audio-contrast-dis-audio) | [1.2.0](specs/rules/2a-audio-control.md) | ✅ agrees with a tester; see known wrong outcomes below |
-| 2.B | Blinking moving scrolling | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.5.0](specs/rules/2b-blinking-moving-scrolling.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 2.A | Audio control | [1.4.2](https://www.w3.org/TR/WCAG20/#visual-audio-contrast-dis-audio) | [1.2.1](specs/rules/2a-audio-control.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 2.B | Blinking moving scrolling | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.5.1](specs/rules/2b-blinking-moving-scrolling.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 2.C | Auto updating | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.2.1](specs/rules/2c-auto-updating.md) | ⚠️ mostly left for a person; see known wrong outcomes below |
 | 2.D | Change notify auto | [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.3.1](specs/rules/2d-change-notify-auto.md) | ⚠️ mostly left for a person |
-| 3.A | Flashing | [2.3.1](https://www.w3.org/TR/WCAG20/#seizure-does-not-violate) | [1.4.0](specs/rules/3a-flashing.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 3.A | Flashing | [2.3.1](https://www.w3.org/TR/WCAG20/#seizure-does-not-violate) | [1.4.1](specs/rules/3a-flashing.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 4.A | Keyboard access | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.24.1](specs/rules/4a-keyboard-access.md) | ✅ agrees with a tester |
 | 4.B | No keystroke timing | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.4.1](specs/rules/4b-no-keystroke-timing.md) | ✅ agrees with a tester; see known wrong outcomes below |
-| 4.C | No keyboard trap | [2.1.2](https://www.w3.org/TR/WCAG20/#keyboard-operation-trapping) | [1.21.0](specs/rules/4c-no-keyboard-trap.md) | ✅ agrees with a tester |
+| 4.C | No keyboard trap | [2.1.2](https://www.w3.org/TR/WCAG20/#keyboard-operation-trapping) | [1.21.1](specs/rules/4c-no-keyboard-trap.md) | ✅ agrees with a tester |
 | 4.D | Focus visible | [2.4.7](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-focus-visible) | [1.14.1](specs/rules/4d-focus-visible.md) | ⚠️ mostly left for a person |
 | 4.E | On focus | [3.2.1](https://www.w3.org/TR/WCAG20/#consistent-behavior-receive-focus) | [1.11.1](specs/rules/4e-on-focus.md) | ✅ agrees with a tester |
 | 4.F | Focus order meaning | [2.4.3](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-focus-order) | [1.21.1](specs/rules/4f-focus-order-meaning.md) | ✅ agrees with a tester |
@@ -79,7 +79,7 @@ Counts and the run each comes from: [evals/STATUS.md](evals/STATUS.md). A test m
 | 5.G | Error suggestion | [3.3.3](https://www.w3.org/TR/WCAG20/#minimize-error-suggestions) | [1.13.1](specs/rules/5g-error-suggestion.md) | ⚠️ mostly left for a person |
 | 5.H | Error prevention | [3.3.4](https://www.w3.org/TR/WCAG20/#minimize-error-reversible) | [1.11.1](specs/rules/5h-error-prevention.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 9.A | Bypass function | [2.4.1](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-skip) | [1.10.1](specs/rules/9a-bypass.md) | ✅ agrees with a tester |
-| 9.B | Consistent navigation | [3.2.3](https://www.w3.org/TR/WCAG20/#consistent-behavior-consistent-locations) | [1.11.0](specs/rules/9b-consistent-navigation.md) | ✅ agrees with a tester |
+| 9.B | Consistent navigation | [3.2.3](https://www.w3.org/TR/WCAG20/#consistent-behavior-consistent-locations) | [1.11.1](specs/rules/9b-consistent-navigation.md) | ✅ agrees with a tester |
 | 9.C | Consistent identification | [3.2.4](https://www.w3.org/TR/WCAG20/#consistent-behavior-consistent-functionality) | [1.14.1](specs/rules/9c-consistent-identification.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 19.A | Multiple ways | [2.4.5](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-mult-loc) | [1.21.1](specs/rules/19a-multiple-ways.md) | ✅ agrees with a tester |
 
