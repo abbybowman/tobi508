@@ -1,7 +1,7 @@
 ---
 tt_test: 3.A
 tt_name: 2.3.1-flashing
-spec_version: 1.4.1
+spec_version: 1.5.0
 count: images, players
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 ---
@@ -45,7 +45,7 @@ Pass T reads every image as [2.B](2b-blinking-moving-scrolling.md) section 2 say
 | --- | --- | --- | --- |
 | A1 | Pass T could not run | NEEDS REVIEW, not performed, with the reason | p. 5 |
 | A2 | Flashing found in any source | NOT TESTED, with the assessment (section 3) | p. 18 test condition; research O1, O2 |
-| A3 | No flashing found, but something was not measured: a streaming player, media over the recording cap or not recorded, a video that cannot be decoded or has no file the tool can see (no `src`, a file the server does not have, a streaming address, a file over the cap), more than 3 videos on the page (the first 3, played ones first, are read; the rest are named), more than 20 audio and video elements in a frame (pass T reads 20), a video beyond the first 10 s (O4), a `<marquee>`, a capture that failed or that time cut short, or the screencast saw more flashing than every measurement explains (by more than one transition; the net for real-time content the capture cannot step, such as a CSS background GIF) | NEEDS REVIEW, not performed, naming what was not measured | p. 5; research section 4 |
+| A3 | No flashing found, but something was not measured: a streaming player, media over the recording cap or not recorded, a video that cannot be decoded or has no file the tool can see (no `src`, a file the server does not have, a streaming address, a file over the cap), more than 3 videos on the page (the first 3, played ones first, are read; the rest are named), more than 20 audio and video elements in a frame (pass T reads 20), a video beyond the first 10 s (O4), a `<marquee>`, a capture that failed or that time cut short, a screencast that did not run (it failed, or no time was left for it), or the screencast saw more flashing than every measurement explains (by more than one transition; the net for real-time content the capture cannot step, such as a CSS background GIF) | NEEDS REVIEW, not performed, naming what was not measured | p. 5; research section 4 |
 | A4 | No flashing found, and every trigger was measured (or there were none) | DOES NOT APPLY | p. 18 test condition |
 
 **O4 (decided).** A video counts in full, but the tool analyzes at most the first 10 s of each one. Beyond that, A3 applies unless flashing was found elsewhere (A2). Every "does not fail" for such a video says how much was analyzed ("the first 10 s of 150 s").
@@ -54,11 +54,11 @@ Pass T reads every image as [2.B](2b-blinking-moving-scrolling.md) section 2 say
 
 **Triggers** (pass T's own load, `motion.MOTION_INIT_JS`; one screencast):
 
-- a running animation or transition whose keyframes change colour, background (colour, image, position or size), opacity, visibility, filter, fill, stroke, border or outline colour, or shadows more than 3 times a second (each keyframe change, a `steps(n)` easing counting n, per iteration; read at the end of the watch: `MotionPass.fast_animations`);
+- a running animation or transition whose keyframes change colour, background (colour, image, position or size), opacity, visibility, filter, fill, stroke, border or outline colour, or shadows more than 3 times a second (each keyframe change, a `steps(n)` easing counting n, per iteration; read as each one starts (CSS animation and transition events and `Element.animate`, in every frame and open shadow root) and again at the end of the watch, so one that has ended by then still counts: `MotionPass.fast_animations`);
 - more than 6 callbacks in one second of timers under 334 ms (`setTimeout` chains included) or of `requestAnimationFrame` that change the DOM or draw on a canvas (2D or WebGL) (`MotionPass.fast_callbacks`);
 - an animated image (`ImageDecoder` on the recorded bytes) with a frame shown for under 334 ms; Chrome shows a frame of 10 ms or less for 100 ms (`animated_images[].min_ms`);
 - every `<video>` on the page (inside web components too, since pass T reads them there), whether it played during the watch or waits for a click, and whether it is shown or hidden (NASA's 14592 has videos that start only when pressed; pass T saw no video play, so nothing looked at their files, and the page was Does Not Apply where the tester recorded Not Tested for flashing in its videos). A viewer can start any of them, so each is read from its recorded file (pass T's media reads give its addresses: the one the browser chose and the element's other `<source>` files). The same file twice is read once;
-- a 2 s CDP screencast (frames only when something changed, about 55 a second, 640 px wide) on its own load after pass T, so pass T's timing and 2.A-2.D's outcomes are unchanged. More than 6 transitions of a cell in a second is a trigger. Its small frames cannot see fine patterns, and it is never evidence for DOES NOT APPLY on its own (research section 4).
+- a 2 s CDP screencast (frames only when something changed, about 55 a second, 640 px wide) on its own load after pass T, so pass T's timing and 2.A-2.D's outcomes are unchanged. More than 6 transitions of a cell in a second is a trigger. Its small frames cannot see fine patterns, and it is never evidence for DOES NOT APPLY on its own (research section 4). Chrome sends its frames on its own timing, not the page's: on f08 it sent none for the whole burst in about one run in three, with or without load, so the triggers above are read from the page itself. A screencast that did not run (it failed, or no time was left for it) leaves the net out: A3.
 
 A page with no trigger is A4 with no capture.
 
@@ -111,7 +111,8 @@ None. Every step is a measurement. Where measurement cannot decide (F1, F4), the
 | Case | Rule | Verify |
 | --- | --- | --- |
 | Exactly 3 flashes in a second, steadily | Not flashing (G19) | V2; fixture f07 |
-| 7 transitions in a second, once | Flashing (G19 Note 2) | V2; fixture f08 (only the screencast triggers it) |
+| 7 transitions in a second, once | Flashing (G19 Note 2) | V2; fixture f08 (read as the animation starts; the screencast alone missed it in about one run in three) |
+| The screencast did not run, and nothing else fired | A3: the net is missing | `tests/test_rows_3a.py` |
 | A small flasher (40 × 40 px) at 5 per second | NOT TESTED; does not fail (area) | V3; fixture f03 |
 | Red and a grey of the same luminance | Red transitions only: F3 | V4; fixture f06 |
 | A video | Analyzed at 1024 × 768, full screen | V5; fixture f10 |
