@@ -1,6 +1,6 @@
 # How to work an issue
 
-One GitHub issue is one row of the roadmap's "Next" table and one thread
+One GitHub issue is one line of the roadmap's "Next" table and one thread
 (one session, one branch, one or more pull requests). The issue is the
 scope: its body, then its comments. Where the issue and a plan disagree,
 the issue wins; say so in your report. Every issue's agent prompt sends
@@ -52,8 +52,9 @@ you here for the parts that are the same in every issue.
      the README's status table is generated (`evals/status_table.py
      --write`), and its "see known wrong outcomes below" note follows the
      list's test ids;
-   - `SECURITY.md` when a security control changes;
-   - the issue's row in `docs/ROADMAP.md`.
+   - `docs/security-controls.md` when a security control changes;
+   - progress goes in the issue (tick its steps), not in
+     `docs/ROADMAP.md`; when the issue closes, delete its roadmap row.
 6. **Report verified (test or command) apart from assumed** (principle
    6), in the pull request and in a comment on the issue.
 

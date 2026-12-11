@@ -72,7 +72,7 @@ settled by looking), `tests/CLAUDE.md` (fixtures, test commands),
   top-level navigation and every redirect hop (`browser.NavigationGuard`).
   `file://` only with `DEV_MODE=true`. Do not weaken it, the egress proxy,
   the redaction or the untrusted-content rules to make a test pass; record
-  any change to them in `SECURITY.md` in the same commit.
+  any change to them in `docs/security-controls.md` in the same commit.
 - Never load ANDI from ssa.gov.
 - Test runs analyze a HAR replay, never the live page, so runs are
   repeatable. A page that is never tested is a tool error, not a finding.
@@ -98,10 +98,11 @@ settled by looking), `tests/CLAUDE.md` (fixtures, test commands),
   walk, its extras and existing collectors; put shared logic where the next
   check can call it; write down what cost time.
 - Adding a TT test: the steps at the top of `src/tobi508/checks/base.py`.
-- Docs: what to build next is in `docs/ROADMAP.md`, whose rows link their
-  GitHub issue where one is filed; an issue is worked as
-  `docs/how-to/work-an-issue.md` says. The detail of an item is in the issue
-  or `docs/plans/`. Lessons that save the next test time go in
+- Docs: the order of the work is in `docs/ROADMAP.md`, one line per item;
+  the detail of an item is in its GitHub issue, or in `docs/plans/` when it
+  has none, never in the roadmap row. Delete a row when its issue closes,
+  and a plan once it is built. An issue is worked as
+  `docs/how-to/work-an-issue.md` says. Lessons that save the next test time go in
   `docs/solutions/`, in the file of their topic (read its README before
   building).
 

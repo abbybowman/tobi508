@@ -1,5 +1,5 @@
 name: Roadmap work (one thread)
-description: A row of the roadmap's "Next" table, planned to be worked by one thread with its own agent prompt.
+description: A step of the roadmap's "Next" table, planned to be worked by one thread with its own agent prompt. The issue holds the detail; the roadmap row is one line linking it.
 body:
   - type: markdown
     attributes:

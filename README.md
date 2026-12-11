@@ -91,7 +91,7 @@ Wrong PASS or DOES NOT APPLY results found on test pages built to probe each tes
 
 <!-- known-gaps:start -->
 - **2.A, 2.B, 2.C, 3.A:** content the 6.5-second watch misses: audio or motion that starts late, a blink by `visibility` or about 2.5 times a second, motion that fills the screen, a counter started by scrolling, flashing below the first screen ([roadmap](docs/ROADMAP.md#later)).
-- **4.B, 5.H:** timing instructions or a payment form not in English, or worded "press Enter twice" ([roadmap](docs/ROADMAP.md#next-after-the-demo)).
+- **4.B, 5.H:** timing instructions or a payment form not in English, or worded "press Enter twice" ([roadmap](docs/ROADMAP.md#next)).
 - **9.C:** links or icons in a page's content that do the same thing under different names (buttons and fields are compared since 9.C 1.14.0; [roadmap](docs/ROADMAP.md#later)).
 <!-- known-gaps:end -->
 
@@ -228,7 +228,7 @@ Save your own reports in your repository: a run's files expire after 24 hours.
 - Page content is treated as data: it never chooses a URL, a tool or an outcome.
 - Every report records all versions.
 
-Details: [SECURITY.md](SECURITY.md). What TOBI can't do yet, test by test (and in general, such as replays not freezing randomness or time): [KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
+Reporting a vulnerability: [SECURITY.md](SECURITY.md); how the server is kept safe: [docs/security-controls.md](docs/security-controls.md). What TOBI can't do yet, test by test (and in general, such as replays not freezing randomness or time): [KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 
 ## Contribute
 

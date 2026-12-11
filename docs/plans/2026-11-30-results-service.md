@@ -118,7 +118,7 @@ domain's robots.txt names or `/sitemap.xml`, URLs on that domain's host
 only, the allowlist on every hop, at most a set number of URLs taken from
 it per domain, and the XML read with `defusedxml` (below). Until it is
 approved, discovery uses DAP's page lists only. Once approved, it goes in
-`src/tobi508/CLAUDE.md` and `SECURITY.md` with the other six.
+`src/tobi508/CLAUDE.md` and `docs/security-controls.md` with the other six.
 
 **robots.txt** (open): whether TOBI follows it on NASA's own sites. Python
 reads it without a new dependency (`urllib.robotparser`); some sites
@@ -248,7 +248,7 @@ one and a second replica is needed.
 - A page opens the pre-SCRT viewer with its stored file. Today the viewer
   opens only a file the person picks and its policy blocks every request
   (`routes.VIEWER_CSP`); loading a stored file is a change to a security
-  control, recorded in SECURITY.md in the same change.
+  control, recorded in docs/security-controls.md in the same change.
 - The domain counts above; never a domain PASS, never "compliant".
 - The viewer's compare drop zone already shows two files side by side: a
   page's result over time.
@@ -341,7 +341,7 @@ In order:
   people registered with VAST? Can NAMS groups arrive there as groups?
   (Abby to ask.)
 - **The security POC:** scanning many sites from VAST on a schedule goes
-  past decision 5 of the pivot plan and needs the ATO noted in SECURITY.md.
+  past decision 5 of the pivot plan and needs the ATO noted in docs/security-controls.md.
 - **The sitemap exception** to principle 5 (the queue, above), and
   whether TOBI follows robots.txt.
 - **Internal pages from inside NASA's network:** later, after hardening

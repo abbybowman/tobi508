@@ -128,8 +128,8 @@ In the same pull request:
 - `docs/solutions/` (the file of the topic): any browser fact that
   changed, with both versions;
 - `specs/rules/_browser-checks.md`: a V-check that now reads differently;
-- `SECURITY.md`: anything about the launch or sandbox that changed;
-- the roadmap row's "last upgrade" date and versions.
+- `docs/security-controls.md`: anything about the launch or sandbox that changed;
+- the "last upgrade" date and versions, in the upgrade's issue.
 
 Every report already records Playwright and the browser version
 (`versions.playwright`, `versions.browser`), so results from two

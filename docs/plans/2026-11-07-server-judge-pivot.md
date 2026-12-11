@@ -337,7 +337,7 @@ supports this plan's division of work and adds to it
 ## Bundles and status (2026-11-11)
 
 Fix numbers are those of the
-[post-round 2 fixes](2026-11-08-post-round2-fixes.md). What is scheduled
+[post-round 2 fixes](https://github.com/abbybowman/tobi508/blob/255b948/docs/plans/2026-11-08-post-round2-fixes.md). What is scheduled
 for the Nov 20 demo and what comes after is in
 [the roadmap](../ROADMAP.md), the one status of record.
 

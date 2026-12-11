@@ -59,7 +59,7 @@ is merged. At most three threads at once. Each thread branches from
 | --- | --- | --- | --- |
 | 1-10, 12a | Done: PRs #39 to #101 ([archive](../archive/2026-11-14-roadmap-to-the-demo.md)). Round 3 is scored (`evals/judging/round3/score.md`) | | |
 | 9b | Rerun of rounds 1 and 2's pages | Sonnet | round 1 done (its branch is not merged); round 2 running |
-| 10c | What round 3 showed: every wrong and undecided cell by cause, and a plan ([plan](../plans/2026-11-16-after-round3.md)) | Opus | done when merged |
+| 10c | What round 3 showed: every wrong and undecided cell by cause, and a plan ([plan](https://github.com/abbybowman/tobi508/blob/255b948/docs/plans/2026-11-16-after-round3.md)) | Opus | done when merged |
 | A | Round 3, thread A: step 21 (5.F, 5.G native messages), then 22 (no outcome from a walk that missed the page), then a time-boxed 23 (wait for the page to draw; probe first) | Opus | now; 23 stops at midday Nov 17 if not merged |
 | B | Round 3, thread B: step 31 (9.B pairs equal links by alignment), then 29's small part (5.B NEEDS REVIEW when 5.A could not decide) | Sonnet | now, beside A |
 | 10d | The README's status table: one colour and a few words per test, made by a script from the latest results | Sonnet | when 9b is done |
@@ -96,7 +96,7 @@ is merged. At most three threads at once. Each thread branches from
   with the first other page), 10 DOES NOT APPLY where the key passes
   (5.B, 5.D). Its pages are development pages from here on: a later
   run on them is a rerun, never in place of this score.
-- **10c. What round 3 showed** ([plan](../plans/2026-11-16-after-round3.md)):
+- **10c. What round 3 showed** ([plan](https://github.com/abbybowman/tobi508/blob/255b948/docs/plans/2026-11-16-after-round3.md)):
   102 cells in 21 causes, ranked unsafe first; questions for Abby at
   its top. The work is cut into threads A and B (now) and bundles R1
   to R5 ("Next"), seven prompts.
@@ -152,7 +152,7 @@ is merged. At most three threads at once. Each thread branches from
 
 ## Next: after the demo
 
-**Round 3 says otherwise** ([plan](../plans/2026-11-16-after-round3.md),
+**Round 3 says otherwise** ([plan](https://github.com/abbybowman/tobi508/blob/255b948/docs/plans/2026-11-16-after-round3.md),
 step 10c; cut into threads by Abby, 2026-11-16). Steps 21 to 35 are the
 plan's; their numbers stay so the plan's references land. Steps 21, 22
 and 31 and part of 29 (and 23 if its time box holds) are threads A and
@@ -244,7 +244,7 @@ comes first. Parts
 are those of
 [plans/2026-11-12-coverage-second-look-thin-agent.md](../plans/2026-11-12-coverage-second-look-thin-agent.md);
 fix numbers are the
-[post-round 2 fixes](../plans/2026-11-08-post-round2-fixes.md); bundles are
+[post-round 2 fixes](https://github.com/abbybowman/tobi508/blob/255b948/docs/plans/2026-11-08-post-round2-fixes.md); bundles are
 the [pivot plan's](../plans/2026-11-07-server-judge-pivot.md). Model:
 Opus unless the plan's part says where Sonnet suffices (filling the
 grid's pages, the token cuts, carrying a pattern Opus has set through
