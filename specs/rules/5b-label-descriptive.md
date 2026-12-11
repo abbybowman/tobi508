@@ -82,7 +82,7 @@ Each item is an instance.
 
 ## 4. Judgment questions
 
-J1 is settled by looking (AGENTS.md principle 8); the agent answers unsure whenever the evidence does not settle it.
+J1 is settled by looking (CONTRIBUTING.md principle 8); the agent answers unsure whenever the evidence does not settle it.
 
 ### J1. Do these labels describe their fields and buttons?
 

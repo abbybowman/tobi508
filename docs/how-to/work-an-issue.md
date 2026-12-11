@@ -1,15 +1,15 @@
 # How to work an issue
 
-One GitHub issue is one line of the roadmap's "Next" table and one thread
-(one session, one branch, one or more pull requests). The issue is the
+One GitHub issue is one thread (one session, one branch, one or more
+pull requests). The issue is the
 scope: its body, then its comments. Where the issue and a plan disagree,
 the issue wins; say so in your report. Every issue's agent prompt sends
 you here for the parts that are the same in every issue.
 
 ## Before you start
 
-1. Read `AGENTS.md` (the eight principles bind every change), the issue,
-   and the plan sections it links.
+1. Read `CONTRIBUTING.md` (its eight principles bind every change), the
+   issue, and anything it links.
 2. **Check what is left.** An issue's "Where it stands now" is from a
    gate run on a given date and commit. Run each cell it names (or the
    fixture that stands for it) on current `main` and see the outcome
@@ -26,7 +26,7 @@ you here for the parts that are the same in every issue.
    - The code does not do what the spec says: fix the code, no spec
      change.
    - The spec's rows or Terms give the wrong outcome: draft the change
-     first, as a MINOR version, with the research `AGENTS.md` asks for
+     first, as a MINOR version, with the research `CONTRIBUTING.md` lists
      (TT text from `catalog.py`, the W3C Understanding page and
      techniques, ACT rules, the Baseline test). Show a maintainer the draft
      before building; `specs/rules/` needs a maintainer's review (CODEOWNERS).
@@ -40,7 +40,7 @@ you here for the parts that are the same in every issue.
 3. **Run what could have moved:** the check's own fixture file, its
    ACT and Baseline cases, and every check that calls a function you
    changed. For a long run keep one line per test in a log
-   (`tests/AGENTS.md`, "Commands").
+   (`CONTRIBUTING.md`, "Tests").
 4. **A question, its rubric or its input changed:** run the judge eval
    ([judge-eval.md](../solutions/judge-eval.md)). Scripted answers in
    `tests/` test the rules, not the questions.
@@ -52,9 +52,8 @@ you here for the parts that are the same in every issue.
      the README's status table is generated (`evals/status_table.py
      --write`), and its "see known wrong outcomes below" note follows the
      list's test ids;
-   - `docs/security-controls.md` when a security control changes;
-   - progress goes in the issue (tick its steps), not in
-     `docs/ROADMAP.md`; when the issue closes, delete its roadmap row.
+   - `docs/SECURITY-CONTROLS.md` when a security control changes;
+   - progress goes in the issue (tick its steps).
 6. **Report verified (test or command) apart from assumed** (principle
    6), in the pull request and in a comment on the issue.
 
@@ -100,9 +99,4 @@ pages before it closes.
   every few steps, so other threads see the changes.
 - Before you bump a spec version, rebase on `main` and take the next free
   version. Keep each commit to one step, so a conflict is small.
-- At most 3 subagents at a time, and only for separable work (writing
-  fixtures, running fixture files).
-- Never rewrite `evals/judging/`: its runs and locks are records of what
-  ran.
-- Never write "certified", "compliant" or "Section 508 conformant" about
-  a tested page, in code, docs, issues or pull requests.
+- Never rewrite `evals/judging/` (`evals/README.md`, "Records").

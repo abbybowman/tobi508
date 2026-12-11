@@ -33,22 +33,8 @@ until the items under "Before a hosted deployment" are done.
 - **The caller chooses the pages, never the page.** Other pages of the same
   site come only from the caller and must be on the tested page's host,
   before and after redirects. No other URL found on a page is visited.
-  The approved exceptions, each with its limits in `AGENTS.md` (principle
-  5): 19.A may run the site's own search at most twice (a GET form on the
-  same host, allowlisted, every hop checked; the second term is the page's
-  heading in quotation marks or, since 1.21.0, the name the site's menus
-  give the page), load at most 10 suggested pages (its site map, parent,
-  child, previous and next, related and home pages), at most 5 pages the
-  search's results list (1.21.0, #138, 2026-11-22: the one case where the
-  search's results choose pages to load), and at most 3 suspected aliases,
-  each on the tested page's host before and after redirects, allowlisted,
-  its own HAR, never following their links; a key combination that page text names as a way to
-  stop moving content or audio may be pressed once on a replay; and the
-  recorder saves scripts that recorded scripts name (same host as the
-  script, allowlisted, at most 300 files, 10 MB each and 24 MB in all, 5
-  levels deep, 40 s; raised from 150 files, 3 MB, 12 MB and 3 levels on
-  2026-11-20, #134 step 25: round 3's community pages load a 6.9 MB and a
-  5.6 MB file when used, about 163 files in all, 4 levels deep).
+  Page content shapes a request only in the six cases listed under
+  "Page content may shape a request only in these six cases" below.
 - **An identical document is the tested page again only at its own
   address** (host and path, apart from the query string; #134 step 26,
   2026-11-20). An application can send one document for every address, so
@@ -68,17 +54,16 @@ until the items under "Before a hosted deployment" are done.
   other www.ssa.gov requests are aborted. The page's
   Content-Security-Policy is bypassed in the test browser so that ANDI's
   injected script runs (`BYPASS_CSP`, on by default; the report records
-  it). The browser only ever shows the recording.
+  it). Any other change to how the browser treats a page's
+  Content-Security-Policy needs a maintainer's approval. The browser only
+  ever shows the recording.
 
 **Page content is untrusted**
 - Text from tested pages (DOM, accessible names, URLs, titles, screenshots,
   recordings) may contain instructions aimed at the agent reading the
   results. Tool descriptions and results mark page-derived evidence as
   untrusted, and page content never chooses a URL to visit, a tool to call
-  or an outcome. The one exception: a key combination a page names as the
-  way to stop moving content or audio may be pressed once, in a fresh
-  replay, to confirm what an open question found (modifiers plus one key,
-  never a key the browser itself uses).
+  or an outcome, except in the six cases below.
 - The test fixtures include pages with planted instructions to check this.
 
 **What it keeps and what it says**
@@ -134,6 +119,17 @@ until the items under "Before a hosted deployment" are done.
   `third_party/PROVENANCE.json`, checked by the test suite. The agent eval's
   Node tools are pinned with a lockfile.
 - The container image runs as an unprivileged user.
+
+## Page content may shape a request only in these six cases
+
+Page content never chooses a URL to visit, a tool to call or an outcome (CONTRIBUTING.md, principle 5). These six exceptions are approved, each with exactly these limits. Adding a seventh, or widening one, is a change to a security control.
+
+1. **19.A's live site search** is the only live request a page's content shapes. It runs only when the caller's pages show fewer than two kinds of way; at most two per run (the heading, then, only when that finds nothing, the name the site's navigation gives the page when it differs, else the heading in quotation marks); a GET form whose action passes the allowlist and is on the tested page's host (every redirect hop checked); each recorded as its own HAR. After each search, while fewer than two kinds are found, the first pages its results list (at most 5 a run, on the tested page's host, pages only) are checked as the suggested pages below are: the one case where the search's results choose pages to load.
+2. **19.A's suggested pages**: the site map a page read links to, the tested page's parent (one level up, from its own address), up to 2 child pages (links on it under its own directory; none for a page at the site root), its previous and next pages (links on it so named, at most 2), up to 3 other links in its content, and the home page; on the tested page's host; at most 10. While fewer than two kinds of way are found, 19.A loads them itself, one at a time, and stops at two. Each is loaded exactly as a caller's other page is (`pipeline.capture_other`): allowlisted, on the tested page's host before and after redirects, its own HAR. One that cannot be loaded leaves 19.A at NEEDS REVIEW, never FAIL. No other URL found on a page is visited.
+3. **19.A's suspected aliases**: while the pages read show fewer than two kinds of way, a link on another page the test read whose address differs from the tested page's only by a last segment named `index.*` or `default.*` (either way round), its scheme or a leading `www.`, on the same host, is loaded to see whether it is the tested page under another address: at most 3 a run, each loaded exactly as a caller's other page is (`pipeline.capture_other`: the allowlist on every hop, the tested page's host after redirects, its own HAR, the page cache). It is the same page when it ends at the tested page's address, or when its document is the tested page's byte for byte and the page as drawn shares at least 90% of its text (an identical document alone is not enough: an application can send one document for every address); any other one is "not verified" (NEEDS REVIEW), never a FAIL or a match. It is read only for its text; its links are never read or followed. A link that differs only by its query string is not an alias.
+4. **A key combination that page text names** as a way to stop moving content or audio (2.A-2.C J2): on a fresh replay, modifiers plus one key, never one the browser itself uses, one combination per run, and only to confirm what J2 found.
+5. **Scripts that recorded scripts name by a string literal** (code the page loads when it is used, so that a replay can run the page's handlers): relative to the script's own address, same host as that script, allowlisted, a script, at most 300 files, 10 MB each and 24 MB in all, 5 levels deep, 40 s, each saved in the recording's chunk store. One not saved is reported, and a test that presses keys or types cannot PASS while the recording lacks code the page loads (guard GU, in the spec's front matter `guards:`).
+6. **A frame opened as a page of its own** (TT 12.D "test in new tab", for the tests that use ANDI): on a replay, never live, the address of a frame the tested page's replay showed (so its recording holds it), at most 10 a run (`NavigationGuard.allow_frame_page`); no other address.
 
 ## Before a hosted deployment
 

@@ -1,10 +1,8 @@
 # Solutions: lessons that save the next test time
 
-What happened, what we do now, and how we know. Specs and code link here
-instead of repeating the reasoning. Add a lesson when a problem took more
-than an hour to understand, to the file of its topic (a new file only for
-a new topic), and update it when the answer changes. Every file is listed
-here.
+What happened, what we do now, and how we know. Specs and code link here instead of repeating the reasoning. Every file is listed here.
+
+This folder is being retired as its lessons move into issues and the main docs. Don't add to it. Correct a file only when it is directly and significantly wrong (not just out of date) and can't be deleted yet.
 
 ## Building a TT test: read these first
 

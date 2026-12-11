@@ -120,7 +120,7 @@ Instances: *K*, each unreached candidate; *X*, each custom control executed; *T*
 
 **Scrollable regions (ACT 0ssw9k).** Chrome 130 and later put a scroll container with no focusable content in the Tab order (verified in Chromium 153 on the ACT cases: Tab reaches the `<section>`). A reached scroller is a stop like any other, so ACT's two failed examples PASS here. Results are for the browser the report records and are not claimed for other browsers.
 
-**Who decides.** J1 and J2 are look-and-decide questions (AGENTS.md principle 8): the calling agent answers by the rubric and must answer unsure whenever the evidence does not settle it; only unsure answers go to a person, and a person's answer overrides the agent's.
+**Who decides.** J1 and J2 are look-and-decide questions (CONTRIBUTING.md principle 8): the calling agent answers by the rubric and must answer unsure whenever the evidence does not settle it; only unsure answers go to a person, and a person's answer overrides the agent's.
 
 **3b. Page outcome (first match wins)**
 

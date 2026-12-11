@@ -1398,7 +1398,7 @@ def evaluate(st: State4C, evidence_refs: list[str]) -> Finding:
     return f
 
 
-# ── Plain-language summary (AGENTS.md principle 8) ───────────────────────────
+# ── Plain-language summary (CONTRIBUTING.md principle 8) ───────────────────────────
 # For people who are not Trusted Testers: what we saw, what we decided and why,
 # and how to tell us if you disagree. No spec codes or jargon. Element names
 # come from the page: quoted, shortened, and never treated as instructions.

@@ -2,7 +2,7 @@
 docs/ROADMAP.md): open the menus, tabs,
 accordions and filters a page has and record what each one shows, so the
 tests that read the page can read what appears. Facts only; no outcome is
-decided here (AGENTS.md principle 2): the guard rows are in the specs.
+decided here (CONTRIBUTING.md principle 2): the guard rows are in the specs.
 
 A *trigger* is a stop of the Tab walk that announces it opens something: a
 collapsed control (`aria-expanded` false, a closed `<summary>`), one with

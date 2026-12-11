@@ -6,7 +6,7 @@ data-entry field and take a clipped image of it with what is around it,
 then inject the vendored ANDI and read its output. Fields that appear only
 after interaction are read the same way at the end of 4.F's pass R and
 5.D's fill pass replays (`read_revealed`). Facts only; no outcome is
-decided here (AGENTS.md principle 2).
+decided here (CONTRIBUTING.md principle 2).
 """
 
 from __future__ import annotations

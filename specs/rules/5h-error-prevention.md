@@ -82,7 +82,7 @@ The instance is the form J1 named (or every hinted form).
 
 ## 4. Judgment questions
 
-J1 and J2 are settled by looking (AGENTS.md principle 8); the agent answers unsure whenever the evidence does not settle it.
+J1 and J2 are settled by looking (CONTRIBUTING.md principle 8); the agent answers unsure whenever the evidence does not settle it.
 
 ### J1. Does this form have consequences, and is it more than one step?
 

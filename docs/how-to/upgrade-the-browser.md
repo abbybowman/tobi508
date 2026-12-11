@@ -77,7 +77,7 @@ Run the full suite on the old pin (a `git worktree` of `main` with its
 own `uv sync`, and the old Playwright's browser in its own scratch
 folder) and on the new one, one at a time (two suites at once overload
 4 CPUs and make load-sensitive tests flaky), one line per test in a log
-(`tests/AGENTS.md`). Run the V-checks (`tests/browser/`) with them; they
+(`CONTRIBUTING.md`, "Tests"). Run the V-checks (`tests/browser/`) with them; they
 are in the suite. For every test that differs, say which it is:
 
 - **The browser changed** (a fact): the test asserted what one Chrome
@@ -125,10 +125,11 @@ causes it is. **No upgrade merges with a new PASS where a key fails.**
 
 In the same pull request:
 
-- `docs/solutions/` (the file of the topic): any browser fact that
-  changed, with both versions;
+- the upgrade's issue: any browser fact that changed, with both
+  versions (and `docs/solutions/browser-specific-results.md` only where
+  a fact there is now wrong);
 - `specs/rules/_browser-checks.md`: a V-check that now reads differently;
-- `docs/security-controls.md`: anything about the launch or sandbox that changed;
+- `docs/SECURITY-CONTROLS.md`: anything about the launch or sandbox that changed;
 - the "last upgrade" date and versions, in the upgrade's issue.
 
 Every report already records Playwright and the browser version
@@ -171,4 +172,4 @@ browsers are never mixed up.
 A maintainer, on the pull request, who sees the release notes' list, the suite on
 both browsers with each difference named, and every moved cell. A moved
 cell that removes a FAIL a key confirms, or turns a NEEDS REVIEW into a
-PASS, needs the maintainer's yes on that cell (`AGENTS.md`, "Rules everywhere").
+PASS, needs the maintainer's yes on that cell (`CONTRIBUTING.md`, "Rules for every change").

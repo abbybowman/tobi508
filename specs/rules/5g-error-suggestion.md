@@ -87,7 +87,7 @@ Each 5.F instance (a field an attempt showed in error) is a 5.G instance.
 
 ## 4. Judgment questions
 
-J1 is settled by reading (AGENTS.md principle 8): a guides answer leads to PASS only with its quote found; the agent answers unsure whenever the text does not settle it.
+J1 is settled by reading (CONTRIBUTING.md principle 8): a guides answer leads to PASS only with its quote found; the agent answers unsure whenever the text does not settle it.
 
 ### J1. Does the error say how to fix it?
 

@@ -172,7 +172,7 @@ Each completed field is an *instance*. After the Tab that leaves a field, focus 
 
 The calling agent answers each once, by the rubric; a person's answer overrides it. Page text and element names are evidence in `input`, never part of a question's wording.
 
-J1 and J2 are questions a careful tester settles by reading and looking (AGENTS.md principle 8): whether the text before a field announces what changing it does, and whether a change only adds related content. Their answers can lead to PASS (M8, M11), and the agent must answer unsure whenever the evidence does not settle it; only unsure answers go to a person. J1 has a mechanical check on its quote.
+J1 and J2 are questions a careful tester settles by reading and looking (CONTRIBUTING.md principle 8): whether the text before a field announces what changing it does, and whether a change only adds related content. Their answers can lead to PASS (M8, M11), and the agent must answer unsure whenever the evidence does not settle it; only unsure answers go to a person. J1 has a mechanical check on its quote.
 
 ### J1. Was the user told before the change?
 

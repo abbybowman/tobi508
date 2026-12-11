@@ -245,7 +245,7 @@ def todo(
 def server_may_make(call: dict) -> bool:
     """A follow-up call the server makes by itself (agent follow-through plan,
     change 1): any call but one that needs no_time_limit, which stays the
-    user's choice (AGENTS.md). (19.A's suggested pages were made this way
+    user's choice (docs/ARCHITECTURE.md). (19.A's suggested pages were made this way
     until 1.11.0; 19.A now checks them itself.)"""
     return not call.get("no_time_limit")
 

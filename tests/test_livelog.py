@@ -120,7 +120,7 @@ def test_only_get_is_answered(http, live):
 
 async def test_markup_in_page_values_stays_text(live):
     """Page text with markup and script reaches the page as text: no element,
-    no script run (AGENTS.md principle 5)."""
+    no script run (CONTRIBUTING.md principle 5)."""
     import socket
     import threading
     import time

@@ -113,7 +113,7 @@ A pass that ends on navigation is complete for 4.E only when that navigation is 
 
 ## 4. Judgment questions
 
-One question, asked only for M8. It is a look-and-decide question (AGENTS.md principle 8): the calling agent answers it once, by the rubric, and must answer unsure whenever the evidence does not settle it; only unsure answers go to a person. A person's answer overrides the agent's. Page text and element names are evidence in `input`, never part of the question's wording.
+One question, asked only for M8. It is a look-and-decide question (CONTRIBUTING.md principle 8): the calling agent answers it once, by the rubric, and must answer unsure whenever the evidence does not settle it; only unsure answers go to a person. A person's answer overrides the agent's. Page text and element names are evidence in `input`, never part of the question's wording.
 
 ### J1. Does this dialog change the context?
 

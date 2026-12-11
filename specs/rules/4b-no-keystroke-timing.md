@@ -84,7 +84,7 @@ One page-level instance, *P*.
 
 ## 4. Judgment questions
 
-J1 and J2 are look-and-decide questions (AGENTS.md principle 8): the agent answers by the rubric and answers unsure whenever the evidence does not settle it; a person's answer overrides it. A J1 answer only leads to a FAIL after the key presses confirm it (M5–M6). A J2 answer of alternative only leads to a PASS after the alternative press confirms it (M7, M10); 4.B J2 is not a question settled by looking (principle 8).
+J1 and J2 are look-and-decide questions (CONTRIBUTING.md principle 8): the agent answers by the rubric and answers unsure whenever the evidence does not settle it; a person's answer overrides it. A J1 answer only leads to a FAIL after the key presses confirm it (M5–M6). A J2 answer of alternative only leads to a PASS after the alternative press confirms it (M7, M10); 4.B J2 is not a question settled by looking (principle 8).
 
 ### J1. Does the page require timed keystrokes?
 

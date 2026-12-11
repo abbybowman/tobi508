@@ -93,7 +93,7 @@ Each auto-updating region (2.C's instances) is an *instance*.
 
 ## 4. Judgment questions
 
-Both questions are settled by looking (AGENTS.md principle 8). The mechanical check is that the dialog or the focus move
+Both questions are settled by looking (CONTRIBUTING.md principle 8). The mechanical check is that the dialog or the focus move
 happened with no key pressed. The agent judges only the words, and answers
 unsure whenever the evidence does not settle it.
 

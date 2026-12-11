@@ -51,7 +51,7 @@ has. A row filed as an issue is worked as
 ## Decisions waiting for Abby
 
 - **Publishing the repository.** GSA asks for a GitHub repository;
-  [security-controls.md](security-controls.md) says NASA's release review comes first.
+  [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md) says NASA's release review comes first.
 - **The status table's thresholds** (step 10d shows the counts first).
 - **Windows headed Chrome**, last run 2026-11-02: run it again, or state
   the limit.
@@ -66,7 +66,7 @@ has. A row filed as an issue is worked as
 - **The two [TO CONFIRM] items:** the route for reporting a
   vulnerability (`SECURITY.md`: NASA's disclosure policy, or a named
   contact) and whether `runs/` needs an access rule
-  ([security-controls.md](security-controls.md)).
+  ([SECURITY-CONTROLS.md](SECURITY-CONTROLS.md)).
 
 ## Later
 

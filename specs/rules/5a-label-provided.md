@@ -86,7 +86,7 @@ Each data-entry field is an *instance*; each radio button and checkbox is its ow
 
 ## 4. Judgment questions
 
-J1 is settled by looking (AGENTS.md principle 8): its labeled answer leads to PASS only with a quote found in the image's visible text, or the graphic answer naming what the graphic shows; the agent answers unsure whenever the image does not settle it.
+J1 is settled by looking (CONTRIBUTING.md principle 8): its labeled answer leads to PASS only with a quote found in the image's visible text, or the graphic answer naming what the graphic shows; the agent answers unsure whenever the image does not settle it.
 
 ### J1. Can people see a label or instructions for this field?
 

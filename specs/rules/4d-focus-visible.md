@@ -56,7 +56,7 @@ P1 collects at every stop. P2 collects only at stops (matched by frame chain plu
 
 **Pictures for J1** (round 2: 7 of C's 4.D answers were unsure on 48 × 47 px pictures and "a faint ring", where the key passes). A picture whose long side is under `JUDGE_MIN_SIDE` (480 device px) is also saved scaled up in whole steps (at most `JUDGE_MAX_SCALE`, 4), nearest-neighbour so the pixels stay the page's own, as `…-x<k>.png` beside it; J1's images A, B and C are these copies, and the originals stay evidence. **Ring** (a measured fact in `changed_pixels`, no row reads it): `sides_changed` lists the sides of the element (top, right, bottom, left) along which changed pixels sit in the band of `INDICATOR_MARGIN_PX` just outside the box (not inside it: the text of a link reaches its edges; the top and bottom bands run out to the corners), at least `RING_SIDE_PX` (6 CSS px) changed on that side; `ring: true` when all four do. A ring is a shape, not a degree of visibility: it never turns a faint change into a yes.
 
-**Constants.** These decide outcomes, so they live in this spec, not in server config (AGENTS.md principle 2): changing one is a spec version change. Provisional until the V-checks and fixtures calibrate them.
+**Constants.** These decide outcomes, so they live in this spec, not in server config (CONTRIBUTING.md principle 2): changing one is a spec version change. Provisional until the V-checks and fixtures calibrate them.
 
 | Constant | Value | Used by |
 | --- | --- | --- |
