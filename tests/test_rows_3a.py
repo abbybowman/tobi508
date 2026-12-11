@@ -178,3 +178,55 @@ def test_scrt_keeps_not_tested_and_the_assessment(tmp_path):
         "The Trusted Tester process records flashing content as Not Tested."
     )
     assert "fails WCAG 2.3.1" in row.TesterComment
+
+
+class _Ctx:
+    """Just what t3a.collect reads, for a page pass T watched and found
+    nothing on: no trigger of its own, so the screencast is the only net."""
+
+    def __init__(self, tmp_path, open_motion=None, out_of_time=False):
+        self.cache: dict = {}
+        self.rel = tmp_path
+        self.shots = tmp_path / "shots"
+        self.open_motion = open_motion
+        self.open_flash = None
+        self._late = out_of_time
+
+    def out_of_time(self, record=None):
+        return self._late
+
+    def time_reason(self):
+        return "the run reached its time limit"
+
+
+async def _collect_quiet_page(monkeypatch, ctx):
+    from tobi508.motion_models import MotionPass
+
+    async def watched(ctx, keep_shots=True):
+        return MotionPass()
+
+    monkeypatch.setattr(t3a.motion, "collect", watched)
+    return await t3a.collect(ctx, None)
+
+
+async def test_a_screencast_that_failed_is_not_measured(monkeypatch, tmp_path):
+    # Spec A3 (1.5.0): with no trigger of the page's own, the screencast is
+    # the only net; when it fails, the page was not checked.
+    async def broken():
+        raise RuntimeError("the browser went away")
+
+    st = await _collect_quiet_page(monkeypatch, _Ctx(tmp_path, open_motion=broken))
+    f = evaluate(st)
+    assert f.outcome is Outcome.NEEDS_REVIEW and f.rows == ["A3"]
+    assert "watching the page for flashing" in f.summary
+
+
+async def test_a_screencast_with_no_time_left_is_not_measured(monkeypatch, tmp_path):
+    async def unused():
+        raise AssertionError("no screencast once time is out")
+
+    ctx = _Ctx(tmp_path, open_motion=unused, out_of_time=True)
+    st = await _collect_quiet_page(monkeypatch, ctx)
+    f = evaluate(st)
+    assert f.outcome is Outcome.NEEDS_REVIEW and f.rows == ["A3"]
+    assert "the run reached its time limit" in f.summary
