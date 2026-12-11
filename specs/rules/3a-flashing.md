@@ -1,7 +1,7 @@
 ---
 tt_test: 3.A
 tt_name: 2.3.1-flashing
-spec_version: 1.5.0
+spec_version: 1.6.0
 count: images, players
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 ---
@@ -37,6 +37,7 @@ Pass T reads every image as [2.B](2b-blinking-moving-scrolling.md) section 2 say
 - *Fine pattern* (detection kept): a sample of single pixels (every other one across and down) is counted the same way (general only). A flashing pixel with no flashing cell within one cell of it is a fine, balanced pattern that the cells average out (a 2 px checkerboard inverting).
 - *Flashing found* (research O2): any flashing cell or fine pattern, whatever its size. Content flashing 3 times a second or less is blinking (2.B).
 - *Concurrent flashing area*: in one frame, the flashing cells of a window that are changing in that frame (between the old state's last frame and the new one's first), inside the best 341 × 256 rectangle, rounded up to whole cells (344 × 256). Counted per frame; the largest in the window is used.
+- *Motion is not flashing*: before transitions are counted, each frame is compared with the frame before it, in tiles of 32 × 32 px. Where the previous frame, moved by one of the main shifts between the two frames, reproduces a tile's cells within 0.1 L, those cells moved and did not change: they keep their L from the frame before. The main shifts are no shift and the 8 strongest shifts found across the whole frame. A change counts only where content changed brightness, not where it moved; a strobe that moves still changes brightness where it goes. This applies to the stepped capture and the screencast.
 - *Over the threshold*: that area exceeds 21,824 px (25% of 341 × 256; G176).
 
 ## 1. Applicability and outcome
@@ -113,6 +114,9 @@ None. Every step is a measurement. Where measurement cannot decide (F1, F4), the
 | Exactly 3 flashes in a second, steadily | Not flashing (G19) | V2; fixture f07 |
 | 7 transitions in a second, once | Flashing (G19 Note 2) | V2; fixture f08 (read as the animation starts; the screencast alone missed it in about one run in three) |
 | The screencast did not run, and nothing else fired | A3: the net is missing | `tests/test_rows_3a.py` |
+| Text that slides into place once (a dialog opening) | Motion, not flashing: A4 | fixture f23; round 2's svs.gsfc.nasa.gov/5340 |
+| A strobe that moves across the page | Still flashing: A2 | fixture f24 |
+| An evenly repeating pattern that scrolls | May still read as flashing (its shift is ambiguous): A2, never A4 | `tests/test_flash.py` |
 | A small flasher (40 × 40 px) at 5 per second | NOT TESTED; does not fail (area) | V3; fixture f03 |
 | Red and a grey of the same luminance | Red transitions only: F3 | V4; fixture f06 |
 | A video | Analyzed at 1024 × 768, full screen | V5; fixture f10 |

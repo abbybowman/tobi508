@@ -64,7 +64,7 @@ Counts and the run each comes from: [evals/STATUS.md](evals/STATUS.md). A test m
 | 2.B | Blinking moving scrolling | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.5.1](specs/rules/2b-blinking-moving-scrolling.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 2.C | Auto updating | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.2.1](specs/rules/2c-auto-updating.md) | ⚠️ mostly left for a person; see known wrong outcomes below |
 | 2.D | Change notify auto | [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.3.1](specs/rules/2d-change-notify-auto.md) | ⚠️ mostly left for a person |
-| 3.A | Flashing | [2.3.1](https://www.w3.org/TR/WCAG20/#seizure-does-not-violate) | [1.5.0](specs/rules/3a-flashing.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 3.A | Flashing | [2.3.1](https://www.w3.org/TR/WCAG20/#seizure-does-not-violate) | [1.6.0](specs/rules/3a-flashing.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 4.A | Keyboard access | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.24.1](specs/rules/4a-keyboard-access.md) | ✅ agrees with a tester |
 | 4.B | No keystroke timing | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.4.1](specs/rules/4b-no-keystroke-timing.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 4.C | No keyboard trap | [2.1.2](https://www.w3.org/TR/WCAG20/#keyboard-operation-trapping) | [1.21.1](specs/rules/4c-no-keyboard-trap.md) | ✅ agrees with a tester |
