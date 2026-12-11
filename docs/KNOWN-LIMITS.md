@@ -147,7 +147,11 @@ re-testing): confirm and remove, or remove the mark.
   2026-11-30): NOT TESTED, DOES NOT APPLY or NEEDS REVIEW on the same
   frozen page, on Chrome 153 and 159 alike (3 runs each). The key is DOES
   NOT APPLY. Which run catches a flash in the screen recording depends
-  on timing; not yet explained.
+  on timing. Partly explained (#151, 2026-12-11): Chrome sometimes sends
+  the screen recording no frames for about 1.2 s while the page animates,
+  with or without load (f08: about one run in three). Since 3.A 1.5.0 a
+  fast CSS animation is read as it starts and measured frame by frame,
+  whatever the recording saw; 5340 is not yet rerun.
 - **The watch is 6.5 s.** What starts later is DOES NOT APPLY in 2.A,
   2.B and 3.A (2.C says NEEDS REVIEW); a blink 2.5 times a second can be
   missed; flashing below the first screen that is not an image is not
@@ -180,6 +184,10 @@ re-testing): confirm and remove, or remove the mark.
   NEEDS REVIEW.
 - **3.A:** CSS background animated images are not decoded (only
   `<img>`); H.264 video cannot be decoded in Chromium (NEEDS REVIEW).
+  Flashing only the screen recording can see (a CSS background animated
+  image, a canvas drawn off the page's timers) is missed when Chrome
+  sends the recording no frames during it, and gives DOES NOT APPLY
+  (#151); a recording that did not run at all is NEEDS REVIEW (A3).
   The screencast net varies between runs on some pages (round 2's 5340:
   DOES NOT APPLY in two runs, NEEDS REVIEW in others; the key says Does
   Not Apply). No held-out pages with flashing exist. Optional: the IRIS

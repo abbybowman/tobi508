@@ -64,7 +64,7 @@ Counts and the run each comes from: [evals/STATUS.md](evals/STATUS.md). A test m
 | 2.B | Blinking moving scrolling | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.5.1](specs/rules/2b-blinking-moving-scrolling.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 2.C | Auto updating | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.2.1](specs/rules/2c-auto-updating.md) | ⚠️ mostly left for a person; see known wrong outcomes below |
 | 2.D | Change notify auto | [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.3.1](specs/rules/2d-change-notify-auto.md) | ⚠️ mostly left for a person |
-| 3.A | Flashing | [2.3.1](https://www.w3.org/TR/WCAG20/#seizure-does-not-violate) | [1.4.1](specs/rules/3a-flashing.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 3.A | Flashing | [2.3.1](https://www.w3.org/TR/WCAG20/#seizure-does-not-violate) | [1.5.0](specs/rules/3a-flashing.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 4.A | Keyboard access | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.24.1](specs/rules/4a-keyboard-access.md) | ✅ agrees with a tester |
 | 4.B | No keystroke timing | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.4.1](specs/rules/4b-no-keystroke-timing.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 4.C | No keyboard trap | [2.1.2](https://www.w3.org/TR/WCAG20/#keyboard-operation-trapping) | [1.21.1](specs/rules/4c-no-keyboard-trap.md) | ✅ agrees with a tester |
@@ -91,6 +91,7 @@ Wrong PASS or DOES NOT APPLY results found on test pages built to probe each tes
 
 <!-- known-gaps:start -->
 - **2.A, 2.B, 2.C, 3.A:** content the 6.5-second watch misses: audio or motion that starts late, a blink by `visibility` or about 2.5 times a second, motion that fills the screen, a counter started by scrolling, flashing below the first screen ([roadmap](docs/ROADMAP.md#later)).
+- **3.A:** flashing only the screen recording can see, such as a CSS background animated image, when Chrome sends the recording no frames during it ([#151](https://github.com/abbybowman/tobi508/issues/151)).
 - **4.B, 5.H:** timing instructions or a payment form not in English, or worded "press Enter twice" ([roadmap](docs/ROADMAP.md#next)).
 - **9.C:** links or icons in a page's content that do the same thing under different names (buttons and fields are compared since 9.C 1.14.0; [roadmap](docs/ROADMAP.md#later)).
 <!-- known-gaps:end -->
