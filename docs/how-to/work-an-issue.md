@@ -52,7 +52,7 @@ you here for the parts that are the same in every issue.
      the README's status table is generated (`evals/status_table.py
      --write`), and its "see known wrong outcomes below" note follows the
      list's test ids;
-   - `docs/security.md` when a security control changes;
+   - `docs/security-controls.md` when a security control changes;
    - progress goes in the issue (tick its steps), not in
      `docs/ROADMAP.md`; when the issue closes, delete its roadmap row.
 6. **Report verified (test or command) apart from assumed** (principle

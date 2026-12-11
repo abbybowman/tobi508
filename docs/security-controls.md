@@ -1,4 +1,4 @@
-# Security design
+# Security controls
 
 How tobi508 keeps the browser, the pages it visits and what it stores
 safe: the controls, what hosting for others still needs, and the known

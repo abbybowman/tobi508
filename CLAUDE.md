@@ -72,7 +72,7 @@ settled by looking), `tests/CLAUDE.md` (fixtures, test commands),
   top-level navigation and every redirect hop (`browser.NavigationGuard`).
   `file://` only with `DEV_MODE=true`. Do not weaken it, the egress proxy,
   the redaction or the untrusted-content rules to make a test pass; record
-  any change to them in `docs/security.md` in the same commit.
+  any change to them in `docs/security-controls.md` in the same commit.
 - Never load ANDI from ssa.gov.
 - Test runs analyze a HAR replay, never the live page, so runs are
   repeatable. A page that is never tested is a tool error, not a finding.

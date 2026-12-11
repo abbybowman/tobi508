@@ -38,4 +38,4 @@ checked) through a proxy that refuses internal addresses; page content is
 treated as untrusted data and never chooses a URL, a tool or an outcome;
 with hosted sign-in, runs are private to the person who made them. The controls, what hosting
 for others still needs and the known gaps are in
-[docs/security.md](docs/security.md).
+[docs/security-controls.md](docs/security-controls.md).
