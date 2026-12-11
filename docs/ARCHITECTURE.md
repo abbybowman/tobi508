@@ -1,7 +1,7 @@
 # How TOBI is built
 
 A map of the code for a first-time reader. The rules for working on it are
-in [CLAUDE.md](../CLAUDE.md); what each test decides is in
+in [AGENTS.md](../AGENTS.md); what each test decides is in
 [specs/rules/](../specs/rules/).
 
 ## One call, end to end

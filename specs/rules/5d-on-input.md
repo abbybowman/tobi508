@@ -1,7 +1,7 @@
 ---
 tt_test: 5.D
 tt_name: 3.2.2-on-input
-spec_version: 1.16.0
+spec_version: 1.16.1
 guards: unrecorded-code, reveal, reveal-walk
 count: fields, fields_hidden, contenteditable, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -173,7 +173,7 @@ Each completed field is an *instance*. After the Tab that leaves a field, focus 
 
 The calling agent answers each once, by the rubric; a person's answer overrides it. Page text and element names are evidence in `input`, never part of a question's wording.
 
-J1 and J2 are questions a careful tester settles by reading and looking (CLAUDE.md principle 8): whether the text before a field announces what changing it does, and whether a change only adds related content. Their answers can lead to PASS (M8, M11), and the agent must answer unsure whenever the evidence does not settle it; only unsure answers go to a person. J1 has a mechanical check on its quote.
+J1 and J2 are questions a careful tester settles by reading and looking (AGENTS.md principle 8): whether the text before a field announces what changing it does, and whether a change only adds related content. Their answers can lead to PASS (M8, M11), and the agent must answer unsure whenever the evidence does not settle it; only unsure answers go to a person. J1 has a mechanical check on its quote.
 
 ### J1. Was the user told before the change?
 

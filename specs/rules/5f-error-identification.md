@@ -1,7 +1,7 @@
 ---
 tt_test: 5.F
 tt_name: 3.3.1-error-identification
-spec_version: 1.18.0
+spec_version: 1.18.1
 guards: unrecorded-code, drawn-past-wait
 count: fields_hidden, fields.shadow, fields.frames, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -133,7 +133,7 @@ An attempt's *notice* is how the user learns of its errors (Baseline 10.D "made 
 
 ## 4. Judgment questions
 
-The calling agent answers each once, by the rubric; a person's answer overrides it. Page text is evidence in `input`, never in a question's wording. J1 is a question a careful tester settles by reading (CLAUDE.md principle 8, as 5.D J1): its answer can lead to PASS only with both quotes found in the error text, and the agent answers unsure whenever the text does not settle it.
+The calling agent answers each once, by the rubric; a person's answer overrides it. Page text is evidence in `input`, never in a question's wording. J1 is a question a careful tester settles by reading (AGENTS.md principle 8, as 5.D J1): its answer can lead to PASS only with both quotes found in the error text, and the agent answers unsure whenever the text does not settle it.
 
 ### J0. Which control sends the form?
 

@@ -187,7 +187,7 @@ Fixed cost (no_trap, 50k read side, of which 12.7k tool list and 16.4k pre-scrt)
 - Severity: P2
 - Kind: tokens
 - Where: src/tobi508/explain.py:106-132, 177-237 (A-10 covers the missing cap)
-- What: for agency-home, 37,818 chars. Of these, 9,627 are the per-test "What this tool does for X" paragraphs (identical on every run of that test), 3,032 "Requirements", 2,774 "TT id name: condition", 705 "Full text:" lines (TT text from tt.json, a resource), 6,476 "Summary" lines that repeat the run result's finding summaries (4 tests share one 272-char summary), 3,346 "Technical reasoning, for your reference only" and 2,173 "Rule trail (spec rows, for an audit)" lines of row codes such as "x1:M8; x2:M9; t74:M15". CLAUDE.md principle 8 says row IDs stay in the evidence trace, but they are in the text a user-facing agent reads. About 21.6k chars (5.4k tokens) are catalogue text or codes.
+- What: for agency-home, 37,818 chars. Of these, 9,627 are the per-test "What this tool does for X" paragraphs (identical on every run of that test), 3,032 "Requirements", 2,774 "TT id name: condition", 705 "Full text:" lines (TT text from tt.json, a resource), 6,476 "Summary" lines that repeat the run result's finding summaries (4 tests share one 272-char summary), 3,346 "Technical reasoning, for your reference only" and 2,173 "Rule trail (spec rows, for an audit)" lines of row codes such as "x1:M8; x2:M9; t74:M15". AGENTS.md principle 8 says row IDs stay in the evidence trace, but they are in the text a user-facing agent reads. About 21.6k chars (5.4k tokens) are catalogue text or codes.
 - Evidence: line-type breakdown of `explain_run.json` (M5).
 - Fix: for run mode print per finding only the places and the fix source (one link per test), move the tool-description paragraphs to `tt://` resources, and drop the rule trail and technical reasoning lines from text (keep them in report.json).
 - Confidence: confirmed
@@ -232,7 +232,7 @@ Fixed cost (no_trap, 50k read side, of which 12.7k tool list and 16.4k pre-scrt)
 - Severity: P3
 - Kind: tokens
 - Where: src/tobi508/explain.py (`Technical reasoning`, `Rule trail`), also bullets such as "t74 [M15 NEEDS_REVIEW] T:" in "Places on the page"
-- What: CLAUDE.md principle 8 says row IDs stay in the evidence trace and users get plain language; in tobi_explain 5.5k chars (1.4k tokens) are row trails and ids ("Spec G3. x1:M8; x2:M9 ..."), and the page-place bullets carry `[M15 NEEDS_REVIEW]` prefixes. An agent cannot act on them. Counted in T-05 savings.
+- What: AGENTS.md principle 8 says row IDs stay in the evidence trace and users get plain language; in tobi_explain 5.5k chars (1.4k tokens) are row trails and ids ("Spec G3. x1:M8; x2:M9 ..."), and the page-place bullets carry `[M15 NEEDS_REVIEW]` prefixes. An agent cannot act on them. Counted in T-05 savings.
 - Evidence: `explain_run.json` lines starting "Technical reasoning" (3,346) and "Rule trail" (2,173).
 - Fix: keep these in `report.json` only.
 - Confidence: confirmed

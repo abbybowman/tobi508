@@ -71,7 +71,7 @@ sentence needs TT or WCAG knowledge to follow, it can be clearer. GitHub's
 
 TOBI's outcomes have to be trustworthy, so these are not negotiable. A
 pull request that breaks one will be sent back, however good the rest is.
-[CLAUDE.md](CLAUDE.md) states them in full.
+[AGENTS.md](AGENTS.md) states them in full.
 
 1. **Never claim certification.** Not in code, reports, docs or commit
    messages.
@@ -114,7 +114,7 @@ uv run pytest -n0 tests/test_fixtures_4e.py -k f03 # one fixture while you work
 
 The tests load real pages in a real browser and never use the network.
 More commands, including headed runs in installed Chrome:
-[tests/CLAUDE.md](tests/CLAUDE.md).
+[tests/AGENTS.md](tests/AGENTS.md).
 
 ## Changing how a test decides
 
@@ -151,9 +151,10 @@ done for them.
 
 ## Using an AI coding agent
 
-Welcome, and much of TOBI was built that way. Agents read
-[CLAUDE.md](CLAUDE.md) and the CLAUDE.md files in the folders they work
-in; [AGENTS.md](AGENTS.md) points other agents to the same files. You are
+Welcome, and much of TOBI was built that way. The instructions for any
+coding agent (Claude Code, Copilot, Codex and others) are in
+[AGENTS.md](AGENTS.md) and the AGENTS.md files in the folders that have
+their own rules; people can read them too. You are
 responsible for what you submit: in your pull request, say what you
 checked by running a test or command and what you assumed.
 

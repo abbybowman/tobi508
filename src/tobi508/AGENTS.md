@@ -1,6 +1,6 @@
 # src/tobi508: server code
 
-Rules for the server's code. The root `CLAUDE.md` holds the principles; this
+Rules for the server's code. The root `AGENTS.md` holds the principles; this
 file holds their detail for code that loads pages, shapes output or keeps
 time. Map of the modules: `docs/ARCHITECTURE.md`.
 

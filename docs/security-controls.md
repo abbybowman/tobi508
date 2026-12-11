@@ -33,7 +33,7 @@ until the items under "Before a hosted deployment" are done.
 - **The caller chooses the pages, never the page.** Other pages of the same
   site come only from the caller and must be on the tested page's host,
   before and after redirects. No other URL found on a page is visited.
-  The approved exceptions, each with its limits in `CLAUDE.md` (principle
+  The approved exceptions, each with its limits in `AGENTS.md` (principle
   5): 19.A may run the site's own search at most twice (a GET form on the
   same host, allowlisted, every hop checked; the second term is the page's
   heading in quotation marks or, since 1.21.0, the name the site's menus

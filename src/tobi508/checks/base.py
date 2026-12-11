@@ -1,12 +1,12 @@
 """What every TT check module provides, and the context a run gives it.
 
 One module per TT test (e.g. checks/t4c.py), registered in checks/__init__.py.
-A check never decides an outcome outside its rules spec (CLAUDE.md principle
+A check never decides an outcome outside its rules spec (AGENTS.md principle
 2): `evaluate` applies the spec's rows to the evidence, and nothing else does.
 
 Adding a check (4.D, 4.E, 4.F and 5.D were built this way; copy t4e.py, the
 smallest, t5d.py for a form test, or t9b.py for a multi-page test):
-  1. Research first (CLAUDE.md): the TT text, W3C Understanding and its
+  1. Research first (AGENTS.md): the TT text, W3C Understanding and its
      techniques, ACT rules and DHS's verdicts, the ICT Testing Baseline
      test and its Baseline Alignment cases; read the vendored pages before
      writing rules (5.D's TC10.C-3-fail-2 changed a rule). Then draft
@@ -170,7 +170,7 @@ class RunContext:
     # recorded when a selected check compares pages (`uses_pages`).
     pages: list[PageRef] = field(default_factory=list)
     # Record one more live page on the tested page's host (19.A's site search
-    # only; CLAUDE.md). Returns its PageRef; raises ValueError if refused.
+    # only; AGENTS.md). Returns its PageRef; raises ValueError if refused.
     # None when resuming (no live loads then).
     record_live: Any = None
     # A fresh load with pass T's hooks (motion.MOTION_INIT_JS) before page

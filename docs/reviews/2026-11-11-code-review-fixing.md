@@ -33,7 +33,7 @@ change and #134's step 35a are merged; #138 once #134's step 26 is merged.
 
 **Step 41, Opus: the live status page** (after the demo; beside the test rows, since it touches no test or spec)
 
-> Read `CLAUDE.md`, `docs/ROADMAP.md` (step 41 and Abby's decision of
+> Read `AGENTS.md`, `docs/ROADMAP.md` (step 41 and Abby's decision of
 > 2026-11-17 above "Known limits"), `docs/how-to/get-started.md`,
 > `docs/how-to/deploy-on-vast.md` (sections 4, 6a and 9),
 > `src/tobi508/jobs.py`, `src/tobi508/routes.py`, `src/tobi508/app.py`
@@ -70,7 +70,7 @@ change and #134's step 35a are merged; #138 once #134's step 26 is merged.
 > get-started.
 >
 > **Rules to keep.** Read-only: GET only; it starts, answers and
-> changes nothing. Page content is untrusted (`CLAUDE.md`, principle
+> changes nothing. Page content is untrusted (`AGENTS.md`, principle
 > 5): every URL, title, message and file value is shown as text, never
 > HTML, on the page and in the viewer (test it with a page title and a
 > URL holding markup and script). No outside scripts, styles or
@@ -96,7 +96,7 @@ You are fixing an item of the 2026-11-11 code review of this codebase
 
 ## Read first, in this order
 
-1. `CLAUDE.md`: the eight principles and the rules for specs, fixtures
+1. `AGENTS.md`: the eight principles and the rules for specs, fixtures
    and docs. They bind every fix.
 2. `docs/reviews/2026-11-11-code-review.md`: "The short version", the P0
    table, then the full entry of each item in your bundle (what is wrong,
@@ -124,7 +124,7 @@ move: find the function by name.
      H-03, N-08, K-06): fix the code, no spec change.
    - The spec's own rows or Terms give the wrong outcome (most items
      marked "spec change" or "(needs Abby)"): draft the spec change
-     first, as a MINOR version, with the research CLAUDE.md asks for (TT
+     first, as a MINOR version, with the research AGENTS.md asks for (TT
      text from `catalog.py`, the W3C Understanding page and techniques,
      ACT rules, the Baseline test). Show me the draft before building.
      `specs/rules/` needs my review (CODEOWNERS).
@@ -145,7 +145,7 @@ move: find the function by name.
 5. **Run what could have moved:** the check's own fixture file, its ACT
    and Baseline cases, and any other check that uses the function you
    changed. Not only the new test. For a long run, keep one line per test
-   in a log (`tests/CLAUDE.md`, "Commands").
+   in a log (`tests/AGENTS.md`, "Commands").
 6. **If a question, its rubric or its input changed,** run the judge eval
    for it (`docs/solutions/judge-eval.md`). Scripted answers in `tests/`
    test the rules, not the questions.

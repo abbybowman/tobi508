@@ -1,7 +1,7 @@
 ---
 tt_test: 2.C
 tt_name: 2.2.2-auto-updating
-spec_version: 1.2.0
+spec_version: 1.2.1
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 owner: Abby Bowman
 ---
@@ -315,7 +315,7 @@ A built test's FAIL at the mechanism is named in the note.
 
 ## 4. Judgment questions
 
-J1 is settled by looking (CLAUDE.md principle 8, to be added at 1.0.0):
+J1 is settled by looking (AGENTS.md principle 8, to be added at 1.0.0):
 the key press that stopped the content is the mechanical check. The agent
 judges only whether a user would recognize the control, and answers unsure
 whenever the evidence does not settle it. J2 never leads to PASS on its

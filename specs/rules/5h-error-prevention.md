@@ -1,7 +1,7 @@
 ---
 tt_test: 5.H
 tt_name: 3.3.4-error-prevention
-spec_version: 1.11.0
+spec_version: 1.11.1
 guards: unrecorded-code
 count: forms_with_button, fields_hidden, fields.shadow, fields.frames, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -83,7 +83,7 @@ The instance is the form J1 named (or every hinted form).
 
 ## 4. Judgment questions
 
-J1 and J2 are settled by looking (CLAUDE.md principle 8); the agent answers unsure whenever the evidence does not settle it.
+J1 and J2 are settled by looking (AGENTS.md principle 8); the agent answers unsure whenever the evidence does not settle it.
 
 ### J1. Does this form have consequences, and is it more than one step?
 

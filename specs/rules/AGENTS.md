@@ -1,7 +1,7 @@
 # specs/rules: the rules specs
 
 One spec per Trusted Tester test, `<id>-<short-name>.md`: the only source of
-outcome logic (root `CLAUDE.md`, principle 2). CODEOWNERS requires the
+outcome logic (root `AGENTS.md`, principle 2). CODEOWNERS requires the
 owner's review of every change here.
 
 ## Versions

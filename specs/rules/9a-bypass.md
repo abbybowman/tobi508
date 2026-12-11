@@ -1,7 +1,7 @@
 ---
 tt_test: 9.A
 tt_name: 2.4.1-bypass-function
-spec_version: 1.10.0
+spec_version: 1.10.1
 count: landmarks.shadow, links.shadow
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 owner: Abby Bowman
@@ -16,7 +16,7 @@ The tool gives each page one 9.A outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 **Other sources.** [Understanding 2.4.1](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html); sufficient [G1](https://www.w3.org/WAI/WCAG22/Techniques/general/G1) (a link at the top that moves focus to the main content), [G123](https://www.w3.org/WAI/WCAG22/Techniques/general/G123), [G124](https://www.w3.org/WAI/WCAG22/Techniques/general/G124), SCR28 (collapsible menu); ARIA11 and H69 (landmarks, headings) are not keyboard methods. W3C ACT [cf77f2](https://www.w3.org/WAI/standards-guidelines/act/rules/cf77f2/) (proposed) passes when any of [ye5d6e](https://www.w3.org/WAI/standards-guidelines/act/rules/ye5d6e/) (an instrument moves focus to non-repeated content after repeated content), [3e12e1](https://www.w3.org/WAI/standards-guidelines/act/rules/3e12e1/) (an instrument hides the block and removes it from the accessibility tree), b40fd1 (landmark) or 047fe0 (heading) passes. DHS scored none of these rules (act-tt data, checked 2026-11-02). ICT Testing Baseline 3.1 [4.A-BypassBlocks](https://ictbaseline.access-board.gov/web-baselines/04RepetitiveContent/): "a keyboard-accessible method to bypass repetitive content, with no additional tools required"; it works when the block is "hidden, closed or skipped", and a skip moves "focus ... past the repetitive content only"; ARIA11 and H69 excluded; a bypass not visible on focus is Baseline 2.1 (our 4.D), not 4.A. No Baseline Alignment cases (rechecked 2026-11-02).
 
 **Terms.**
-- *Other pages*: 1–5 pages of the same site the caller names (`other_pages`), each allowlisted and on the tested page's host, recorded as its own HAR. Page content never chooses them (CLAUDE.md principle 5). How they are read: `site.py` (section 2).
+- *Other pages*: 1–5 pages of the same site the caller names (`other_pages`), each allowlisted and on the tested page's host, recorded as its own HAR. Page content never chooses them (AGENTS.md principle 5). How they are read: `site.py` (section 2).
 - *Destination* (shared with 4.A row M3 and 9.C pairing; Abby, 2026-11-12): where a link goes, or *none*. A link has a destination when its address, made absolute, is an `http`, `https` or (dev mode) `file` address, or a `mailto:` or `tel:` address, and is not the page's own address. A link to `#name` on its own page has the destination `#name` only when an element of the page has `id` or `name` equal to `name` (`#top` always has one); `#` alone, an empty address, `javascript:` (or any other scheme) and a link to the page itself without a fragment have none. Two links have the *same destination* when both have one and the addresses agree after dropping the fragment (own-page places keep it), the case of the scheme and host, and a trailing slash. Equal text is not enough: `#` and `javascript:void(0)` are the same text on almost every page and do nothing, so they say nothing about what a control is for. The test reads the page, never its scripts: a link a script sends somewhere has the destination its `href` gives.
 - *Unit*: one piece of the page's rendered content in reading (DOM) order: a control (link, button, form field, any element with a widget role or `tabindex` ≥ 0; its text is not read again), a heading, an image with alt text, or an element's own text. Each has a *text key*: its visible text or name, lower case, spaces collapsed.
 - *Region*: a banner, navigation, search, complementary or contentinfo landmark (elements or roles; `header` and `footer` only outside `article`, `aside`, `main`, `nav` and `section`), identified by role and its label or id, else by role and order among its role.
@@ -112,7 +112,7 @@ Each candidate is an *instance*. A candidate's *jump* is the set of units strict
 
 ## 4. Judgment questions
 
-J2 is settled by looking (CLAUDE.md principle 8): the key press that moved focus is the mechanical check; the agent judges only whether the skipped items repeat in purpose, and answers unsure whenever the evidence does not settle it.
+J2 is settled by looking (AGENTS.md principle 8): the key press that moved focus is the mechanical check; the agent judges only whether the skipped items repeat in purpose, and answers unsure whenever the evidence does not settle it.
 
 ### J1. Does the page document a keyboard shortcut that skips repeated content?
 

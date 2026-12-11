@@ -8,7 +8,7 @@ you here for the parts that are the same in every issue.
 
 ## Before you start
 
-1. Read `CLAUDE.md` (the eight principles bind every change), the issue,
+1. Read `AGENTS.md` (the eight principles bind every change), the issue,
    and the plan sections it links.
 2. **Check what is left.** An issue's "Where it stands now" is from a
    gate run on a given date and commit. Run each cell it names (or the
@@ -26,7 +26,7 @@ you here for the parts that are the same in every issue.
    - The code does not do what the spec says: fix the code, no spec
      change.
    - The spec's rows or Terms give the wrong outcome: draft the change
-     first, as a MINOR version, with the research `CLAUDE.md` asks for
+     first, as a MINOR version, with the research `AGENTS.md` asks for
      (TT text from `catalog.py`, the W3C Understanding page and
      techniques, ACT rules, the Baseline test). Show Abby the draft
      before building; `specs/rules/` needs her review (CODEOWNERS).
@@ -40,7 +40,7 @@ you here for the parts that are the same in every issue.
 3. **Run what could have moved:** the check's own fixture file, its
    ACT and Baseline cases, and every check that calls a function you
    changed. For a long run keep one line per test in a log
-   (`tests/CLAUDE.md`, "Commands").
+   (`tests/AGENTS.md`, "Commands").
 4. **A question, its rubric or its input changed:** run the judge eval
    ([judge-eval.md](../solutions/judge-eval.md)). Scripted answers in
    `tests/` test the rules, not the questions.

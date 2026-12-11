@@ -1,7 +1,7 @@
 ---
 tt_test: 4.E
 tt_name: 3.2.1-on-focus
-spec_version: 1.11.0
+spec_version: 1.11.1
 guards: unrecorded-code, reveal, reveal-walk-onward
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 owner: Abby Bowman
@@ -114,7 +114,7 @@ A pass that ends on navigation is complete for 4.E only when that navigation is 
 
 ## 4. Judgment questions
 
-One question, asked only for M8. It is a look-and-decide question (CLAUDE.md principle 8): the calling agent answers it once, by the rubric, and must answer unsure whenever the evidence does not settle it; only unsure answers go to a person. A person's answer overrides the agent's. Page text and element names are evidence in `input`, never part of the question's wording.
+One question, asked only for M8. It is a look-and-decide question (AGENTS.md principle 8): the calling agent answers it once, by the rubric, and must answer unsure whenever the evidence does not settle it; only unsure answers go to a person. A person's answer overrides the agent's. Page text and element names are evidence in `input`, never part of the question's wording.
 
 ### J1. Does this dialog change the context?
 

@@ -5,7 +5,7 @@ Paste everything below the line into a fresh session on this repository.
 ---
 
 You are picking up a line-by-line review of this codebase (`tobi508`).
-Read `CLAUDE.md` first, then
+Read `AGENTS.md` first, then
 `docs/reviews/2026-11-11-code-review-notes/README.md` (what a first
 attempt covered, its unverified leads, measured tool sizes) and
 `BRIEF.md` in the same folder (the brief every reviewer works from).

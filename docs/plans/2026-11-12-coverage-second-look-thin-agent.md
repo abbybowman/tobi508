@@ -318,12 +318,12 @@ hosted server with the judge on, or only locally.
   3.A once the hint ignores timers of a minute or more (W-10), and
   scroll to every element that waits to be scrolled into view.
 
-## What this asks of the specs and CLAUDE.md
+## What this asks of the specs and AGENTS.md
 
 For Abby to approve before the part that needs it is built.
 
 - **Decided (Abby, 2026-11-12):** guards may move DOES NOT APPLY to
-  NEEDS REVIEW (parts B, C, F); CLAUDE.md principle 3 then reads: never
+  NEEDS REVIEW (parts B, C, F); AGENTS.md principle 3 then reads: never
   PASS or DOES NOT APPLY on a reading that is not complete. Thread B
   writes both, with the template, in the commit that builds the guard.
 - **Decided (Abby, 2026-11-12):** no formal bar for any part. Each

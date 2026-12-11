@@ -143,10 +143,10 @@
 ### M-15 9.A: a key the page "documents" is pressed from the top; validation of the agent's key is syntax only
 - Severity: P2
 - Kind: security
-- Where: src/tobi508/checks/t9a.py:584-598 (`apply_answers`), :248-260 (`try_key`); CLAUDE.md principle 5 (four approved exceptions; 9.A's key is not among them)
-- What: Page text (through the agent) chooses a key press. The guard is `[A-Za-z0-9+]{1,30}` plus a quote of at least 3 characters that appears in the page's key snippets; the key itself need not appear in the quote or the page text, and "never one the browser itself uses" (the limit CLAUDE.md puts on the 2.A-2.C key) is not applied (`F5`, `Control+R`, `Enter`, `Tab`, `Escape` pass). In headless Playwright these do little harm, but a key that moves focus (for example `Tab`) lands on the first control and can make M7 "work" for a block that has no control to tab through.
+- Where: src/tobi508/checks/t9a.py:584-598 (`apply_answers`), :248-260 (`try_key`); AGENTS.md principle 5 (four approved exceptions; 9.A's key is not among them)
+- What: Page text (through the agent) chooses a key press. The guard is `[A-Za-z0-9+]{1,30}` plus a quote of at least 3 characters that appears in the page's key snippets; the key itself need not appear in the quote or the page text, and "never one the browser itself uses" (the limit AGENTS.md puts on the 2.A-2.C key) is not applied (`F5`, `Control+R`, `Enter`, `Tab`, `Escape` pass). In headless Playwright these do little harm, but a key that moves focus (for example `Tab`) lands on the first control and can make M7 "work" for a block that has no control to tab through.
 - Evidence: read.
-- Fix: require the key's last token to appear (case-insensitively) inside the quote, refuse keys with Tab/Enter/F-keys or Control/Meta, and list this exception in CLAUDE.md principle 5 (or drop it).
+- Fix: require the key's last token to appear (case-insensitively) inside the quote, refuse keys with Tab/Enter/F-keys or Control/Meta, and list this exception in AGENTS.md principle 5 (or drop it).
 - Confidence: likely
 
 ### M-16 5.H: J2 `review_step`/`reversible` gives PASS even when nothing could be seen

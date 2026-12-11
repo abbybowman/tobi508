@@ -250,7 +250,7 @@ route and model IDs (requested and reported) are recorded with the results.
 
   Checked on 2026-11-03 with no tools or servers attached:
   - The start-up event listed no tools, MCP servers, skills or commands.
-  - The model reported no name, email, memory, CLAUDE.md, skills, project or
+  - The model reported no name, email, memory, AGENTS.md, skills, project or
     "a11y" in its context. That is the model's own report, not proof.
   - Without the empty folder, the empty `HOME` and the unset variables,
     the user's email, a git attribution reminder and a folder path naming

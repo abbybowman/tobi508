@@ -54,7 +54,7 @@ Lock hashes for round1, round1-answers and round2 no longer match the current co
   2. **Tool PASS, key DNA.** `verdict()` calls this `OTHER`, and the gate drops it into the "other" bucket, which is also never read. A judge that answers PASS where the tester said nothing applies is arguably a wrong PASS (wrong DNA to PASS).
   3. **A validated catch** is mapped to "agree" by `GATE_WORDS`. See L-04.
 - Evidence: `passes()` reads only `wrong_pass`, `wrong_fail`, `cells` and `eval_ok`. Reading the verdict ladder shows `key DNA, tool PASS -> OTHER`.
-- Fix: Gate on `wrong_dna == 0` as well. Split `OTHER` into "tool PASS vs key DNA" and the rest, and gate on the former. Decide the rule in the plan, since CLAUDE.md principle 3 is about false PASS but the weights already treat missed fails the same.
+- Fix: Gate on `wrong_dna == 0` as well. Split `OTHER` into "tool PASS vs key DNA" and the rest, and gate on the former. Decide the rule in the plan, since AGENTS.md principle 3 is about false PASS but the weights already treat missed fails the same.
 - Confidence: confirmed (read). Whether the omission is intended is a spec question.
 
 ### L-04 VALIDATED_CATCH can absorb a tool PASS against a key FAIL and then disappears from the false-PASS line
@@ -112,7 +112,7 @@ Lock hashes for round1, round1-answers and round2 no longer match the current co
 - Kind: bug (classification)
 - Where: evals/agent/score.py:270-276 and :142-151 (`review_reason`)
 - What:
-  - **Collapsed verdicts.** `tv = rollup([side[t].result if side[t].performed else None ...])` then `verdict(kv, tv, True)`. A test the tool did not perform (which per CLAUDE.md principle 2 is NEEDS_REVIEW with a "could not be performed" note) is reported under needs-review. The per-TT block distinguishes the two, so the rate lines "not performed by the tool: 0" and "needs review" are not comparable between the two blocks.
+  - **Collapsed verdicts.** `tv = rollup([side[t].result if side[t].performed else None ...])` then `verdict(kv, tv, True)`. A test the tool did not perform (which per AGENTS.md principle 2 is NEEDS_REVIEW with a "could not be performed" note) is reported under needs-review. The per-TT block distinguishes the two, so the rate lines "not performed by the tool: 0" and "needs review" are not comparable between the two blocks.
   - **Brittle classifier.** `review_reason` classifies by lower-casing the comment and searching for "not finished yet"+"question" and "time limit". The default is "could not be performed", the very text reserved for not-performed. A wording change in `models.py:37` or the time-limit note silently relabels open-question reviews as "could not be performed".
 - Evidence: Read. The strings are in `models.py:37` and `models.py:27`.
 - Fix: Use `Side.source` fields (`performed`, outcome rows) rather than comment text. Keep a distinct verdict for not-performed in the criterion rollup, or state in the report that the figures are not comparable.
@@ -155,7 +155,7 @@ Lock hashes for round1, round1-answers and round2 no longer match the current co
 - Kind: gap (method)
 - Where: evals/apijudge_gate.py:52-53 (`SRC`, `KEYS` = round 2), :1-32
 - What: Round 2's keys and adjudications were revealed and discussed (`review-with-tester.md`). The judge prompt, rubrics and fixtures were then tuned. The gate scores the same pages against the same keys, so "zero wrong PASS in three repeats" mostly measures repeat noise, not generalisation, and the decided-cell counts per type are small (L-02). The docstring says "any change to the prompt ... needs a new gate run", which means the gate is re-run after every tuning step on the same data.
-- Evidence: Read `KEYS`; the CLAUDE.md principle 6 note says scripted tests cannot find false PASS the eval did.
+- Evidence: Read `KEYS`; the AGENTS.md principle 6 note says scripted tests cannot find false PASS the eval did.
 - Fix: Say so in the gate output (`note`), and prefer a fresh round (new pages, blind keys) before a type is switched on in a hosted server.
 - Confidence: likely (this is methodology, not a code error)
 
@@ -195,7 +195,7 @@ Lock hashes for round1, round1-answers and round2 no longer match the current co
   - **evals/snapshot.py** (131 lines, 2026-11-06): its stated use was "before and after the result refactor, change 2b". Nothing imports or documents it beyond its own docstring. Importing `judge_eval` for `settings` also pulls every `tests.test_fixtures_*` module. Remove it or move it under `tests/` if kept.
   - **evals/agent/providers.py** and the `Agent` loop in `run.py` (~250 lines): the API route, `Scripted`, `ContextExceeded`, `READ_RESOURCE`/`HELPER`. The agent README says nothing has run on the Ask Sage route, and every real round used `--route cli`. Keep, but mark it unrun, or drop until used.
   - **evals/agent/prompt_dev.py**: one development version (`answers-v1`) whose text says "The a11y tools" (the renamed server). It is a wrapper over `prompt.py` for development runs only. Fine, but update the name (the agent sees it).
-  - **evals/time_budget.py**: docstring says `--limit` "default 120, the tool's own", but `RUN_LIMIT_S` is 600 since 2026-11-05. It is used by CI (`.github/workflows/time-budget.yml`) and CLAUDE.md, so keep it.
+  - **evals/time_budget.py**: docstring says `--limit` "default 120, the tool's own", but `RUN_LIMIT_S` is 600 since 2026-11-05. It is used by CI (`.github/workflows/time-budget.yml`) and AGENTS.md, so keep it.
   - **cli.py**: `self.stderr` is stored on the provider and never cleared, so a leak-check process's stderr can be reported as the arm's `stderr` in the summary.
   - **arms.py**: server names `a11y` and env `A11Y_FROZEN_DIR` are leftovers from the rename (the CLI tool names the agent sees are `mcp__a11y__tobi_*`).
   - **run.py** `model_calls`: counted by substring `'"type": "model"'` in `steps.jsonl` lines. Model text containing that string would be miscounted (the CLI route has its own count).

@@ -1,7 +1,7 @@
 ---
 tt_test: 2.D
 tt_name: 4.1.2-change-notify-auto
-spec_version: 1.3.0
+spec_version: 1.3.1
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 owner: Abby Bowman
 ---
@@ -94,7 +94,7 @@ Each auto-updating region (2.C's instances) is an *instance*.
 
 ## 4. Judgment questions
 
-Both questions are settled by looking (CLAUDE.md principle 8, to be added
+Both questions are settled by looking (AGENTS.md principle 8, to be added
 at 1.0.0). The mechanical check is that the dialog or the focus move
 happened with no key pressed. The agent judges only the words, and answers
 unsure whenever the evidence does not settle it.

@@ -1,7 +1,7 @@
 ---
 tt_test: 4.B
 tt_name: 2.1.1-no-keystroke-timing
-spec_version: 1.4.0
+spec_version: 1.4.1
 guards: unrecorded-code
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 owner: Abby Bowman
@@ -85,7 +85,7 @@ One page-level instance, *P*.
 
 ## 4. Judgment questions
 
-J1 and J2 are look-and-decide questions (CLAUDE.md principle 8): the agent answers by the rubric and answers unsure whenever the evidence does not settle it; a person's answer overrides it. A J1 answer only leads to a FAIL after the key presses confirm it (M5–M6) (Abby, 2026-10-31). A J2 answer of alternative only leads to a PASS after the alternative press confirms it (M7, M10); 4.B J2 is not a question settled by looking (principle 8) (Abby, 2026-11-02).
+J1 and J2 are look-and-decide questions (AGENTS.md principle 8): the agent answers by the rubric and answers unsure whenever the evidence does not settle it; a person's answer overrides it. A J1 answer only leads to a FAIL after the key presses confirm it (M5–M6) (Abby, 2026-10-31). A J2 answer of alternative only leads to a PASS after the alternative press confirms it (M7, M10); 4.B J2 is not a question settled by looking (principle 8) (Abby, 2026-11-02).
 
 ### J1. Does the page require timed keystrokes?
 

@@ -77,7 +77,7 @@ Rules for every spec:
 
 **From the shared keyboard walk** (`walk.py`; passes and settle rule defined in [4c-no-keyboard-trap.md](4c-no-keyboard-trap.md) section 2): <what this test reads from the walk, and any per-stop extras it needs, e.g. clipped screenshots. Reuse the walk before adding passes.>
 
-**Extra evidence this test collects:** <only steps the PDF asks a human tester to do (CLAUDE.md principle 7). Anything past that is NEEDS REVIEW or a note for a person.>
+**Extra evidence this test collects:** <only steps the PDF asks a human tester to do (AGENTS.md principle 7). Anything past that is NEEDS REVIEW or a note for a person.>
 
 **Time budget:** <expected seconds on a typical page; the whole run stays within `run_limit_s`.>
 

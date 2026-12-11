@@ -1,7 +1,7 @@
 ---
 tt_test: 5.C
 tt_name: 1.3.1-programmatic-label
-spec_version: 1.18.0
+spec_version: 1.18.1
 guards: reveal, drawn-past-wait
 count: fields.shadow, fields.frames, fields_hidden, contenteditable, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -35,7 +35,7 @@ The tool gives each page one 5.C outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 
 **Pass L** (5.A and 5.C share it; once per call, `RunContext.cache`): one fresh load of the recording after the walk, so ANDI never touches the walk's evidence ([solutions/andi-output.md](../../docs/solutions/andi-output.md)).
 
-1. Inventory every form component in the top document and inside its web components (open shadow roots, at any depth; 1.10.0, plan 2026-11-12 part D), with its CSS path matched to the walk's stops where it is one (so instances name "Tab N times"). Each frame the page shows (same site or another) is opened as a page of its own on the same replay, its address being one the replay showed as a frame (CLAUDE.md principle 5's frame-page exception; at most 10), and read like the page: steps 1 to 3, ANDI included, there (1.11.0; Abby, 2026-11-14: ANDI inside an embedded frame is not accurate; TT 12.D "test in new tab", Appendix D). Its components keep the frame's chain, so they match the walk's stops, and each finding names the frame by title and host. A frame that cannot be opened, past the limit or where ANDI cannot run is a NEEDS REVIEW note (G3), never an absence. Fields inside frames revealed by interaction are not read: a NEEDS REVIEW note.
+1. Inventory every form component in the top document and inside its web components (open shadow roots, at any depth; 1.10.0, plan 2026-11-12 part D), with its CSS path matched to the walk's stops where it is one (so instances name "Tab N times"). Each frame the page shows (same site or another) is opened as a page of its own on the same replay, its address being one the replay showed as a frame (AGENTS.md principle 5's frame-page exception; at most 10), and read like the page: steps 1 to 3, ANDI included, there (1.11.0; Abby, 2026-11-14: ANDI inside an embedded frame is not accurate; TT 12.D "test in new tab", Appendix D). Its components keep the frame's chain, so they match the walk's stops, and each finding names the frame by title and host. A frame that cannot be opened, past the limit or where ANDI cannot run is a NEEDS REVIEW note (G3), never an absence. Fields inside frames revealed by interaction are not read: a NEEDS REVIEW note.
 2. Per component: the programmatic associations above; the visible-label candidates, placeholder, nearby visible text and, for data-entry fields, the focused image (5.A section 2). A checkbox or radio button the page's style hides is read and pictured from its shown label (5.A 1.18.0 Terms, *visible label*; 5.C 1.18.0). For 5.C, the nearby visible text also holds text the page's style draws in the same region, as `::before` or `::after` content (quoted strings only; counters, `attr()` and images are left out), after the text nodes (1.4.0). A red "*" or "(required)" is often drawn that way, and no text node holds it, so without it M5 found nothing missing and passed. Drawn on the label itself, it is part of the label's accessible name and so announced (Chrome computes names with generated content), and M5 still passes; drawn on another element beside it (an empty span), it is not, and J1 is asked. 5.A and 5.B do not read it. Fixture F21 (5a/).
 3. Mark each component (`data-a11y-c`; ANDI wraps the page in its own container, which changes CSS paths that do not start at an id), inject the vendored ANDI (`andi.inject_andi`, served from `third_party/` only) and read its output for every component (`andi.andi_output`), matched by mark. ANDI does not report table headers (checked 2026-11-01), so the tool computes them. A component ANDI did not analyse has no ANDI output (M2). Inside a web component ANDI analyses nothing (ANDI 29.2.2 has no shadow-root code; checked 2026-11-14), so there the name and description are Chrome's own, from its accessibility tree (the tree a screen reader reads; CDP `Accessibility.getPartialAXTree`), the group label is the legend or group label pass L reads, and there are no ANDI alerts; the finding and J1's input name that source (1.10.0; Abby, 2026-11-14). A component whose accessibility-tree node cannot be read has no output (M2).
 
@@ -103,7 +103,7 @@ Each form component is an *instance*.
 
 ## 4. Judgment questions
 
-J1 is settled by reading (CLAUDE.md principle 8): complete leads to PASS only when the programmatic text is not empty (M3 first); missing is checked mechanically against the texts; the agent answers unsure whenever the texts do not settle it.
+J1 is settled by reading (AGENTS.md principle 8): complete leads to PASS only when the programmatic text is not empty (M3 first); missing is checked mechanically against the texts; the agent answers unsure whenever the texts do not settle it.
 
 ### J1. Does what is announced cover what people see?
 

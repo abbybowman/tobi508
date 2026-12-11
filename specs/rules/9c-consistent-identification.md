@@ -1,7 +1,7 @@
 ---
 tt_test: 9.C
 tt_name: 3.2.4-consistent-identification
-spec_version: 1.14.0
+spec_version: 1.14.1
 count: landmarks.shadow, links.shadow
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 owner: Abby Bowman
@@ -87,7 +87,7 @@ Each pair is an *instance*.
 
 ## 4. Judgment questions
 
-J1 is settled by looking (CLAUDE.md principle 8): the agent compares two names a careful tester would read in ANDI's output, and answers unsure whenever they do not settle it.
+J1 is settled by looking (AGENTS.md principle 8): the agent compares two names a careful tester would read in ANDI's output, and answers unsure whenever they do not settle it.
 
 ### J1. Are these two components identified consistently?
 

@@ -25,7 +25,7 @@ profile on 2026-12-11; nothing here was measured by asking contributors.
 | --- | --- |
 | No CONTRIBUTING.md (GitHub's community profile) | Added: scope, ways to help without code, the five rules, set up, changing a test's rules, adding a test, AI agents, pull requests, review, licensing |
 | No pull request template | Added, with TOBI's checks: tests and ruff, outcomes only in specs, approval cases, security controls, no certification wording |
-| Only `CLAUDE.md`, which other agents do not read | `AGENTS.md` points every agent to the CLAUDE.md files |
+| Agent instructions only in `CLAUDE.md`, which agents other than Claude Code do not read | Every `CLAUDE.md` renamed `AGENTS.md`, which Claude Code (v2.1.277 and later) and other agents read |
 | Discussions on, but not linked from the issue chooser | `config.yml` links Discussions and SECURITY.md |
 | README's Contribute section sent developers to CLAUDE.md and the roadmap | Points to CONTRIBUTING.md and Discussions; leads with reporting wrong results |
 

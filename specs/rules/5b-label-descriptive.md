@@ -1,7 +1,7 @@
 ---
 tt_test: 5.B
 tt_name: 2.4.6-label-descriptive
-spec_version: 1.17.0
+spec_version: 1.17.1
 guards: reveal, drawn-past-wait
 count: fields.shadow, fields.frames, fields_hidden, contenteditable, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -83,7 +83,7 @@ Each item is an instance.
 
 ## 4. Judgment questions
 
-J1 is settled by looking (CLAUDE.md principle 8); the agent answers unsure whenever the evidence does not settle it.
+J1 is settled by looking (AGENTS.md principle 8); the agent answers unsure whenever the evidence does not settle it.
 
 ### J1. Do these labels describe their fields and buttons?
 

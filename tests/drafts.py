@@ -1,5 +1,5 @@
 """Checks whose spec is still a draft (0.y.z): not in checks.REGISTRY, so the
-server gives no outcome for them (CLAUDE.md principle 2), but registered here
+server gives no outcome for them (AGENTS.md principle 2), but registered here
 for the tests that build them. Move a check to checks/__init__.py when its
 spec reaches 1.0.0."""
 

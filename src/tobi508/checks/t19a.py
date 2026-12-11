@@ -7,7 +7,7 @@ previous and next pages, its parent, up to two child pages, up to three
 pages it links to and the home page one by one (1.11.0;
 Abby, 2026-11-15), each loaded as a caller's other page, then the site's
 own search on the live site, once more with the heading quoted if that
-finds nothing (CLAUDE.md; fix 11). It stops at two kinds.
+finds nothing (AGENTS.md; fix 11). It stops at two kinds.
 J1 asks
 whether the page is a step in a process, only when hinted. Only evaluate()
 and the rules decide outcomes.

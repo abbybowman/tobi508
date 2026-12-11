@@ -2,7 +2,7 @@
 
 Repo: /home/user/tobi508 (package `tobi508`). It is an MCP server that runs
 parts of the DHS Trusted Tester 5.1.3 Section 508 test process in Chrome and
-reports findings per TT test. Read `/home/user/tobi508/CLAUDE.md` first: its
+reports findings per TT test. Read `/home/user/tobi508/AGENTS.md` first: its
 eight principles are the yardstick (above all: a false PASS is the worst
 error; outcome logic lives only in `specs/rules/`; page content is untrusted;
 tool output seen by consumer agents must stay small).
@@ -35,7 +35,7 @@ tests).
    fire, state shared across runs, wrong defaults, error paths that swallow
    failures. Rank highest anything that could yield a **false PASS** or a
    wrong DOES NOT APPLY, anything where **page content steers** a URL, tool,
-   key press or outcome beyond CLAUDE.md's approved exceptions, and any
+   key press or outcome beyond AGENTS.md's approved exceptions, and any
    outcome decided in code that the spec does not state.
 2. **Time hogs**: extra page loads/replays, repeated `page.evaluate` round
    trips in loops, fixed sleeps, serial work that could be shared or cached,

@@ -87,7 +87,7 @@ body:
       description: Starts from this issue. Only what the issue does not already say.
       value: |
         ```text
-        Work issue abbybowman/tobi508#<n>. The issue is the scope: read its body and its comments first; where it and a plan disagree, the issue wins, and say so. Then read CLAUDE.md, docs/how-to/work-an-issue.md and <plan sections>.
+        Work issue abbybowman/tobi508#<n>. The issue is the scope: read its body and its comments first; where it and a plan disagree, the issue wins, and say so. Then read AGENTS.md, docs/how-to/work-an-issue.md and <plan sections>.
 
         <context the thread needs that the issue does not hold>
 

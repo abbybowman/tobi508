@@ -53,7 +53,7 @@ def instance_rows(finding) -> list[str]:
 
 
 # Spec codes and jargon that must never reach the plain-language summary
-# (CLAUDE.md principle 8). Row IDs stay in Finding.rows and the rationale.
+# (AGENTS.md principle 8). Row IDs stay in Finding.rows and the rationale.
 SPEC_CODES = re.compile(r"\b(?:[AGM]\d{1,2}|J[12]|P[1-6]|V\d{1,2}|Spec|DNA|HtT)\b")
 
 
