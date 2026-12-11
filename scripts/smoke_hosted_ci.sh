@@ -32,7 +32,10 @@ NET=tobi-smoke
 SUBNET=172.30.0.0/24
 IP_KC=172.30.0.2 IP_PROXY=172.30.0.3 IP_TOBI=172.30.0.4 IP_PAGE=172.30.0.10
 PAGE=http://page.tobi508-smoke.gov/
-BASE=https://tobi.smoke.test
+# The proxy's host port: any free one (a runner can hold 443 already), or
+# PROXY_PORT. The server's Host check reads it from PUBLIC_BASE_URL.
+PROXY_PORT=${PROXY_PORT:-$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')}
+BASE=https://tobi.smoke.test:$PROXY_PORT
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
 chmod 755 "$WORK"
@@ -159,7 +162,7 @@ server {
   location / {
     proxy_pass http://$IP_TOBI:8000;
     proxy_http_version 1.1;
-    proxy_set_header Host \$host;
+    proxy_set_header Host \$http_host;
     proxy_set_header X-Forwarded-Proto \$scheme;
     proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
     proxy_buffering off;
@@ -168,7 +171,7 @@ server {
 }
 EOF
 chmod 644 "$WORK/proxy.conf"
-docker run -d --name tobi-proxy --network "$NET" --ip "$IP_PROXY" -p 443:443 \
+docker run -d --name tobi-proxy --network "$NET" --ip "$IP_PROXY" -p "$PROXY_PORT:443" \
   -v "$WORK/certs:/certs:ro" -v "$WORK/proxy.conf:/etc/nginx/conf.d/default.conf:ro" \
   "$NGINX" >/dev/null
 end
