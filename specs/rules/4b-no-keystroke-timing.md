@@ -27,15 +27,15 @@ The tool gives each page one 4.B outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 
 ## 2. Evidence to collect
 
-**From the shared walk:** stops, with accessible name and title (4.A's walk extra), and pass ends. **Page text:** the visible text of every readable frame (`traverse.page_text`, one fresh load), and of every open shadow root in it (1.4.0, plan 2026-11-12 part D: instructions inside a web component were never read, the grid's NEW-1). Keystroke timing cannot be seen in the DOM; a tester finds it from what the page says and from using it (HtT 1–2).
+**From the shared walk:** stops, with accessible name and title (4.A's walk extra), and pass ends. **Page text:** the visible text of every readable frame (`traverse.page_text`, one fresh load), and of every open shadow root in it (instructions inside a web component were never read, the grid's NEW-1). Keystroke timing cannot be seen in the DOM; a tester finds it from what the page says and from using it (HtT 1–2).
 
 **Timing words** (case-insensitive, whole words, English only): hold, holding, held down, press and hold, long press, double-press, double press, press twice, twice quickly, quickly, rapidly, in quick succession, within N second(s), for N second(s), typing speed, keystroke rhythm. Sentences end at . ! ? or a blank line; a single line break (a `<br>`) does not end one. Each sentence of the page text, a stop's name or a stop's title that contains a timing word is a *match*. The page text goes out with the questions (`page_text` in the tool result).
 
 **Timing proof** (only after J1 = timing_required). For the stop J1 names, three fresh replays to it: (a) one normal press of the key; (b) the timed press J1 describes: the key held down for its duration plus `HOLD_EXTRA_MS` (300 ms), or pressed its number of times `REPEAT_GAP_MS` (50 ms) apart; (c) only when (b) has an effect and (a) has none, a second (b), to confirm. Each records the effect. (a) and (b) also record the *end state*: the top URL without its fragment and the page text (as above), read after the effect settles.
 
-**Alternative press** (only after J2 = alternative, naming a stop other than the timed one; 1.2.0). A fresh replay to the stop J2 names, then Enter; when Enter has no effect, Space on another fresh replay (as 4.A's execute check). Records the effect and the end state. HtT 3 asks the tester to determine that another method exists, which a careful tester does by trying it (Abby, 2026-11-02).
+**Alternative press** (only after J2 = alternative, naming a stop other than the timed one). A fresh replay to the stop J2 names, then Enter; when Enter has no effect, Space on another fresh replay (as 4.A's execute check). Records the effect and the end state. HtT 3 asks the tester to determine that another method exists, which a careful tester does by trying it.
 
-**Time budget:** page text under 1 s; a proof is three replays (about 10 s; each uses the 4.C replay rule, 4.C spec section 2, 1.7.0; 1.1.2), at most one per page per J1 answer; the alternative press is one or two more, at most once per J2 answer.
+**Time budget:** page text under 1 s; a proof is three replays (about 10 s; each uses the 4.C replay rule, 4.C spec section 2), at most one per page per J1 answer; the alternative press is one or two more, at most once per J2 answer.
 
 ## 3. Mechanical checks
 
@@ -53,7 +53,7 @@ One page-level instance, *P*.
 | J2? | Proof confirms timing (ask J2, HtT 3); J2 not answered yet | NEEDS REVIEW | p. 20 HtT 3 |
 | A? | J2 = alternative, naming a stop other than the timed one; the alternative press has not run yet | NEEDS REVIEW | Spec rule |
 | M7 | J2 = alternative, naming a stop other than the timed one; the alternative press reached that stop, and its end state equals the timed press's, which differs from the normal press's | PASS | p. 20 HtT 3; ER 1 |
-| M10 | J2 = alternative, naming a stop other than the timed one; otherwise (focus did not reach the stop, the end states differ, or the timed press left the end state as the normal press did) | NEEDS REVIEW (alternative not confirmed) | Spec rule (1.2.0) |
+| M10 | J2 = alternative, naming a stop other than the timed one; otherwise (focus did not reach the stop, the end states differ, or the timed press left the end state as the normal press did) | NEEDS REVIEW (alternative not confirmed) | Spec rule |
 | M8 | J2 = no_alternative | FAIL | p. 20 ER 1 |
 | M9 | J2 = unsure, or an alternative that names no other stop | NEEDS REVIEW | Spec rule |
 
@@ -81,11 +81,11 @@ One page-level instance, *P*.
 | M8 | "<element> works only if you <timing>, and nothing else on the page does the same thing with a normal key press. People who cannot press keys quickly or hold them steadily cannot use it. To see it, load the page, press <keys>, then <timing>." |
 | M9 | "<element> needs you to <timing>; please check whether something else on the page does the same thing without timing." |
 
-**Guard GU: code the recording lacks** (front matter `guards: unrecorded-code`; defined in [_template.md](_template.md); Abby, 2026-11-09). This test presses keys or types, so it runs the page's own handlers. When the page's recorded scripts name scripts by a string literal that load when the page is used (code splitting) and the recording does not hold them (`Report.unrecorded_code`), a replay cannot run those handlers: a page outcome of PASS becomes NEEDS REVIEW with the plain sentence "The page loads more code when it is used, for example when you type in a field, and the recording of the page does not have that code, so what happens when you press keys or type could not be checked." Trace row `GU`. FAIL and DOES NOT APPLY are unchanged: the guard only moves a would-be PASS toward review.
+**Guard GU: code the recording lacks** (front matter `guards: unrecorded-code`; defined in [_template.md](_template.md)). This test presses keys or types, so it runs the page's own handlers. When the page's recorded scripts name scripts by a string literal that load when the page is used (code splitting) and the recording does not hold them (`Report.unrecorded_code`), a replay cannot run those handlers: a page outcome of PASS becomes NEEDS REVIEW with the plain sentence "The page loads more code when it is used, for example when you type in a field, and the recording of the page does not have that code, so what happens when you press keys or type could not be checked." Trace row `GU`. FAIL and DOES NOT APPLY are unchanged: the guard only moves a would-be PASS toward review.
 
 ## 4. Judgment questions
 
-J1 and J2 are look-and-decide questions (AGENTS.md principle 8): the agent answers by the rubric and answers unsure whenever the evidence does not settle it; a person's answer overrides it. A J1 answer only leads to a FAIL after the key presses confirm it (M5–M6) (Abby, 2026-10-31). A J2 answer of alternative only leads to a PASS after the alternative press confirms it (M7, M10); 4.B J2 is not a question settled by looking (principle 8) (Abby, 2026-11-02).
+J1 and J2 are look-and-decide questions (AGENTS.md principle 8): the agent answers by the rubric and answers unsure whenever the evidence does not settle it; a person's answer overrides it. A J1 answer only leads to a FAIL after the key presses confirm it (M5–M6). A J2 answer of alternative only leads to a PASS after the alternative press confirms it (M7, M10); 4.B J2 is not a question settled by looking (principle 8).
 
 ### J1. Does the page require timed keystrokes?
 
@@ -97,7 +97,7 @@ J1 and J2 are look-and-decide questions (AGENTS.md principle 8): the agent answe
 
 **Question:** "input.timed is an element that works only with the timed key press in input.timing (confirmed by pressing the keys). shared_inputs.stops lists, numbered, every element keyboard focus reaches. Is there an element that does the same thing with a normal key press? Answer alternative (with element: its number), no_alternative or unsure, with reasons."
 
-**Input:** the timed element, the timing, the matched sentences, what the normal and the timed press each changed, the numbered stops, and the page text (judge eval, 2026-10-31: names alone left the agent unsure).
+**Input:** the timed element, the timing, the matched sentences, what the normal and the timed press each changed, the numbered stops, and the page text (judge eval: names alone left the agent unsure).
 
 **Rubric.** As 4.A J1. The named number must be a stop other than the timed element (mechanical guard; otherwise unsure).
 

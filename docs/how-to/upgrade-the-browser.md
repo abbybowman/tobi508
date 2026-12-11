@@ -93,7 +93,7 @@ Rerun any failure alone before believing it (`-n0 -k <name>`).
 
 Rerun every built test on all three rounds' frozen pages on the new
 browser and on the old pin, the same way
-(`docs/how-to/work-an-issue.md`, "The rerun, at the end": ask Abby for
+(`docs/how-to/work-an-issue.md`, "The rerun, at the end": ask a maintainer for
 the archives and check their hashes). Judge off: the open questions go to
 fresh Sonnet agents that see only their packet folder, as #137's rerun
 did, so a moved cell is the browser's and not the judge's. Keep the
@@ -117,7 +117,7 @@ browsers do:
 3. Every other moved cell moved only through the answers: two agents on
    the same questions. Check that both sides asked the same questions.
 
-Show Abby every cell that moved, beside her key and its comment: old
+Show a maintainer every cell that moved, beside the key and its comment: old
 outcome, new outcome, the rows that decided it, and which of the three
 causes it is. **No upgrade merges with a new PASS where a key fails.**
 
@@ -168,7 +168,7 @@ browsers are never mixed up.
 
 ## Who approves
 
-Abby, on the pull request: she sees the release notes' list, the suite on
+A maintainer, on the pull request, who sees the release notes' list, the suite on
 both browsers with each difference named, and every moved cell. A moved
 cell that removes a FAIL a key confirms, or turns a NEEDS REVIEW into a
-PASS, needs her yes on that cell (`AGENTS.md`, "Rules everywhere").
+PASS, needs the maintainer's yes on that cell (`AGENTS.md`, "Rules everywhere").

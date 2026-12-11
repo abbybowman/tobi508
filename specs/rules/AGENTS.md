@@ -1,8 +1,16 @@
 # specs/rules: the rules specs
 
 One spec per Trusted Tester test, `<id>-<short-name>.md`: the only source of
-outcome logic (root `AGENTS.md`, principle 2). CODEOWNERS requires the
-owner's review of every change here.
+outcome logic (root `AGENTS.md`, principle 2). CODEOWNERS requires a
+maintainer's review of every change here.
+
+## A spec states the rule, not its history
+
+Write what the rule is and, where it helps a reader, why, with the evidence
+(a TT page, an ACT rule or Baseline case, a fixture, a judging-round page).
+Leave out who decided it and when, which version changed it, and the issue,
+pull request, plan, step, fix or review item behind it: git history and the
+pull request hold those. A version number belongs only in the front matter.
 
 ## Versions
 
@@ -24,8 +32,8 @@ owner's review of every change here.
   and also gets `Finding.partly_checked` ("Partly checked: 3 place(s) still
   need a person"), set once in `pipeline._evaluate`. Results and
   explanations show that instead of the bare note, and its pre-SCRT row
-  counts as performed; only a test with nothing checked is "not performed"
-  (Abby, 2026-11-23). Bookkeeping only: no spec row changes.
+  counts as performed; only a test with nothing checked is "not performed".
+  Bookkeeping only: no spec row changes.
 - Never report `NOT_TESTED` unless the test's TT text names it (PDF p. 6).
   3.A is the one test that does (flashing found); its WCAG 2.3.1 assessment
   is a note in the summary, recorded with NOT TESTED, never an outcome.

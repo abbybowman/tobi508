@@ -124,7 +124,7 @@ Most of TOBI's work is here, and it needs the most care.
    isn't one yet, and say there that you'd like to work on it.
 2. **Find out whether the code or the spec is wrong.** If the code doesn't
    do what the spec says, fix the code. If the spec itself gives the wrong
-   outcome, the spec changes first, as a new version, and the maintainer
+   outcome, the spec changes first, as a new version, and a maintainer
    reviews the draft before any code is written.
 3. **Research before drafting.** The TT text (read it from `catalog.py`,
    never retype it), the W3C Understanding page and its techniques, the
@@ -133,11 +133,11 @@ Most of TOBI's work is here, and it needs the most care.
 4. **Fixture first.** Add a page that shows the problem, with its
    expected outcome in the test file (never in the page). Use a vendored
    ACT or Baseline case when one covers it. See it fail, then fix it.
-5. **Some changes wait for the maintainer's yes:** any change that turns
+5. **Some changes wait for a maintainer's yes:** any change that turns
    NEEDS REVIEW into an outcome, or removes a FAIL an answer key
    confirms.
 
-The full method, as the maintainer's own work follows it:
+The full method, as the maintainers' own work follows it:
 [work an issue](docs/how-to/work-an-issue.md).
 
 ## Adding a Trusted Tester test
@@ -163,9 +163,19 @@ checked by running a test or command and what you assumed.
 - Branch from `main`, one topic per pull request.
 - Fill in the template. "How it was checked" matters most: name the tests
   and commands you ran.
-- A change to `specs/` needs the maintainer's review (CODEOWNERS).
+- A change to `specs/` needs a maintainer's review (CODEOWNERS).
 - Keep tool output small and plain: tool names start with `tobi_`, and
   users see "open questions", not internal row IDs.
+
+## Maintainers
+
+Maintainers review pull requests and approve changes to how a test
+decides. Today there is one:
+
+- Abby Bowman ([@abbybowman](https://github.com/abbybowman))
+
+A maintainer is added here and in [CODEOWNERS](.github/CODEOWNERS) in the
+same pull request.
 
 ## Review
 

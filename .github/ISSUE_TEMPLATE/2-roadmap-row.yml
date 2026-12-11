@@ -50,7 +50,7 @@ body:
   - type: textarea
     id: decisions
     attributes:
-      label: Decisions for Abby
+      label: Decisions for a maintainer
       value: |
         - [ ]
   - type: textarea
@@ -64,7 +64,7 @@ body:
       label: Done when
       value: |
         - [ ] Each step merged, or moved to another issue with a reason
-        - [ ] Spec versions bumped and locked; Abby approved every "approval" step's spec text
+        - [ ] Spec versions bumped and locked; a maintainer approved every "approval" step's spec text
         - [ ] Judge eval run for each changed question, rubric or input
         - [ ] The rerun on all three rounds' frozen pages (docs/how-to/work-an-issue.md), every moved cell shown beside the key
         - [ ] README "Known wrong outcomes", docs/KNOWN-LIMITS.md and docs/ROADMAP.md updated in the same commits

@@ -77,7 +77,7 @@ settled by looking), `tests/AGENTS.md` (fixtures, test commands),
 - Test runs analyze a HAR replay, never the live page, so runs are
   repeatable. A page that is never tested is a tool error, not a finding.
 - Ask before installing anything system-wide.
-- Ask Abby before a rule change that removes a FAIL an answer key confirms
+- Ask a maintainer before a rule change that removes a FAIL an answer key confirms
   or turns a NEEDS REVIEW into a PASS.
 - Tools: one per file in `src/tobi508/tools/`, broad and outcome-based, not
   one per step; every name starts with `tobi_`; never "trusted_tester" in a
@@ -93,7 +93,8 @@ settled by looking), `tests/AGENTS.md` (fixtures, test commands),
   Understanding page and its sufficient and failure techniques, the ACT
   rules and DHS's verdicts on their cases (act-tt data), and the ICT
   Testing Baseline test and its Baseline Alignment cases. Cite them in the
-  draft and ask Abby only what they leave open.
+  draft and ask a maintainer only what they leave open. The maintainers
+  are listed in `CONTRIBUTING.md`, "Maintainers".
 - Compound the work: each test should leave the next one easier. Reuse the
   walk, its extras and existing collectors; put shared logic where the next
   check can call it; write down what cost time.

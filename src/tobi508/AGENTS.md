@@ -19,7 +19,7 @@ outcome. These six exceptions are approved, each with exactly these limits.
    fewer than two kinds are found, the first pages its results list (at
    most 5 a run, on the tested page's host, pages only) are checked as the
    suggested pages below are: the one case where the search's results
-   choose pages to load (#138, Abby 2026-11-22).
+   choose pages to load.
 2. **19.A's suggested pages**: the site map a page read links to, the tested
    page's parent (one level up, from its own address), up to 2 child pages
    (links on it under its own directory; none for a page at the site root),

@@ -18,7 +18,7 @@ For a change to an outcome: each moved result, before and after. -->
 
 - [ ] `uv run pytest` and `uv run ruff check . && uv run ruff format --check .` pass
 - [ ] Outcomes are decided only in `specs/rules/`; a spec change has a new version and `uv run python -m tobi508.rules lock`
-- [ ] Nothing turns NEEDS REVIEW into an outcome, or removes a confirmed FAIL, without the maintainer's yes
+- [ ] Nothing turns NEEDS REVIEW into an outcome, or removes a confirmed FAIL, without a maintainer's yes
 - [ ] A changed security control is recorded in `docs/security-controls.md`
 - [ ] No wording claims a page is certified, compliant or conformant
 

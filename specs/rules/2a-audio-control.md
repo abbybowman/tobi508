@@ -14,8 +14,7 @@ NEEDS REVIEW. It never emits NOT TESTED (p. 6). PASS is gated as in 2.C:
 a working mechanism gives NEEDS REVIEW until every test that can apply to
 it is built ([2c-auto-updating.md](2c-auto-updating.md) section 3c).
 
-1.0.0 (Abby, 2026-11-05): approved and built, from draft 0.2.0. 0.2.0 (2026-11-04), from building
-it (`checks/t2a.py`, `mechanism.audio_watch`, the media store in
+From building it (`checks/t2a.py`, `mechanism.audio_watch`, the media store in
 `capture.py`):
 
 - A media element's own controls (`controls`) are one control element at
@@ -30,12 +29,12 @@ it (`checks/t2a.py`, `mechanism.audio_watch`, the media store in
 - 2.C's J2 trigger words gain "mute", "volume", "sound" and "audio".
 - Audio in an iframe is read in its frame, and the probe finds that frame
   again by its URL (`t-audio-frame`: a cross-site frame, out of process, its
-  "Stop sound" button the page's first element). Plan:
-[research/2026-11-03-auto-updating-2a-2d.md](../../docs/research/2026-11-03-auto-updating-2a-2d.md).
+  "Stop sound" button the page's first element). Research:
+[research/2026-11-03-auto-updating-2a-2d.md](../../docs/research/2026-11-03-auto-updating-2a-2d.md) ("item N" below is one of its numbered "Verified" items).
 
 **Citations.** Printed pages of TT 5.1.3 (text also in `tt://5.1.3/tests/2.A`). Identify Content, p. 13: before loading, "make sure the browser is not set to block auto-playing content"; audio that "automatically plays (without user activation) for more than 3 seconds" (alerts, sounds, music); none: DNA. Applicability, p. 13. HtT 1 ("a mechanism within the first three elements encountered for the user to pause or stop the audio or to control the volume of only the auto-playing audio"; 1.a the browser allows autoplay), HtT 2–3, p. 13. ER 1 (a mechanism that pauses, stops or controls the volume of only the auto-playing audio), ER 2 ("within the first three elements encountered by the user"), ER 3 (it passes all applicable Test Conditions), p. 13. Notes, p. 13: three elements "for clear measurability" ("the mechanism can be a focusable element or text instructions at the top of the page prior to repetitive content"); a browser's ability to disable autoplay or mute a tab is "acceptable", but not all browsers have it. Appendix B: 5.1.3 changed setup to a browser that does not block autoplay (TT 5.0 said to disable it).
 
-**Other sources.** [Understanding 1.4.2](https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html): "Muting the system volume is not 'pausing or stopping'"; volume control "includes being able to reduce its volume to zero"; plays automatically means not started by the user's intentional activation. Sufficient G60 (sound stops within 3 s), [G170](https://www.w3.org/WAI/WCAG22/Techniques/general/G170) (a control near the beginning of the page), G171; failures [F23](https://www.w3.org/WAI/WCAG22/Techniques/failures/F23), [F93](https://www.w3.org/WAI/WCAG22/Techniques/failures/F93) (`autoplay`, no `muted`, > 3 s, no control). W3C ACT 80f0bf, [4c31df](https://www.w3.org/WAI/standards-guidelines/act/rules/4c31df/), aaa1bf (all proposed); DHS scored none (act-tt data, checked 2026-11-03). ICT Testing Baseline 3.1 21.D-AudioControl ("at the beginning of the page content or in platform accessibility features"; it says to disable autoplay before testing, which TT 5.1.3 reverses). No Baseline Alignment cases. DHS course FAQ ([#114](https://github.com/Section508Coordinators/DHSA-TT-200-A/issues/114)): any element, text included, can be the mechanism.
+**Other sources.** [Understanding 1.4.2](https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html): "Muting the system volume is not 'pausing or stopping'"; volume control "includes being able to reduce its volume to zero"; plays automatically means not started by the user's intentional activation. Sufficient G60 (sound stops within 3 s), [G170](https://www.w3.org/WAI/WCAG22/Techniques/general/G170) (a control near the beginning of the page), G171; failures [F23](https://www.w3.org/WAI/WCAG22/Techniques/failures/F23), [F93](https://www.w3.org/WAI/WCAG22/Techniques/failures/F93) (`autoplay`, no `muted`, > 3 s, no control). W3C ACT 80f0bf, [4c31df](https://www.w3.org/WAI/standards-guidelines/act/rules/4c31df/), aaa1bf (all proposed); DHS scored none (act-tt data). ICT Testing Baseline 3.1 21.D-AudioControl ("at the beginning of the page content or in platform accessibility features"; it says to disable autoplay before testing, which TT 5.1.3 reverses). No Baseline Alignment cases. DHS course FAQ ([#114](https://github.com/Section508Coordinators/DHSA-TT-200-A/issues/114)): any element, text included, can be the mechanism.
 
 **Terms.** Pass T, element, top window, candidate, the mechanism probe and rows K1–K8, E2–E4: [2c-auto-updating.md](2c-auto-updating.md) (Terms, sections 2 and 3).
 
@@ -67,7 +66,7 @@ probe's focus leaves the control. The confirm time is 3.5 s.
 | # | Evidence | Outcome | Source |
 | --- | --- | --- | --- |
 | A1 | Pass T could not run or read the page | NEEDS REVIEW, not performed, with the reason | p. 5 |
-| A2 | Media that would play could not be measured: an `error`; a streaming player (an iframe from youtube.com or player.vimeo.com with `autoplay=1`, or an MSE `blob:` source); media over the recording cap; or Web Audio (no bytes to measure) | NEEDS REVIEW, not performed. For media over the cap the note gives each file's size and length, and the result offers a run with no time limit (Abby, 2026-11-03, plan Q9). Streaming players: "a person should load the page and listen" | plan items 13–14, 17 |
+| A2 | Media that would play could not be measured: an `error`; a streaming player (an iframe from youtube.com or player.vimeo.com with `autoplay=1`, or an MSE `blob:` source); media over the recording cap; or Web Audio (no bytes to measure) | NEEDS REVIEW, not performed. For media over the cap the note gives each file's size and length, and the result offers a run with no time limit. Streaming players: "a person should load the page and listen" | research items 13–14, 17 |
 | A3 | No auto-playing audio | DOES NOT APPLY | p. 13 Applicability |
 | A4 | Otherwise | Applies; go to section 3 | |
 
@@ -83,14 +82,14 @@ present, the unmeasured media is a NEEDS REVIEW instance.
   `currentSrc`;
 - the Web Audio connect hook's count and each context's state;
 - the loudness of each media source from its recorded bytes. The media
-  store keeps media in full up to 50 MB and 15 s per page (plan Q9); a
+  store keeps media in full up to 50 MB and 15 s per page; a
   file over the cap is sized from `Content-Length` or `Content-Range`, and
   its length comes from `duration` once metadata has loaded.
 
 **The mechanism probe** (2.C section 2) with the top window only (ER 2),
 2.A's meaning of stopped and its 3.5 s confirm time. Text candidates in
 the top window go to 2.C's J2. Browser features (tab mute, an autoplay
-setting) are not candidates (Abby, 2026-11-03, plan Q5): ER 2 asks for
+setting) are not candidates: ER 2 asks for
 the mechanism within the first three elements, and a page cannot mute its
 own tab.
 
@@ -105,7 +104,7 @@ Each auto-playing audio (a media element or an `AudioContext`) is an *instance*;
 | # | Evidence | Instance outcome | Source |
 | --- | --- | --- | --- |
 | E2 | Section 3c (2.C) finds every applicable test built, run in this call and not failing at the mechanism | PASS | p. 13 ER 1–3 |
-| E3 | Otherwise | NEEDS REVIEW: "the control works; a person must still check it against <tests>" | p. 13 ER 3; plan Q4 |
+| E3 | Otherwise | NEEDS REVIEW: "the control works; a person must still check it against <tests>" | p. 13 ER 3 |
 
 **3b. Page outcome.** As [2c-auto-updating.md](2c-auto-updating.md) section 3b, G1–G5.
 
@@ -121,21 +120,21 @@ Each auto-playing audio (a media element or an `AudioContext`) is an *instance*;
 | A2 | "This page has media we could not play from our recording (<why>). A person should load the page and listen." |
 | A3 | "No audio played by itself for more than 3 seconds, so this test does not apply." |
 
-**Guard CN: sound the media read could not see** (1.1.0; front matter `count:`; defined in [_template.md](_template.md); Abby, 2026-11-12; review N-01). Every replay has a play hook before page scripts (`count.PLAY_HOOK_JS`): it keeps each audio or video element that played or was asked to play (by `play()` or by `autoplay`), whether it is in the page, inside a web component, inside a frame or in no document at all (`new Audio(url).play()`), and counts speech (`speechSynthesis.speak`) and Web Audio sources as played from a script. Pass T reads it at the end of its watch, where autoplay is allowed (`Report.counts`, `played_from: "pass T"`). Pass T's media read lists the first 20 `video` and `audio` elements of each document and frame, those inside its web components included (1.2.0; part D: 2.C 1.1.0's pass T), and the probe finds the element again inside its web component (`State2A.read`). When more played than it lists, or the page has media inside web components or frames it did not list, a page outcome of PASS or DOES NOT APPLY becomes NEEDS REVIEW with "This test could not be performed" and one plain sentence per gap ("1 sound or video played from a script, and was not checked"). Trace row `CN`. FAIL is unchanged.
+**Guard CN: sound the media read could not see** (front matter `count:`; defined in [_template.md](_template.md)). Every replay has a play hook before page scripts (`count.PLAY_HOOK_JS`): it keeps each audio or video element that played or was asked to play (by `play()` or by `autoplay`), whether it is in the page, inside a web component, inside a frame or in no document at all (`new Audio(url).play()`), and counts speech (`speechSynthesis.speak`) and Web Audio sources as played from a script. Pass T reads it at the end of its watch, where autoplay is allowed (`Report.counts`, `played_from: "pass T"`). Pass T's media read lists the first 20 `video` and `audio` elements of each document and frame, those inside its web components included (2.C's pass T), and the probe finds the element again inside its web component (`State2A.read`). When more played than it lists, or the page has media inside web components or frames it did not list, a page outcome of PASS or DOES NOT APPLY becomes NEEDS REVIEW with "This test could not be performed" and one plain sentence per gap ("1 sound or video played from a script, and was not checked"). Trace row `CN`. FAIL is unchanged.
 
 ## 4. Judgment questions
 
-None of its own. Text candidates use 2.C's J2 (a stated key combination is pressed to confirm, plan Q10).
+None of its own. Text candidates use 2.C's J2 (a stated key combination is pressed to confirm).
 
 ## 5. Edge cases
 
 | Case | Rule | Verify |
 | --- | --- | --- |
-| A video with a silent audio track (ACT 80f0bf inapplicable 2) | Not audible by loudness: not an instance | V2 (plan item 4) |
+| A video with a silent audio track (ACT 80f0bf inapplicable 2) | Not audible by loudness: not an instance | V2 (research item 4) |
 | Audio that stops by itself within 3 s (G60; ACT aaa1bf) | Not more than 3 s: not an instance | V2 |
 | `<audio autoplay muted>` | Muted: not an instance | ACT 80f0bf inapplicable 1 |
 | Native controls on the media element (`controls`) | Its play/pause button is an element: a candidate when in the top window (ACT 4c31df passed 1, 2) | V1 |
-| Audio in a cross-site iframe | Read in its frame; its controls are elements inline | V7 (plan item 16) |
+| Audio in a cross-site iframe | Read in its frame; its controls are elements inline | V7 (research item 16) |
 | A volume slider | Home, End, arrows; works only if volume reaches 0 (Understanding 1.4.2) | V9 |
 
 ## 6. What a FAIL records

@@ -28,11 +28,11 @@ you here for the parts that are the same in every issue.
    - The spec's rows or Terms give the wrong outcome: draft the change
      first, as a MINOR version, with the research `AGENTS.md` asks for
      (TT text from `catalog.py`, the W3C Understanding page and
-     techniques, ACT rules, the Baseline test). Show Abby the draft
-     before building; `specs/rules/` needs her review (CODEOWNERS).
+     techniques, ACT rules, the Baseline test). Show a maintainer the draft
+     before building; `specs/rules/` needs a maintainer's review (CODEOWNERS).
    - A change that turns a NEEDS REVIEW into a PASS, FAIL or DOES NOT
-     APPLY, or removes a FAIL an answer key confirms, waits for Abby's
-     yes on the spec text. The issue marks these steps "approval".
+     APPLY, or removes a FAIL an answer key confirms, waits for a
+     maintainer's yes on the spec text. The issue marks these steps "approval".
 2. **Make a fixture first.** Expected outcome and rows go in the test
    file, never in the page. Use an ACT or Baseline case when one
    covers the rule. Write the test, see it fail, then fix. Add the
@@ -63,8 +63,8 @@ you here for the parts that are the same in every issue.
 Every issue that changes a test reruns it on all three rounds' frozen
 pages before it closes.
 
-1. **Get the archives.** Ask Abby for the three rounds' frozen archives
-   (she holds them). Check their hashes against each round's
+1. **Get the archives.** Ask a maintainer for the three rounds' frozen
+   archives (they are not in the repository). Check their hashes against each round's
    `ARCHIVE.md` or manifest before you use them, as gate 9c did.
 2. **Run** the tests you changed, and the tests that read what you
    changed, with the server judge on every type as gate 9c ran it:
@@ -84,7 +84,7 @@ pages before it closes.
    latest gate (today
    [gate 2026-11-17-9c](../../evals/judging/gate-2026-11-17-9c/),
    `compare-roundN.json`).
-4. **Show Abby every cell that moved, beside her key and its comment:**
+4. **Show a maintainer every cell that moved, beside the key and its comment:**
    old outcome, new outcome and the rows that decided it, round by
    round. A cell on round 1 or 2 that moved gets its own line and a
    reason. Round 3's pages are development pages: this is a rerun, never
