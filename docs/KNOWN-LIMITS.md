@@ -143,15 +143,16 @@ re-testing): confirm and remove, or remove the mark.
 
 ## 2.A to 2.D and 3.A: what plays, moves and flashes
 
-- **3.A on svs.gsfc.nasa.gov/5340 changes from run to run** (#142,
-  2026-11-30): NOT TESTED, DOES NOT APPLY or NEEDS REVIEW on the same
-  frozen page, on Chrome 153 and 159 alike (3 runs each). The key is DOES
-  NOT APPLY. Which run catches a flash in the screen recording depends
-  on timing. Partly explained (#151, 2026-12-11): Chrome sometimes sends
-  the screen recording no frames for about 1.2 s while the page animates,
-  with or without load (f08: about one run in three). Since 3.A 1.5.0 a
-  fast CSS animation is read as it starts and measured frame by frame,
-  whatever the recording saw; 5340 is not yet rerun.
+- **3.A on svs.gsfc.nasa.gov/5340 says NOT TESTED; the key says DOES NOT
+  APPLY** (#142, #151). A dialog's entrance (a 150 ms fade and slide)
+  moves lines of text past each other in the first 0.4 s, and the flash
+  analysis counts that as 7.5 flashes a second over 49,120 px. Before 3.A
+  1.5.0 the outcome changed from run to run (NOT TESTED, DOES NOT APPLY or
+  NEEDS REVIEW, Chrome 153 and 159 alike): DOES NOT APPLY whenever Chrome
+  sent the screen recording no frames during it (#151, f08: about one run
+  in three, with or without load). Since 1.5.0 the entrance is read as it
+  starts and measured frame by frame: NOT TESTED in 4 runs of 4 (gate
+  2026-12-11-151). Whether sliding text should count as flashing is open.
 - **The watch is 6.5 s.** What starts later is DOES NOT APPLY in 2.A,
   2.B and 3.A (2.C says NEEDS REVIEW); a blink 2.5 times a second can be
   missed; flashing below the first screen that is not an image is not
@@ -187,12 +188,9 @@ re-testing): confirm and remove, or remove the mark.
   Flashing only the screen recording can see (a CSS background animated
   image, a canvas drawn off the page's timers) is missed when Chrome
   sends the recording no frames during it, and gives DOES NOT APPLY
-  (#151); a recording that did not run at all is NEEDS REVIEW (A3).
-  The screencast net varies between runs on some pages (round 2's 5340:
-  DOES NOT APPLY in two runs, NEEDS REVIEW in others; the key says Does
-  Not Apply). No held-out pages with flashing exist. Optional: the IRIS
-  cross-check ([research](research/2026-11-03-3a-flashing.md),
-  section 7).
+  (#151); a recording that did not run at all is NEEDS REVIEW (A3). No
+  held-out pages with flashing exist. Optional: the IRIS cross-check
+  ([research](research/2026-11-03-3a-flashing.md), section 7).
 
 ## 4.A to 4.F: keyboard and focus
 

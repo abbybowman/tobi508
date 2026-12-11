@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-11-151",
+ "round": 1,
+ "types": "2.C,2.D",
+ "tests": "2.C,2.D",
+ "frozen_pages_mode": "replay",
+ "repeat": 3,
+ "pages": [
+  "https://www.nasa.gov/spot-the-station/",
+  "https://www.nasa.gov/missions/"
+ ],
+ "dry": false,
+ "started": "2026-12-11T20:38:15.928526+00:00"
+}
