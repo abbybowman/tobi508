@@ -1,23 +1,22 @@
-name: Roadmap work (one thread)
-description: A step of the roadmap's "Next" table, planned to be worked by one thread with its own agent prompt. The issue holds the detail; the roadmap row is one line linking it.
+name: Agent-ready task
+description: Scoped work written so a coding agent can pick it up and finish it without more context. The issue holds everything the work needs.
 body:
   - type: markdown
     attributes:
       value: |
-        One issue is one thread: one branch, no TT test shared with another open thread at the same time.
-        How every thread works, reruns and reports is in `docs/how-to/work-an-issue.md`; do not repeat it here.
+        One issue is one thread: one branch, and no TT test shared with another open thread at the same time. How every thread works, reruns and reports is in `docs/how-to/work-an-issue.md`; don't repeat it here.
   - type: textarea
     id: summary
     attributes:
       label: Summary
-      description: What is wrong today and why it matters, in a few sentences. Name the pages it shows on.
+      description: What is wrong or wanted today and why it matters, in a few sentences. Name the pages or fixtures it shows on.
     validations:
       required: true
   - type: input
     id: tests
     attributes:
       label: TT tests this changes
-      description: Used to find overlaps with other open issues.
+      description: Used to find overlaps with other open issues. "None" if it changes no test.
       placeholder: "4.D, 5.D"
     validations:
       required: true
@@ -25,39 +24,25 @@ body:
     id: order
     attributes:
       label: Depends on, blocks, overlaps
-      placeholder: "Waits for #134 (step 26). Blocks #137. Shares 5.D with #137."
+      placeholder: "Waits for #134. Blocks #137. Shares 5.D with #137."
   - type: textarea
     id: steps
     attributes:
       label: Steps, in order
-      description: Wrong outcomes first, then a cell one step from unsafe, then NEEDS REVIEW turned into outcomes. "Approval" when the step turns NEEDS REVIEW into an outcome or removes a FAIL a key confirms.
+      description: Wrong outcomes first, then NEEDS REVIEW turned into outcomes. Mark a step "approval" when it turns NEEDS REVIEW into an outcome or removes a FAIL an answer key confirms; it waits for a maintainer's yes.
       value: |
-        | Step | What changes | Cells it should move | Approval | Must keep |
-        | --- | --- | --- | --- | --- |
-        |  |  |  | no |  |
+        | Step | What changes | What it should move | Approval |
+        | --- | --- | --- | --- |
+        |  |  |  | no |
     validations:
       required: true
-  - type: textarea
-    id: now
-    attributes:
-      label: Where it stands now
-      description: Each cell the steps target, from the latest gate (say which, its date and commit), with the key.
-      value: |
-        From gate <folder> (<date>, <commit>):
-
-        | Round | Page | Test | Key | Now (rows) | Step |
-        | --- | --- | --- | --- | --- | --- |
   - type: textarea
     id: decisions
     attributes:
       label: Decisions for a maintainer
+      description: Questions the research leaves open (CONTRIBUTING.md, "Research before drafting").
       value: |
         - [ ]
-  - type: textarea
-    id: limits
-    attributes:
-      label: Known limits and README rows this closes
-      description: Link the KNOWN-LIMITS section and name its bullet; quote the README "Known wrong outcomes" bullet.
   - type: textarea
     id: done
     attributes:
@@ -67,19 +52,12 @@ body:
         - [ ] Spec versions bumped and locked; a maintainer approved every "approval" step's spec text
         - [ ] Judge eval run for each changed question, rubric or input
         - [ ] The rerun on all three rounds' frozen pages (docs/how-to/work-an-issue.md), every moved cell shown beside the key
-        - [ ] README "Known wrong outcomes", docs/KNOWN-LIMITS.md and docs/ROADMAP.md updated in the same commits
+        - [ ] README "Known wrong outcomes" and docs/KNOWN-LIMITS.md updated in the same commits
   - type: textarea
     id: detail
     attributes:
       label: Detail
-      description: Links to the plan sections, gate write-ups and code. Quote a short passage instead of linking to it.
-  - type: dropdown
-    id: model
-    attributes:
-      label: Model for the thread
-      options:
-        - Opus
-        - Sonnet
+      description: Research found, links to code and evidence. Quote a short passage instead of linking to it.
   - type: textarea
     id: prompt
     attributes:
@@ -87,7 +65,7 @@ body:
       description: Starts from this issue. Only what the issue does not already say.
       value: |
         ```text
-        Work issue abbybowman/tobi508#<n>. The issue is the scope: read its body and its comments first; where it and a plan disagree, the issue wins, and say so. Then read AGENTS.md, docs/how-to/work-an-issue.md and <plan sections>.
+        Work issue abbybowman/tobi508#<n>. The issue is the scope: read its body and its comments first. Then read CONTRIBUTING.md, AGENTS.md and docs/how-to/work-an-issue.md.
 
         <context the thread needs that the issue does not hold>
 

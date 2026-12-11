@@ -228,7 +228,7 @@ Save your own reports in your repository: a run's files expire after 24 hours.
 - Page content is treated as data: it never chooses a URL, a tool or an outcome.
 - Every report records all versions.
 
-Reporting a vulnerability: [SECURITY.md](SECURITY.md); how the server is kept safe: [docs/security-controls.md](docs/security-controls.md). What TOBI can't do yet, test by test (and in general, such as replays not freezing randomness or time): [KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
+Reporting a vulnerability: [SECURITY.md](SECURITY.md); how the server is kept safe: [docs/SECURITY-CONTROLS.md](docs/SECURITY-CONTROLS.md). What TOBI can't do yet, test by test (and in general, such as replays not freezing randomness or time): [KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 
 ## Contribute
 
