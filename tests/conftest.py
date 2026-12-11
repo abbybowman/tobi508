@@ -13,6 +13,7 @@ import json
 import os
 import random
 import re
+import shutil
 import threading
 import time
 from collections import Counter
@@ -439,6 +440,59 @@ def pytest_xdist_auto_num_workers(config):
         except (OSError, ValueError):
             limit = seen
     return max(1, min(seen, limit))
+
+
+def pytest_report_header(config):
+    """What the machine gives the run, on the log's first lines: a flaky test
+    on a CI runner can then be read beside its CPUs and load (#151)."""
+    seen = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else 0
+    try:
+        quota = Path("/sys/fs/cgroup/cpu.max").read_text().strip()
+    except OSError:
+        quota = "not set"
+    try:
+        load = " ".join(f"{x:.2f}" for x in os.getloadavg())
+    except OSError:
+        load = "unknown"
+    cpus = seen or os.cpu_count()
+    return f"machine: {cpus} CPUs seen, cgroup cpu.max {quota}, load {load}"
+
+
+# A failed test's evidence, kept for CI to upload (#151: flaky tests that fail
+# only on GitHub's runners, whose logs say only the outcome). Set
+# TOBI_KEEP_FAILED_RUNS to a folder; each failed test's run folders are
+# copied there, text only (no recordings or pictures).
+KEEP_SUFFIXES = (".json", ".jsonl")
+KEEP_MAX_BYTES = 5_000_000
+
+
+def keep_run_text(runs: Path, dest: Path) -> int:
+    """Copy the .json and .jsonl files under `runs` to `dest`, keeping their
+    paths; returns how many."""
+    n = 0
+    for f in sorted(runs.rglob("*")):
+        if not f.is_file() or f.suffix not in KEEP_SUFFIXES:
+            continue
+        if f.stat().st_size > KEEP_MAX_BYTES:
+            continue
+        out = dest / f.relative_to(runs)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, out)
+        n += 1
+    return n
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    rep = yield
+    keep = os.environ.get("TOBI_KEEP_FAILED_RUNS")
+    if keep and rep.when == "call" and rep.failed:
+        s = getattr(item, "funcargs", {}).get("settings")
+        runs = getattr(s, "runs_dir", None)
+        if runs is not None and Path(runs).is_dir():
+            name = re.sub(r"[^A-Za-z0-9._-]+", "_", item.nodeid)[:150]
+            keep_run_text(Path(runs), Path(keep) / name)
+    return rep
 
 
 def pytest_sessionstart(session):

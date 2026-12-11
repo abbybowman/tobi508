@@ -132,8 +132,22 @@ jobs:
       - name: Install Playwright MCP (agent eval baseline)
         run: npm ci --prefix evals/agent/node
 
+      # A failed test's run folders, text only (walk, evidence, report), go in
+      # an artifact: a test that fails only on these runners can then be read
+      # (#151). The log's header names the runner's CPUs and load.
       - name: Run tests (${{ matrix.group }})
+        env:
+          TOBI_KEEP_FAILED_RUNS: ${{ github.workspace }}/runs/failed
         run: uv run pytest ${{ matrix.args }} -v
+
+      - name: Keep the failed tests' evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-runs-${{ matrix.group }}
+          path: runs/failed/
+          retention-days: 14
+          if-no-files-found: ignore
 
   # Fails when the groups above together collect fewer tests than the whole
   # suite, so a new test file no group names is noticed (Q-01).
