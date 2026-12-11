@@ -6,7 +6,7 @@
 - Confirmed false PASS on a real page, by running pages: 4.A with more than 40 stops (hover cap only a note, E-01), 4.A mouse-only link with `href="#"` (E-02), 4.A page of only canvas/drag content gives DOES NOT APPLY (E-03), 4.A title found by substring (E-04), 4.A native button with only mousedown (E-08), 4.A icon button labelled only by title (E-13).
 - 4.B: only 20 matches (cut to 300 characters) reach J1 with no note (E-05); the timing regex misses "Press Enter twice" (E-09).
 - 4.C: pass E skipped for time with no note, and the page PASSes (E-07).
-- Principle 8: 4.A J1/J2 and 4.B J1 can settle PASS by an agent's answer alone, and are not on AGENTS.md's list (E-06).
+- Principle 8: 4.A J1/J2 and 4.B J1 can settle PASS by an agent's answer alone, and are not on CLAUDE.md's list (E-06).
 - Time and tokens: 4.A loads the page once per hover-revealed target (E-10); 4.B and 4.C page text goes out twice and unbounded (E-11).
 - Counts: P0 5 (E-01, E-02, E-03, E-05, E-07), P1 7, P2 5, P3 2.
 
@@ -60,9 +60,9 @@
 ### E-06 Principle 8 list does not allow 4.A J1/J2 or 4.B J1 to settle a PASS by looking, yet they do (M5, M13, M3)
 - Severity: P1
 - Kind: false-pass-risk
-- Where: t4a.py:1042-1047 (M5), :1075-1080 (M13); t4b.py:376 (M3); AGENTS.md principle 8 list ("4.E J1, 4.F J1, ... 19.A J1": no 4.A, 4.B or 4.C entry; 4.C J1/J2 are safe because a key press confirms J1 and J2 only gives NEEDS REVIEW); specs 4a:92 and 4b:88 claim the principle covers them
-- What: Principle 8 says an opinion leads to PASS only with a key press or mechanical check, or when the question is on the list. 4.A J1 (alternative -> PASS), 4.A J2 (not_essential -> PASS) and 4.B J1 (no_timing -> PASS) are not on the list and have no mechanical check besides "the named number is a stop" (4.A M5). One agent answer therefore turns a mouse-only control, an essential tooltip, or a real timing instruction into PASS. 4.B J2 and 4.B J1->FAIL do have key-press proofs; 4.B J1 no_timing has none. The spec text of 4.A says J1/J2 "are look-and-decide questions (AGENTS.md principle 8)" but the AGENTS.md list does not name them.
-- Evidence: Read: instance rows above; AGENTS.md principle 8 list. No test run (the answer path needs an agent).
+- Where: t4a.py:1042-1047 (M5), :1075-1080 (M13); t4b.py:376 (M3); CLAUDE.md principle 8 list ("4.E J1, 4.F J1, ... 19.A J1": no 4.A, 4.B or 4.C entry; 4.C J1/J2 are safe because a key press confirms J1 and J2 only gives NEEDS REVIEW); specs 4a:92 and 4b:88 claim the principle covers them
+- What: Principle 8 says an opinion leads to PASS only with a key press or mechanical check, or when the question is on the list. 4.A J1 (alternative -> PASS), 4.A J2 (not_essential -> PASS) and 4.B J1 (no_timing -> PASS) are not on the list and have no mechanical check besides "the named number is a stop" (4.A M5). One agent answer therefore turns a mouse-only control, an essential tooltip, or a real timing instruction into PASS. 4.B J2 and 4.B J1->FAIL do have key-press proofs; 4.B J1 no_timing has none. The spec text of 4.A says J1/J2 "are look-and-decide questions (CLAUDE.md principle 8)" but the CLAUDE.md list does not name them.
+- Evidence: Read: instance rows above; CLAUDE.md principle 8 list. No test run (the answer path needs an agent).
 - Fix: Either add 4.A J1, 4.A J2 and 4.B J1 to the principle's list (Abby's call, with the "unsure whenever not settled" duty) or add a mechanical check (4.A: press Enter on the named stop and compare its effect with the candidate's click effect, as 4.B's alternative press does; 4.B: none possible, so it is a list entry).
 - Confidence: confirmed (by reading); severity depends on Abby's ruling
 

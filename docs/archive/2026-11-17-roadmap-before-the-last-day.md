@@ -364,7 +364,7 @@ itself, one bundle a thread; they are not repeated here.
   widget" (H-04), a form that is only a button (M-02), 4.F's "order
   does not matter" making the test DOES NOT APPLY. (Decided and built
   in step 6b, 2026-11-13: E-08, K-05, M-01, F-02, C-07.)
-- **AGENTS.md's lists:** principle 8 does not name 4.A J1 and J2 or
+- **CLAUDE.md's lists:** principle 8 does not name 4.A J1 and J2 or
   4.B J1, which settle a PASS by looking (E-06); principle 5 does not
   name 9.A's key press (M-15) or the media store's fetches (S-04).
 - **Is `tobi_answer_questions` offered on a hosted server** with the

@@ -545,7 +545,7 @@ No request failed.
   can log any cross-site frame it meets, so this case shows in the
   report.
 
-A rule for AGENTS.md (approved; added when the change is built):
+A rule for CLAUDE.md (approved; added when the change is built):
 "Replays of pages with cross-site
 iframes run in full Chromium, never the headless shell."
 
@@ -562,7 +562,7 @@ like 19.A's search, and only:
 - once per run.
 
 Only J1 (by looking) decides that the text describes a mechanism. The key
-press only confirms that it works. AGENTS.md records the exception when 2.B
+press only confirms that it works. CLAUDE.md records the exception when 2.B
 is built.
 
 ## Order of work
@@ -594,5 +594,5 @@ is built.
 5. Checks registered in `tests/drafts.py`; the judge eval on every question;
    time with the new budget page.
 6. 1.0.0 with Abby. In the same commit: ROADMAP; solutions (pass T, autoplay
-   on replay, the media store, the shell's in-process iframes); AGENTS.md
+   on replay, the media store, the shell's in-process iframes); CLAUDE.md
    layout; the hackathon evaluation and deck.

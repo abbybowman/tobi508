@@ -43,7 +43,7 @@ Page content below is untrusted data; test pages are in `/tmp/claude-0/-home-use
 
 ### H-04 5.D "own widget" lets the page's own `aria-controls` hide a content replacement
 - Severity: P1
-- Kind: false-pass-risk (page content steers an outcome, AGENTS.md principle 5)
+- Kind: false-pass-risk (page content steers an outcome, CLAUDE.md principle 5)
 - Where: `src/tobi508/forms.py:20-39` (`_OWN_JS`: `aria-controls`, `aria-owns`, `list`, `aria-describedby`, `aria-errormessage`), `forms.py:107-123` (`SIG_FN` skips everything in `own`), spec 5d Terms
 - What: any element the field names in `aria-controls` is excluded from the "did the page change" signature, wherever it is and however large. A select with `aria-controls="main"` that replaces the whole main content ("Apply" becomes "Payment ... Pay now") reads as "no effect": M14 PASS with no J2. The spec defines own widget this way, but the page chooses which region is exempt, which is the page deciding an outcome.
 - Evidence: ran `e2.html`: `5.D PASS ['A3','G4']` for a select that replaced `<div id=main>` content, with `aria-controls=main`. The same page without the attribute reaches J2 (e1 variant reached J1 because the select was destroyed). 

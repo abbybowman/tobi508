@@ -68,7 +68,7 @@ Fixed boilerplate per result: `next_step` about 960, `todo` about 640 (sent twic
 - Severity: P2
 - Kind: tokens
 - Where: src/tobi508/tools/run_tt_tests.py:34-101
-- What: loaded in every session. It says the same thing the next result's `next_step` says (answer questions, call run_status, never start again; the last appears in the description, in `RunPending.next_step` and in server instructions). It points to "the explain prompt" although AGENTS.md records that agents cannot call prompts; `tobi_explain` exists. It states the server's concurrency ("runs N pages at once"), an exact timeout paragraph with five numbers, and an example about 4.B's follow-up question. The `limit_text` branch embeds a plan to "ask the user whether to call again with no_time_limit", which AGENTS.md says agents never do. The implemented-tests list also appears in the server instructions and the input schema default (the `tests` default serializes every test id), so it is paid for three times.
+- What: loaded in every session. It says the same thing the next result's `next_step` says (answer questions, call run_status, never start again; the last appears in the description, in `RunPending.next_step` and in server instructions). It points to "the explain prompt" although CLAUDE.md records that agents cannot call prompts; `tobi_explain` exists. It states the server's concurrency ("runs N pages at once"), an exact timeout paragraph with five numbers, and an example about 4.B's follow-up question. The `limit_text` branch embeds a plan to "ask the user whether to call again with no_time_limit", which CLAUDE.md says agents never do. The implemented-tests list also appears in the server instructions and the input schema default (the `tests` default serializes every test id), so it is paid for three times.
 - Evidence: measured description length 4262 chars; read the f-string.
 - Fix: cut to the essentials (what it does, the allowlist, `other_pages` is caller-chosen, statuses and the poll loop, disclaimer, untrusted data) at about 1.2k chars; the rest is already in `next_step`. Drop the list from the `tests` default or the instructions.
 - Confidence: confirmed
@@ -158,7 +158,7 @@ Fixed boilerplate per result: `next_step` about 960, `todo` about 640 (sent twic
 - Severity: P3
 - Kind: gap
 - Where: src/tobi508/tools/run_tt_tests.py:166-185 (`other_pages` description); config.py:122-140
-- What: the field says "Up to 5 other pages (up to 50 with no_time_limit=true)", and "each page adds 20 s to the run limit", but with the default (`no_time_limit_default=True`) the server accepts up to 50 and applies no limit, so the agent is told to stay at 5 when it need not. The `no_time_limit` description also tells the agent to ask the user, which AGENTS.md says never happens. `headless` defaults to False and `browser_channel` to "chrome", so a hosted container needs both overridden; the hosted-first rule suggests container-safe defaults or a startup failure when `mcp_transport=streamable-http` and no display exists.
+- What: the field says "Up to 5 other pages (up to 50 with no_time_limit=true)", and "each page adds 20 s to the run limit", but with the default (`no_time_limit_default=True`) the server accepts up to 50 and applies no limit, so the agent is told to stay at 5 when it need not. The `no_time_limit` description also tells the agent to ask the user, which CLAUDE.md says never happens. `headless` defaults to False and `browser_channel` to "chrome", so a hosted container needs both overridden; the hosted-first rule suggests container-safe defaults or a startup failure when `mcp_transport=streamable-http` and no display exists.
 - Evidence: read `check_other_pages` (pipeline.py:289-310) and config defaults.
 - Fix: describe the cap as "5 when no_time_limit=false", and drop the "ask the user" wording.
 - Confidence: confirmed (wording); speculative (container defaults)
@@ -185,7 +185,7 @@ Fixed boilerplate per result: `next_step` about 960, `todo` about 640 (sent twic
 - Severity: P3
 - Kind: dead-code
 - Where: src/tobi508/prompts/explain.py, src/tobi508/tools/run_tt_tests.py:68 ("the explain prompt"), src/tobi508/app.py:55-56
-- What: AGENTS.md records that agents cannot call prompts; the tool replaced it. The prompt remains for users and is mentioned in the tool description and server instructions, costing tokens for an interface agents do not use. Its two fields repeat the tool's field descriptions.
+- What: CLAUDE.md records that agents cannot call prompts; the tool replaced it. The prompt remains for users and is mentioned in the tool description and server instructions, costing tokens for an interface agents do not use. Its two fields repeat the tool's field descriptions.
 - Evidence: read.
 - Fix: keep the prompt for humans if wanted, but drop all mentions from agent-facing text.
 - Confidence: confirmed

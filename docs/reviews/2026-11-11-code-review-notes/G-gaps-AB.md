@@ -34,7 +34,7 @@ Checked and found fine (no finding): `record_answers` validates question id, ans
 and the consumers re-check `element` ranges (`t4a._valid_alt`, `t4b._target`, `t4b._alt_ok`, `t5f.apply_j0`); a later model
 answer cannot replace a human one (`current_answer`) nor a server one (`record_answers` 151-161); `judge_prompt.md` rule 5
 tells the judge to answer unsure when evidence does not settle it and rule 2 treats tag contents and picture text as data
-(the tag-closing hole is B-02, not the wording); config defaults match AGENTS.md (CALL_WAIT_S 45, MAX_RUN_S 1800, RUN_LIMIT_S
+(the tag-closing hole is B-02, not the wording); config defaults match CLAUDE.md (CALL_WAIT_S 45, MAX_RUN_S 1800, RUN_LIMIT_S
 600, OTHER_PAGE_S 20, MOVING_ALLOWANCE_S 45, MAX_CONCURRENT_RUNS 2, BYPASS_CSP on, .gov/.mil).
 
 ---
@@ -61,7 +61,7 @@ tells the judge to answer unsure when evidence does not settle it and rule 2 tre
 - Severity: P1
 - Kind: bug
 - Where: src/tobi508/tools/answer_questions.py:88-95; src/tobi508/pipeline.py:1450-1474 (`resume` loop, no `_bounded`), 1458 (`_soft_deadline` per call)
-- What: AGENTS.md says one tool call returns within `CALL_WAIT_S` and a longer piece goes on as a job. `tobi_run_tt_tests` does that; `tobi_answer_questions` awaits `answer_pipeline` directly. Applying an answer replays the page (4.A/4.B proofs, 5.F J0 re-runs, 4.C) per answer, one check after another, with only the checks' own soft deadline (`run_limit_s` 600 s, or `max_run_s` 1800 s for a no-limit run, starting fresh at every call) and no hard `_bounded`. A client that times out at 60 s drops the call, the work goes on in the server, the result is lost, and the agent re-sends the same answers while the first call still writes report.json (A-04 race). The server judge makes this call too (B-18), so the judge phase inherits it.
+- What: CLAUDE.md says one tool call returns within `CALL_WAIT_S` and a longer piece goes on as a job. `tobi_run_tt_tests` does that; `tobi_answer_questions` awaits `answer_pipeline` directly. Applying an answer replays the page (4.A/4.B proofs, 5.F J0 re-runs, 4.C) per answer, one check after another, with only the checks' own soft deadline (`run_limit_s` 600 s, or `max_run_s` 1800 s for a no-limit run, starting fresh at every call) and no hard `_bounded`. A client that times out at 60 s drops the call, the work goes on in the server, the result is lost, and the agent re-sends the same answers while the first call still writes report.json (A-04 race). The server judge makes this call too (B-18), so the judge phase inherits it.
 - Evidence: read `answer_questions.py` (no `jobs.start`) and `pipeline.answer_questions` (`await REGISTRY[t].resume(...)` with no timeout). Not measured: how long a resume takes on a large page.
 - Fix: run the answer pipeline as a job like a run (same `jobs.wait` with `call_wait_s`, result via `tobi_run_status(job_id)`), and wrap each `resume` in `_bounded` with a hard limit that adds the "not finished" error to the report.
 - Confidence: likely (by reading; replay time not measured)
@@ -115,7 +115,7 @@ tells the judge to answer unsure when evidence does not settle it and rule 2 tre
 - Severity: P2
 - Kind: gap
 - Where: src/tobi508/jobs.py:68-92 (`start`, `go`); src/tobi508/tools/run_tt_tests.py:176-190; src/tobi508/pipeline.py:894-912, 1205-1243
-- What: (a) `jobs.start` accepts any number of jobs; only `MAX_CONCURRENT_RUNS` run, the rest wait on the semaphore holding a coroutine, and each finished one keeps its `RunResult` and `Report` for `job_keep_s` (A-13). With `AUTH=oidc`, one signed-in caller can queue hundreds of runs (the URL allowlist is the only input check) and starve everyone else's runs. (b) MAX_RUN_S is applied only to some phases through `_bounded` (record, walk, reveal, each collect); browser launch, `measure_display`, `_evaluate`, `scrt.write_for_run` and the judge phase (B-04) are not, and `go()` has no overall `asyncio.wait_for`, so AGENTS.md's "stops only at MAX_RUN_S" is a sum of phase limits.
+- What: (a) `jobs.start` accepts any number of jobs; only `MAX_CONCURRENT_RUNS` run, the rest wait on the semaphore holding a coroutine, and each finished one keeps its `RunResult` and `Report` for `job_keep_s` (A-13). With `AUTH=oidc`, one signed-in caller can queue hundreds of runs (the URL allowlist is the only input check) and starve everyone else's runs. (b) MAX_RUN_S is applied only to some phases through `_bounded` (record, walk, reveal, each collect); browser launch, `measure_display`, `_evaluate`, `scrt.write_for_run` and the judge phase (B-04) are not, and `go()` has no overall `asyncio.wait_for`, so CLAUDE.md's "stops only at MAX_RUN_S" is a sum of phase limits.
 - Evidence: read `start`/`go`; grep `wait_for` in jobs.py: none.
 - Fix: refuse a start when the caller has N jobs queued or running (store the owner on `Job`, A-01), and wrap `run(...)` in `asyncio.wait_for(..., max_run_s + judge_cap_s)` that records the error.
 - Confidence: confirmed (a, by reading); likely (b)

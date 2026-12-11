@@ -118,7 +118,7 @@ domain's robots.txt names or `/sitemap.xml`, URLs on that domain's host
 only, the allowlist on every hop, at most a set number of URLs taken from
 it per domain, and the XML read with `defusedxml` (below). Until it is
 approved, discovery uses DAP's page lists only. Once approved, it goes in
-`src/tobi508/AGENTS.md` and `docs/security-controls.md` with the other six.
+`src/tobi508/CLAUDE.md` and `docs/security-controls.md` with the other six.
 
 **robots.txt** (open): whether TOBI follows it on NASA's own sites. Python
 reads it without a new dependency (`urllib.robotparser`); some sites
@@ -189,7 +189,7 @@ batch is a domain, not a call.
 - 19.A uses what the domain's pages, site map and suggested pages have
   already loaded (`pagecache.py` already reads a page once a session);
   one site map read serves every page of the domain. 19.A's own limits on
-  what it may load (`src/tobi508/AGENTS.md`) stay as they are.
+  what it may load (`src/tobi508/CLAUDE.md`) stay as they are.
 
 ## The store
 

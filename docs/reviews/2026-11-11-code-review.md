@@ -1177,7 +1177,7 @@ its figures are used. B-01 (P0) belongs with them.
 
 #### G-03 `tobi_answer_questions` is the one tool with no time limit
 
-- **What is wrong:** AGENTS.md says a tool call returns within
+- **What is wrong:** CLAUDE.md says a tool call returns within
   `CALL_WAIT_S` (45 s) and longer work goes on as a job. A run does
   that. An answer call does not: it waits for the whole answer step,
   which replays the page for each answer that names a key or a field
@@ -1251,14 +1251,14 @@ a narrower page or an agent's wrong answer than the P0 items do.
   to confirm, and none is on the list. The 4.A and 4.B specs say
   principle 8 covers them.
 - **Why it matters:** one agent answer turns a mouse-only control or a
-  real timing instruction into PASS. Either AGENTS.md or the checks are
+  real timing instruction into PASS. Either CLAUDE.md or the checks are
   out of date.
 - **Where:** `src/tobi508/checks/t4a.py:1042-1047, 1075-1080`;
-  `src/tobi508/checks/t4b.py:376`; AGENTS.md principle 8.
+  `src/tobi508/checks/t4b.py:376`; CLAUDE.md principle 8.
 - **Smallest fix:** your call: add the three to the list, or add a
   check for 4.A's M5 (press Enter on the stop the agent names and
   compare what it does with the mouse-only control).
-- **Checked:** verified (read) against AGENTS.md's list.
+- **Checked:** verified (read) against CLAUDE.md's list.
 
 #### E-05, E-09 4.B shows the agent 20 sentences at most, and misses "press Enter twice"
 
@@ -1712,7 +1712,7 @@ not checked.
 - **A-06** `tobi_run_tt_tests`' description is 4,300 characters: it
   repeats what `next_step` says, names "the explain prompt" (agents
   cannot call prompts), gives five timeout numbers and a plan to "ask the
-  user" about `no_time_limit` that AGENTS.md says never happens. The test
+  user" about `no_time_limit` that CLAUDE.md says never happens. The test
   list is paid three times (description, instructions, the `tests`
   default). `tools/run_tt_tests.py:34-101`. Fix: cut to about 1,200
   characters. Sizes verified (run).
@@ -2030,11 +2030,11 @@ not checked.
 
 - **B-10** The judge's (or the agent's) answer can name any key, and 4.B
   presses it in the replayed page with no list of allowed keys
-  ("Control+W", "F5"). AGENTS.md allows page-named keys only for
+  ("Control+W", "F5"). CLAUDE.md allows page-named keys only for
   2.A-2.C under limits. `checks/t4b.py:121-129`, `apijudge.py:622-639`.
   Verified (read) that `_key` passes any string through.
 - **M-15** 9.A presses a key the page "documents", named by the
-  agent. This key press is not among AGENTS.md's four approved
+  agent. This key press is not among CLAUDE.md's four approved
   exceptions. The key need not appear in the quote or the page, and
   browser keys are not refused (`Tab`, `Enter`, `F5` pass); `Tab` can
   make the skip "work". `src/tobi508/checks/t9a.py:248-260, 584-598`.
@@ -2066,7 +2066,7 @@ not checked.
   `checks/t19a.py:171-193, 403-413`. Fix: suggest scheme, host and path
   only.
 - **S-02, S-03** The store for scripts a page loads later (principle 5's
-  fourth exception) does not hold every limit AGENTS.md states. The host
+  fourth exception) does not hold every limit CLAUDE.md states. The host
   and allowlist checks apply to the named address only, and the fetch
   then follows up to 20 redirects to any public host (the reviewer saw
   this with a counting proxy). The 40 s limit is checked before a round
@@ -2084,7 +2084,7 @@ not checked.
   page. With `no_time_limit=true` the size and time caps are lifted
   and each file is read whole into memory. `capture.py:118-208`. Fix:
   keep a hard ceiling even when the caps are lifted; decide whether the
-  allowlist applies and write the rule into AGENTS.md. Verified (read).
+  allowlist applies and write the rule into CLAUDE.md. Verified (read).
 - **S-01** A script that names very many other scripts stalls the whole
   server: the scan keeps a list and searches it for each name. 40,000
   names (750 KB of script) took 6.2 s here, and the time grows with the
@@ -2158,7 +2158,7 @@ not checked.
 
 - **L-01** Scoring an agent round builds its criteria from today's test
   list. Round 1 was scored on 17 criteria; today's code gives 20, and
-  the three new ones would count as wrong answers. AGENTS.md's rule
+  the three new ones would count as wrong answers. CLAUDE.md's rule
   (score a locked round with the code at its lock commit) avoids it, and
   the lock check already refuses today's code (L-11).
   `evals/agent/score.py:158`. Fix: record the criteria in each arm's
@@ -2355,7 +2355,7 @@ reviewer (phase 1); I read the summary, not every line behind it.
   refused; popups and meta refresh take the same route; service workers
   are blocked. Frames and subresources are checked by the egress proxy
   only, not the allowlist. That matches the code's own notes, but
-  AGENTS.md does not say it.
+  CLAUDE.md does not say it.
 - **The egress proxy** resolves a name once, checks every address and
   connects to the address it checked, which defeats DNS rebinding.
   Metadata, link-local, IPv4-mapped, NAT64, 6to4 and Teredo addresses
@@ -2414,7 +2414,7 @@ reviewer (phase 1); I read the summary, not every line behind it.
   readers feed the tables.
 - **The judge prompt** tells the judge to answer "unsure" when the
   evidence does not settle a question.
-- **Config defaults** match AGENTS.md (45 s, 1,800 s, 600 s, 20 s, 45 s,
+- **Config defaults** match CLAUDE.md (45 s, 1,800 s, 600 s, 20 s, 45 s,
   2 runs, `.gov` and `.mil`).
 
 ## Refuted
@@ -2679,7 +2679,7 @@ thread with the suite as its safety net; none is measured.
 - **Instead:** one `actions` module: parse a key, refuse browser keys,
   require it in the page text, strip control characters from typed
   values; one serialiser for untrusted text; picture links only
-  through the guarded reader. AGENTS.md's principle 5 then lists 9.A's
+  through the guarded reader. CLAUDE.md's principle 5 then lists 9.A's
   key beside the others, and principle 8's list is brought in line
   with the checks (E-06).
 - **Cost:** 1 to 2 days.
