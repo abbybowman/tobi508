@@ -7,7 +7,10 @@
 (function () {
   "use strict";
 
-  var FORMAT = "pre-scrt/1";
+  // Semver, 0.x until agreed with the DHS Trusted Tester lead (src/tobi508/scrt.py).
+  // "pre-scrt/1" is 0.1's tag from before semver.
+  var FORMAT = "pre-scrt/0.1";
+  var OLD_TAG = "pre-scrt/1";
   var RESULTS = ["Pass", "Fail", "Does Not Apply", "Not Tested"];
   var IMG_RE = /^data:image\/(png|jpeg|gif);base64,[A-Za-z0-9+/=\s]+$/;
   var NEEDS_TEXT = "Needs review: a person must decide";
@@ -77,8 +80,8 @@
       return fromScrt(rec);
     }
     if (isObj(data)) {
-      if (data.format !== FORMAT) {
-        throw new Error("This JSON is not a pre-SCRT file: it has no format \"pre-scrt/1\" field, and it is not an SCRT file (SCRT files are a list).");
+      if (data.format !== FORMAT && data.format !== OLD_TAG) {
+        throw new Error("This JSON is not a pre-SCRT file: it has no format \"" + FORMAT + "\" field, and it is not an SCRT file (SCRT files are a list).");
       }
       if ("certified" in data && data.certified !== false) {
         throw new Error("This is not a valid pre-SCRT file: its \"certified\" field must be false.");

@@ -39,7 +39,11 @@ from tobi508.models import (
     Report,
 )
 
-FORMAT = "pre-scrt/1"
+# The pre-SCRT file's format, in semver. It stays 0.x, where any minor version
+# may change the shape, until it is agreed with the DHS Trusted Tester lead;
+# 1.0 is that agreed version. "pre-scrt/1" is 0.1's tag from before semver.
+FORMAT = "pre-scrt/0.1"
+_OLD_TAGS = {"pre-scrt/1": "pre-scrt/0.1"}
 TEMPLATE = (
     REPO_ROOT / "third_party" / "scrt" / "Resources" / "SuccessCriteriaTT5.1.3.json"
 )
@@ -164,7 +168,7 @@ class Site(BaseModel):
 
 
 class PreScrt(BaseModel):
-    format: Literal["pre-scrt/1"] = FORMAT
+    format: Literal["pre-scrt/0.1"] = FORMAT
     disclaimer: str = NOT_CERTIFIED_DISCLAIMER
     certified: Literal[False] = False
     origin: Literal["pre-scrt", "scrt"] = Field(
@@ -303,7 +307,10 @@ def parse(text: str) -> PreScrt:
     except json.JSONDecodeError as exc:
         raise NotAReport(f"Not JSON: {exc.msg} at line {exc.lineno}") from None
     if isinstance(data, dict):
-        if data.get("format") != FORMAT:
+        tag = data.get("format")
+        if isinstance(tag, str):
+            data["format"] = tag = _OLD_TAGS.get(tag, tag)
+        if tag != FORMAT:
             raise NotAReport(
                 f"Not a pre-SCRT file (format {str(data.get('format'))[:40]!r})"
             )

@@ -14,6 +14,7 @@ import pytest
 
 from tobi508 import catalog, scrt
 from tobi508.compare import Change, change, compare, summary
+from tobi508.config import REPO_ROOT
 from tobi508.models import (
     NOT_CERTIFIED_DISCLAIMER,
     TEST_NOT_PERFORMED_NOTE,
@@ -88,6 +89,19 @@ def test_scrt_sample_reads_as_a_persons_results():
 def test_other_files_are_refused(text, message):
     with pytest.raises(NotAReport, match=message):
         scrt.parse(text)
+
+
+def test_files_tagged_before_semver_still_read():
+    # Saved records keep the tag they were written with: "pre-scrt/1" is 0.1.
+    old = (
+        REPO_ROOT
+        / "evals/judging/round2/results/arm-a-g1-1/runs"
+        / "20261108T013747Z-67aa10/pre-scrt.json"
+    )
+    assert json.loads(old.read_text())["format"] == "pre-scrt/1"
+    doc = scrt.parse(old.read_text())
+    assert doc.format == scrt.FORMAT == "pre-scrt/0.1"
+    assert doc.Criteria and doc.certified is False
 
 
 def test_no_selection_and_placeholders_are_blank():
@@ -172,7 +186,7 @@ def test_report_becomes_61_rows_with_sources(tmp_path):
         evidence_refs=["evidence/walk.json", "evidence/shots/a.png"],
     )
     doc = scrt.from_report(_report([fail, review]), _run_dir(tmp_path), "abc")
-    assert doc.format == "pre-scrt/1" and doc.certified is False
+    assert doc.format == "pre-scrt/0.1" and doc.certified is False
     assert doc.Product.P_Notes == NOT_CERTIFIED_DISCLAIMER
     assert doc.Tester.T_eval == scrt.AGENT_EVAL and doc.Tester.T_fstnm is None
     assert doc.runs[0].report_sha256 == "abc"
