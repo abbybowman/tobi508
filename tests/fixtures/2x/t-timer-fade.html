@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Help</title>
+<style>
+  nav a { display: inline-block; padding: 12px 20px; color: #fff; background: #9cc4ee; }
+  nav a.on { background: #0b3d91; transition: background-color 4s linear; }
+</style>
+</head>
+<body>
+<nav aria-label="Contents">
+<a href="#about">About</a>
+<a href="#faq" id="faq-link">Frequently Asked Questions</a>
+</nav>
+<main>
+<h1>Help</h1>
+<p id="about">Static text about the site.</p>
+<p id="faq">More static text.</p>
+</main>
+<script>
+// The highlighted menu item fades from a lighter to a darker blue at load,
+// on the browser's own clock; no timer starts it.
+const link = document.getElementById('faq-link');
+getComputedStyle(link).backgroundColor;
+link.classList.add('on');
+// An analytics-style heartbeat: every 150 s it stores a time, and shows nothing.
+window.beats = [];
+function beat() { window.beats.push(Date.now()); setTimeout(beat, 150000); }
+setTimeout(beat, 150000);
+</script>
+</body>
+</html>
