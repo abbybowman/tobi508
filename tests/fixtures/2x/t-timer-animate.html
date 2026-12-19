@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><title>Mission notes</title></head>
+<body>
+<main>
+<h1>Mission notes</h1>
+<p id="latest">Latest: launch window opens Monday.</p>
+<p>More static text.</p>
+</main>
+<script>
+// Every 150 s the latest note fades out and stays hidden, by an animation
+// alone: no element, attribute or text changes.
+function fade() {
+  document.getElementById('latest').animate(
+    [{ opacity: 1 }, { opacity: 0 }], { duration: 2000, fill: 'forwards' });
+  setTimeout(fade, 150000);
+}
+setTimeout(fade, 150000);
+</script>
+</body>
+</html>
