@@ -30,6 +30,9 @@ CASES = {
     # The timer hides a note by an animation alone, with no change to the
     # document: only the screenshot shows it, with animations finished.
     "t-timer-animate.html": ("NEEDS_REVIEW", ["A2"], "NEEDS_REVIEW", ["A1"]),
+    # The timer starts motion alone (an endless slide), and no text, number
+    # or image changes: no update (p. 15: motion alone is 2.B's).
+    "t-timer-spin.html": ("DNA", ["A3"], "DNA", ["A2", "2.C-A3"]),
     # A canvas below the first screen, redrawn by the timer: no element or
     # text changes and no screenshot shows it, so the timer stays a sign.
     "t-timer-canvas.html": ("NEEDS_REVIEW", ["A2"], "NEEDS_REVIEW", ["A1"]),

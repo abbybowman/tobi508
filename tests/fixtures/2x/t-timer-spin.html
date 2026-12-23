@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><title>Mission notes</title></head>
+<body>
+<main>
+<h1>Mission notes</h1>
+<p>Static text about the mission.</p>
+<div id="dot" style="width:20px;height:20px;background:#0b3d91"></div>
+<p>More static text.</p>
+</main>
+<script>
+// After 150 s a square starts sliding back and forth for ever, by an
+// animation alone: no element, attribute, text or image changes.
+setTimeout(() => {
+  document.getElementById('dot').animate(
+    [{ transform: 'translateX(0)' }, { transform: 'translateX(300px)' }],
+    { duration: 1000, iterations: Infinity });
+}, 150000);
+</script>
+</body>
+</html>
