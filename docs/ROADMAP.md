@@ -30,7 +30,7 @@ has. A row filed as an issue is worked as
 | Step | Item | Detail |
 | --- | --- | --- |
 | 15 | 4.A, 4.D, 4.F and 5.D on what opens | [#135](https://github.com/abbybowman/tobi508/issues/135) (built; left: close it) |
-| 29-37 | Forms | [#137](https://github.com/abbybowman/tobi508/issues/137) (built; left: Abby's reading of MySearchStory's 5.A, 5.B and 5.D cells) |
+| 29-37 | Forms | [#137](https://github.com/abbybowman/tobi508/issues/137) (built; left: the gaps found on the re-check, branch `fix-forms-gaps`) |
 | 45 | Browser upgrade, monthly | [#142](https://github.com/abbybowman/tobi508/issues/142), [upgrade-the-browser.md](how-to/upgrade-the-browser.md) |
 | 48 | 2.C's clock check and CSS fades | [#171](https://github.com/abbybowman/tobi508/issues/171) |
 | 50 | Chromium's sandbox | [#174](https://github.com/abbybowman/tobi508/issues/174) |
