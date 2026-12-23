@@ -23,6 +23,16 @@ CASES = {
     "t-timer-quiet.html": ("DNA", ["A3"], "DNA", ["A2", "2.C-A3"]),
     "t-timer-headline.html": ("NEEDS_REVIEW", ["A2"], "NEEDS_REVIEW", ["A1"]),
     "t-timer-fetch.html": ("NEEDS_REVIEW", ["A2"], "NEEDS_REVIEW", ["A1"]),
+    # A menu item that fades at load on the browser's own clock, and a 150 s
+    # timer that changes nothing: the fade is not the timer changing the
+    # screen (svs.gsfc.nasa.gov on Chrome 159).
+    "t-timer-fade.html": ("DNA", ["A3"], "DNA", ["A2", "2.C-A3"]),
+    # The timer hides a note by an animation alone, with no change to the
+    # document: only the screenshot shows it, with animations finished.
+    "t-timer-animate.html": ("NEEDS_REVIEW", ["A2"], "NEEDS_REVIEW", ["A1"]),
+    # The timer starts motion alone (an endless slide), and no text, number
+    # or image changes: no update (p. 15: motion alone is 2.B's).
+    "t-timer-spin.html": ("DNA", ["A3"], "DNA", ["A2", "2.C-A3"]),
     # A canvas below the first screen, redrawn by the timer: no element or
     # text changes and no screenshot shows it, so the timer stays a sign.
     "t-timer-canvas.html": ("NEEDS_REVIEW", ["A2"], "NEEDS_REVIEW", ["A1"]),
@@ -152,6 +162,8 @@ CLOCK_SAYS = {
         "ran the page's clock past its timers (2.5 minutes, 24 hours)"
     ),
     "t-timer-headline.html": "text",
+    "t-timer-fade.html": "ran the page's clock past its timer (2.5 minutes)",
+    "t-timer-animate.html": "the page's screen changed",
     "t-timer-fetch.html": "the page asked its server for something",
     "t-timer-canvas.html": "the page draws on a canvas",
 }

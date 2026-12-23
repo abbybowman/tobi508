@@ -859,6 +859,15 @@ CLOCK_MAX_MS = 86_400_000
 CLOCK_AFTER_STEPS_MS = (170, 230, 290, 310)
 CLOCK_AFTER_MS = sum(CLOCK_AFTER_STEPS_MS)
 CLOCK_REAL_WAIT_MS = 500
+# The clock check's screenshots finish CSS transitions and finite animations
+# first, and hide the caret, as the walk's and 4.A-5.F's do. Those run on the
+# browser's own clock, not the page's: a menu item fading at load
+# (svs.gsfc.nasa.gov, Chrome 159) was caught mid-fade in the first screenshot
+# and read as the timer changing the screen. Infinite animations are drawn at
+# their start in every screenshot, so these cannot see one; pass T finds those
+# running at load, and a timer that starts one by a class or style is counted
+# as a change to the document.
+CLOCK_SHOT = {"animations": "disabled", "caret": "hide"}
 
 # Every change to a document after the hook starts, attributes and styles
 # too: any change after the jump keeps the timers a sign.
@@ -945,7 +954,7 @@ async def timer_check(open_page: OpenPage, mp: MotionPass) -> TimerCheck:
     try:
         await page.clock.run_for(CLOCK_SETTLE_MS)
         before = await _clock_state(page)
-        shot_a = await page.screenshot()
+        shot_a = await page.screenshot(**CLOCK_SHOT)
         seen = [
             (t["kind"], t["ms"])
             for f in before
@@ -990,13 +999,13 @@ async def timer_check(open_page: OpenPage, mp: MotionPass) -> TimerCheck:
 
         before = await _clock_state(page)
         await run(page.clock.fast_forward(longest + CLOCK_AFTER_STEPS_MS[0]))
-        shots = [await page.screenshot()]
+        shots = [await page.screenshot(**CLOCK_SHOT)]
         for step in CLOCK_AFTER_STEPS_MS[1:]:
             await run(page.clock.run_for(step))
-            shots.append(await page.screenshot())
+            shots.append(await page.screenshot(**CLOCK_SHOT))
         await run(page.wait_for_timeout(CLOCK_REAL_WAIT_MS))
         after = await _clock_state(page)
-        shots.append(await page.screenshot())
+        shots.append(await page.screenshot(**CLOCK_SHOT))
         out.requests = len(requests)
         if counted:
             out.changed.append("content")

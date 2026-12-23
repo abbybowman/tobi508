@@ -175,7 +175,13 @@ re-testing): confirm and remove, or remove the mark.
   screen, the whole page's text, elements and image sources, a count of
   every change, what is playing). A page with a canvas keeps the timer
   as a sign; a timer longer than a day, or one that asks the server for
-  data, keeps the page NEEDS REVIEW.
+  data, keeps the page NEEDS REVIEW. The screenshots are taken with CSS
+  transitions and finite animations finished, so a fade at load is not
+  read as the timer changing the screen (t-timer-fade). Infinite
+  animations are drawn at their start, so motion a timer starts by an
+  animation alone, changing no text, number or image, is not an update
+  (DOES NOT APPLY, t-timer-spin; TT p. 15 gives motion alone to 2.B). 2.B
+  does not see it either when it starts after its 6.5 s watch.
 - **A working mechanism** (a pause button, a key) is NEEDS REVIEW (E3),
   never PASS, until ER 3's shortlist is built (6.A, 7.A, 7.E, 12.D,
   13.A, 13.B, 13.C, 18.A). 2.C J1's wording when the mechanism is page
