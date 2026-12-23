@@ -1,0 +1,129 @@
+{
+ "note": "Agent-assisted results, not certified Trusted Tester results.",
+ "against": "gate-2026-11-30-142",
+ "tests": [
+  "2.C",
+  "2.D"
+ ],
+ "rounds": {
+  "1": {
+   "moved": [
+    {
+     "page": "p05",
+     "test": "2.C",
+     "key": null,
+     "old": "Does Not Apply",
+     "old_verdict": "not_scored",
+     "new": null,
+     "new_verdict": "not_scored",
+     "rows": [
+      "A2",
+      "G1"
+     ]
+    },
+    {
+     "page": "p05",
+     "test": "2.D",
+     "key": null,
+     "old": "Does Not Apply",
+     "old_verdict": "not_scored",
+     "new": null,
+     "new_verdict": "not_scored",
+     "rows": [
+      "A1",
+      "2.C-A2",
+      "G1"
+     ]
+    }
+   ]
+  },
+  "2": {
+   "moved": [
+    {
+     "page": "p02",
+     "test": "2.C",
+     "key": "Does Not Apply",
+     "old": null,
+     "old_verdict": "needs_review",
+     "new": "Does Not Apply",
+     "new_verdict": "agree",
+     "rows": [
+      "A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p02",
+     "test": "2.D",
+     "key": "Does Not Apply",
+     "old": null,
+     "old_verdict": "needs_review",
+     "new": "Does Not Apply",
+     "new_verdict": "agree",
+     "rows": [
+      "A2",
+      "2.C-A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p03",
+     "test": "2.C",
+     "key": "Does Not Apply",
+     "old": null,
+     "old_verdict": "needs_review",
+     "new": "Does Not Apply",
+     "new_verdict": "agree",
+     "rows": [
+      "A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p03",
+     "test": "2.D",
+     "key": "Does Not Apply",
+     "old": null,
+     "old_verdict": "needs_review",
+     "new": "Does Not Apply",
+     "new_verdict": "agree",
+     "rows": [
+      "A2",
+      "2.C-A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p04",
+     "test": "2.C",
+     "key": "Does Not Apply",
+     "old": null,
+     "old_verdict": "needs_review",
+     "new": "Does Not Apply",
+     "new_verdict": "agree",
+     "rows": [
+      "A3",
+      "G1"
+     ]
+    },
+    {
+     "page": "p04",
+     "test": "2.D",
+     "key": "Does Not Apply",
+     "old": null,
+     "old_verdict": "needs_review",
+     "new": "Does Not Apply",
+     "new_verdict": "agree",
+     "rows": [
+      "A2",
+      "2.C-A3",
+      "G1"
+     ]
+    }
+   ]
+  },
+  "3": {
+   "moved": []
+  }
+ }
+}

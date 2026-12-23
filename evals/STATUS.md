@@ -7,7 +7,7 @@ A cell is one page and one test where a Trusted Tester's blind key gives an answ
 ## Runs
 
 - Round 1, www.nasa.gov: rerun on development pages, gate 2026-11-30-142 (#142), Chrome 159, every open question answered by Sonnet agents.
-- Round 2, svs.gsfc.nasa.gov: rerun on development pages, gate 2026-11-30-142 (#142), Chrome 159, every open question answered by Sonnet agents.
+- Round 2, svs.gsfc.nasa.gov: rerun on development pages, gate 2026-11-30-142 (#142), Chrome 159, every open question answered by Sonnet agents; 2.C and 2.D from gate 2026-12-23-171 (#171), rules only.
 - Round 3, science.data.nasa.gov: rerun on development pages, gate 2026-11-30-142 (#142), Chrome 159, every open question answered by Sonnet agents (the blind round 3, locked 2026-11-16, stays the record in evals/judging/round3/score.md).
 
 ## Counts
@@ -23,13 +23,13 @@ A cell is one page and one test where a Trusted Tester's blind key gives an answ
 | 2.B | R3 science.data.nasa.gov | 10 | 10 | 0 | 0 | 0 | 0 |
 | **2.B** | **all: ✅ agrees with a tester** | 20 | 15 | 0 | 0 | 0 | 5 |
 | 2.C | R1 www.nasa.gov | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2.C | R2 svs.gsfc.nasa.gov | 10 | 1 | 0 | 0 | 0 | 9 |
+| 2.C | R2 svs.gsfc.nasa.gov | 10 | 4 | 0 | 0 | 0 | 6 |
 | 2.C | R3 science.data.nasa.gov | 10 | 7 | 0 | 0 | 0 | 3 |
-| **2.C** | **all: ⚠️ mostly left for a person** | 20 | 8 | 0 | 0 | 0 | 12 |
+| **2.C** | **all: ✅ agrees with a tester** | 20 | 11 | 0 | 0 | 0 | 9 |
 | 2.D | R1 www.nasa.gov | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2.D | R2 svs.gsfc.nasa.gov | 10 | 1 | 0 | 0 | 0 | 9 |
+| 2.D | R2 svs.gsfc.nasa.gov | 10 | 4 | 0 | 0 | 0 | 6 |
 | 2.D | R3 science.data.nasa.gov | 10 | 7 | 0 | 0 | 0 | 3 |
-| **2.D** | **all: ⚠️ mostly left for a person** | 20 | 8 | 0 | 0 | 0 | 12 |
+| **2.D** | **all: ✅ agrees with a tester** | 20 | 11 | 0 | 0 | 0 | 9 |
 | 3.A | R1 www.nasa.gov | 0 | 0 | 0 | 0 | 0 | 0 |
 | 3.A | R2 svs.gsfc.nasa.gov | 10 | 7 | 0 | 0 | 1 | 2 |
 | 3.A | R3 science.data.nasa.gov | 10 | 10 | 0 | 0 | 0 | 0 |
