@@ -1,7 +1,7 @@
 ---
 tt_test: 2.C
 tt_name: 2.2.2-auto-updating
-spec_version: 1.2.1
+spec_version: 1.3.0
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
 ---
 
@@ -149,7 +149,16 @@ and names each content that changed and when it stopped.
   after each, so content that repeats is not seen at the same point twice
   (the grid's late page: a flash every 125 ms toggled an even number of
   times in 1 s and looked unchanged in one screenshot); then everything is
-  read again. The timers stop being a hint (*cleared*) only when all hold:
+  read again. Each screenshot is taken with CSS transitions and finite
+  animations finished and the text caret hidden, as the walk's are: they
+  run on the browser's own clock, not the page's, and a fade is not the
+  page updating (round 2's svs help, search and galleries pages: the menu
+  link a scroll spy marks current fades in 0.15 s, and a screenshot taken
+  mid-fade differed from the rest). An infinite animation is drawn at its
+  start in every screenshot: motion, a fade, a spinner or a pulse alone
+  changes no text, number or image and is no update (*Kind*; p. 15 Note),
+  and a timer that starts one with a class or a style is a counted change.
+  The timers stop being a hint (*cleared*) only when all hold:
   - every timer longer than the watch that pass T saw was set again on
     this load (same kind, within 5% of its length: Parse.ly adds up to
     2.5 s of jitter to 150 s); one that was not is still a hint;
