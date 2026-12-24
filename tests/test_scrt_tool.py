@@ -123,7 +123,7 @@ async def test_a_run_writes_a_pre_scrt_file_the_reader_reads(settings, server):
         assert doc.runs[0].run_id == out["run_id"]
         [row] = doc.results()["4.C"]
         assert row.TestResult is scrt.ScrtResult.PASS  # the spec's outcome
-        assert row.source.rows == ["A3", "G4"]
+        assert (row.source.by, row.source.run) == ("rule", out["run_id"])
 
         res = await _call(
             client,
@@ -143,7 +143,7 @@ async def test_a_run_writes_a_pre_scrt_file_the_reader_reads(settings, server):
     assert cmp["counts"]["only_first"] == 4 and cmp["counts"]["only_second"] == 1
     assert [(c["test_id"], c["compare_to"], c["content"]) for c in cmp["changes"]][
         -1
-    ] == ("4.C", "blank", "Pass")
+    ] == ("4.C", "not performed", "Pass")  # the tester left it blank
     assert "false" not in json.dumps(cmp["counts"]) + json.dumps(cmp["changes"])
     # A test the run did not perform says so, never a bare blank that reads
     # as the tool missing a failure (demo run, 2026-11-20).

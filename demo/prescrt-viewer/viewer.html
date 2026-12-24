@@ -1047,9 +1047,9 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
       each test, matched by test ID, and rows where the two results differ are marked.</li>
     <li>With a compare file, the table starts in a compare view with fewer columns. Untick
       "Compare view" above the table to see every column of the report file.</li>
-    <li>In a pre-SCRT file a blank result is either "Needs review" (TOBI ran or tried the test and
-      left it for a person) or "Not tested by TOBI" (TOBI did not run that test).</li>
-    <li>"Audit details" under a result shows where it came from. Remediation columns are hidden
+    <li>In a pre-SCRT file a blank result is either "Needs review" (the test was performed and
+      left for a person) or "This test was not performed" (no person or tool decided it).</li>
+    <li>"Audit details" under a result shows who decided it and who reviewed it. Remediation columns are hidden
       until you tick "Show remediation columns".</li>
     <li>Select a screenshot to see it larger. Press Escape to close it.</li>
   </ol>
@@ -1093,15 +1093,15 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
   "use strict";
 
   // Semver, 0.x until agreed with the DHS Trusted Tester lead (src/tobi508/scrt.py).
-  // "pre-scrt/1" is 0.1's tag from before semver.
-  var FORMAT = "pre-scrt/0.1";
-  var OLD_TAG = "pre-scrt/1";
+  // "pre-scrt/1" is 0.1's tag from before semver; 0.1 files are converted (fromOld).
+  var FORMAT = "pre-scrt/0.2";
+  var OLD_TAGS = ["pre-scrt/1", "pre-scrt/0.1"];
   var RESULTS = ["Pass", "Fail", "Does Not Apply", "Not Tested"];
   var IMG_RE = /^data:image\/(png|jpeg|gif);base64,[A-Za-z0-9+/=\s]+$/;
   var NEEDS_TEXT = "Needs review: a person must decide";
   var NONE_TEXT = "No result recorded";
-  var NOT_BY_TOBI = "Not tested by TOBI";
-  var NOT_PERFORMED = "This test could not be performed";
+  // A row with no source: no one (a person or a tool) decided it.
+  var NOT_PERFORMED = "This test was not performed";
   var state = { primary: null, compare: null };
 
   // ---- small helpers -------------------------------------------------------
@@ -1165,7 +1165,7 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
       return fromScrt(rec);
     }
     if (isObj(data)) {
-      if (data.format !== FORMAT && data.format !== OLD_TAG) {
+      if (data.format !== FORMAT && OLD_TAGS.indexOf(data.format) < 0) {
         throw new Error("This JSON is not a pre-SCRT file: it has no format \"" + FORMAT + "\" field, and it is not an SCRT file (SCRT files are a list).");
       }
       if ("certified" in data && data.certified !== false) {
@@ -1174,7 +1174,7 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
       if (!Array.isArray(data.Criteria)) {
         throw new Error("This is not a valid pre-SCRT file: it has no Criteria rows.");
       }
-      return fromPre(data);
+      return fromPre(data, data.format !== FORMAT);
     }
     throw new Error("This JSON is neither an SCRT file nor a pre-SCRT file.");
   }
@@ -1227,13 +1227,31 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
     };
   }
 
-  function fromPre(data) {
+  // A pre-scrt/0.1 row's source and review in 0.2's shape, as TOBI converts
+  // them (src/tobi508/scrt.py, _from_0_1).
+  var OLD_BY = { rule: "rule", model: "model", human: "person" };
+  function fromOld(c, r) {
+    var s = isObj(c.source) ? c.source : null, v = isObj(c.review) ? c.review : null;
+    var src = null;
+    if (s && s.by === "person") {
+      if (r.result !== "") src = { by: "person", person: {} };
+    } else if (s && s.performed !== false) {
+      var by = Object.prototype.hasOwnProperty.call(OLD_BY, s.decided_by) ? OLD_BY[s.decided_by] : "rule";
+      src = { by: by, run: s.run_id };
+      if (by === "person") src.person = {};
+    }
+    var ok = v && v.checked === true && clean(v.by) && clean(v.at);
+    return { source: src, review: ok ? { by: { name: v.by }, at: v.at } : null };
+  }
+
+  function fromPre(data, old) {
     var rows = data.Criteria.map(function (c, i) {
       var r = baseRow(c, i);
       r.needsReview = c.needs_review === true || r.result === "";
-      r.source = isObj(c.source) ? c.source : null;
-      r.performed = !(r.source && r.source.performed === false);
-      r.review = isObj(c.review) ? c.review : null;
+      var sr = old ? fromOld(c, r) : { source: c.source, review: c.review };
+      r.source = isObj(sr.source) ? sr.source : null;
+      r.performed = r.source !== null;
+      r.review = isObj(sr.review) && isObj(sr.review.by) ? sr.review : null;
       var p = c.parent;
       r.parent = (typeof p === "number" && p >= 0 && p < i && p % 1 === 0) ? p : null;
       return r;
@@ -1258,29 +1276,23 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
 
   // ---- results -------------------------------------------------------------
 
-  // A blank pre-SCRT result is one of two things: a test TOBI did not run
-  // at all (no spec version and no spec rows: not one of its tests yet, or not
-  // selected), or a test TOBI ran, or tried to, and left for a person.
-  function inScope(row) {
-    var s = row.source;
-    return row.performed || !!(s && (clean(s.spec_version) || (Array.isArray(s.rows) && s.rows.length)));
-  }
-
+  // A blank pre-SCRT result is one of two things: a test that was performed
+  // and left for a person (it has a source), or a test that was not performed.
   function category(row, kind) {
     if (row.result === "") {
       if (kind !== "pre") return "none";
-      return inScope(row) ? "needs" : "nottested";
+      return row.performed ? "needs" : "notperformed";
     }
     return RESULTS.indexOf(row.result) >= 0 ? row.result : "other";
   }
 
   var CLASS_OF = { "Pass": "res-pass", "Fail": "res-fail", "Does Not Apply": "res-dna",
-    "Not Tested": "res-nt", needs: "res-needs", none: "res-none", nottested: "res-none", other: "res-other" };
+    "Not Tested": "res-nt", needs: "res-needs", none: "res-none", notperformed: "res-none", other: "res-other" };
 
   function resultLabel(row, kind) {
     var cat = category(row, kind);
     if (cat === "needs") return NEEDS_TEXT;
-    if (cat === "nottested") return NOT_BY_TOBI;
+    if (cat === "notperformed") return NOT_PERFORMED;
     if (cat === "none") return NONE_TEXT;
     if (cat === "other") return "Other: " + row.result;
     return cat;
@@ -1289,14 +1301,13 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
   // Why a blank row is blank, in a few words (the comment has the full reason).
   function whyNode(row, cat) {
     if (cat === "needs") {
-      return el("span", { class: "why" }, row.performed ?
-        "TOBI tested this and could not decide" : "TOBI could not complete this test");
+      return el("span", { class: "why" }, "Tested, and left for a person to decide");
     }
-    if (cat === "nottested") {
+    if (cat === "notperformed") {
       var c = row.comment;
       var why = /does not perform this test yet/.test(c) ? "Not one of TOBI's tests yet" :
-        (/not selected for this run/.test(c) ? "Not selected for this run" : "TOBI did not run this test");
-      return el("span", { class: "why quiet" }, why);
+        (/not selected for this run/.test(c) ? "Not selected for this run" : "");
+      return why ? el("span", { class: "why quiet" }, why) : null;
     }
     return null;
   }
@@ -1309,7 +1320,7 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
       if (row.needsReview && row.result !== "") {
         add(wrap, el("span", { class: "flag" }, "Also marked as needing review by a person"));
       }
-      if (row.review && row.review.checked === true) add(wrap, el("span", { class: "flag" }, "Checked by a person"));
+      if (row.review) add(wrap, el("span", { class: "flag" }, "Reviewed by a person"));
       if (!isChild) {
         add(wrap, el("details", { class: "audit" }, el("summary", null, "Audit details"),
           sourceNode(row), el("div", { class: "small" }, el("b", null, "Person's review: "), reviewNode(row))));
@@ -1377,28 +1388,29 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
     return el("div", { class: "kv" }, el("b", null, label + ": "), value instanceof Node ? value : txt(value));
   }
 
+  function personText(p) {
+    if (!isObj(p)) return "a person";
+    return (clean(p.name) || "a person (not named)") +
+      (p.certified_tt === true ? ", certified Trusted Tester" : ", not a certified Trusted Tester");
+  }
+
+  var BY_TEXT = { rule: "a rule (code that decides the same way every time)", model: "a model (an AI)" };
+
   function sourceNode(row) {
     var s = row.source;
-    if (!s) return el("span", { class: "empty" }, "Not recorded");
+    if (!s) return el("span", { class: "empty" }, NOT_PERFORMED + ": no one decided it");
     var by = clean(s.by);
-    var out = el("div", { class: "small" },
-      kv("By", by === "tool" ? "the tool" : (by === "person" ? "a person" : by || "(blank)")));
-    if (clean(s.outcome)) add(out, kv("Tool's outcome", clean(s.outcome)));
-    add(out, kv("Performed", s.performed === false ? el("strong", null, "No. " + NOT_PERFORMED) : "Yes"));
-    if (clean(s.spec_version)) add(out, kv("Spec version", clean(s.spec_version)));
-    if (Array.isArray(s.rows) && s.rows.length) add(out, kv("Spec rows", s.rows.map(clean).join(", ")));
-    if (clean(s.decided_by)) add(out, kv("Decided by", clean(s.decided_by)));
-    if (clean(s.run_id)) add(out, kv("Run", clean(s.run_id)));
+    var out = el("div", { class: "small" }, kv("Decided by",
+      by === "person" ? personText(s.person) : (BY_TEXT[by] || by || "(blank)")));
+    if (clean(s.run)) add(out, kv("Run", clean(s.run)));
+    if (clean(s.at)) add(out, kv("At", clean(s.at)));
     return out;
   }
 
   function reviewNode(row) {
     var r = row.review;
-    if (!r) return el("span", { class: "empty" }, "none recorded");
-    return el("div", { class: "small" },
-      kv("Checked", r.checked === true ? "Yes" : "No"),
-      kv("By", clean(r.by) || "(blank)"),
-      kv("At", clean(r.at) || "(blank)"));
+    if (!r) return el("span", { class: "empty" }, "not reviewed");
+    return el("div", { class: "small" }, kv("By", personText(r.by)), kv("At", clean(r.at) || "(blank)"));
   }
 
   function compareMap(doc) {
@@ -1445,6 +1457,8 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
         r = isObj(r) ? r : {};
         add(runs, el("div", { class: "fields" },
           el("dt", null, "Run " + (i + 1)), el("dd", null, orEmpty(clean(r.run_id))),
+          el("dt", null, "Tool"), el("dd", null, orEmpty(isObj(r.tool) ?
+            clean(r.tool.name) + (clean(r.tool.version) ? " " + clean(r.tool.version) : "") : "")),
           el("dt", null, "Report SHA-256"), el("dd", null, orEmpty(clean(r.report_sha256))),
           el("dt", null, "Versions"), el("dd", null, el("details", null,
             el("summary", null, "Show versions recorded for this run"), el("div", { class: "tree" }, tree(r.versions || {}))))));
@@ -1475,7 +1489,7 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
       counts[c] = (counts[c] || 0) + 1;
     });
     var items = [["Pass", "Pass"], ["Fail", "Fail"], ["Does Not Apply", "Does Not Apply"], ["Not Tested", "Not Tested"]];
-    if (pre) items.push(["needs", "Needs review (TOBI ran or tried the test)"], ["nottested", NOT_BY_TOBI]);
+    if (pre) items.push(["needs", "Needs review (tested, left for a person)"], ["notperformed", NOT_PERFORMED]);
     else items.push(["none", NONE_TEXT]);
     if (counts.other) items.push(["other", "Other values"]);
     var ul = el("ul", { class: "summary", "aria-label": "Counts of tests by result" });
@@ -1501,7 +1515,7 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
     var sel = el("select", { id: "filter-result" });
     [["all", "All results"], ["Pass", "Pass"], ["Fail", "Fail"], ["Does Not Apply", "Does Not Apply"],
       ["Not Tested", "Not Tested"]]
-      .concat(pre ? [["needs", "Needs review"], ["nottested", NOT_BY_TOBI]] : [["none", NONE_TEXT]])
+      .concat(pre ? [["needs", "Needs review"], ["notperformed", NOT_PERFORMED]] : [["none", NONE_TEXT]])
       .forEach(function (o) { add(sel, el("option", { value: o[0] }, o[1])); });
     var chkPerson = pre ? el("input", { type: "checkbox", id: "filter-person" }) : null;
     var chkDiff = cmp ? el("input", { type: "checkbox", id: "filter-differs" }) : null;

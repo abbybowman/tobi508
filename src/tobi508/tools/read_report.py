@@ -60,8 +60,8 @@ class TestLine(BaseModel):
 
 RESULT_DESC = (
     "Its result: Pass, Fail, DNA or Not Tested; 'needs review' (left blank "
-    "for a person to decide: not a pass or a fail); 'not performed' (the "
-    "tool could not perform it); 'blank' (no result)."
+    "for a person to decide: not a pass or a fail); 'not performed' (no "
+    "person or tool decided it); 'blank' (no result)."
 )
 
 
