@@ -272,6 +272,22 @@ EXPECTED: dict[str, dict] = {
         },
         "5.C": {"outcome": "FAIL", "rows": ["M3"]},
     },
+    # #137 (5.A 1.20.0): the arrow a style draws as a background picture is
+    # part of the drop-down, not a label; a globe drawn in it still counts.
+    "f75-select-arrow-is-a-background": {
+        "5.A": {"outcome": "FAIL", "rows": ["M5"], "answers": NOT_LABELED},
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    "f76-select-with-globe-and-arrow": {
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": {
+                "J1": {"choice": "graphic", "reasons": "a globe drawn in the box"}
+            },
+        },
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
     # #137 (5.B 1.17.0): a button a press shows to only show and hide a
     # panel is not judged by 5.B (round 2's 5144); one that adds a field is.
     # Their 5.B items are checked in test_fixtures_5b.py; the judge eval

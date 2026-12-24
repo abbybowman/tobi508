@@ -1,7 +1,7 @@
 ---
 tt_test: 5.D
 tt_name: 3.2.2-on-input
-spec_version: 1.16.1
+spec_version: 1.17.0
 guards: unrecorded-code, reveal, reveal-walk
 count: fields, fields_hidden, contenteditable, frames_missing
 source: DHS Section 508 Conformance Test Process for Web (Trusted Tester) v5.1.3, April 2024
@@ -90,7 +90,7 @@ Each completed field is an *instance*. After the Tab that leaves a field, focus 
 
 **A navigation that sends the form** (wording only). The page's own log of a submission leaves with the page, so a submission that navigates away (seen after a retry) read as a navigation. A main-frame navigation request is also a submission when it is a POST, or a GET to a form's own address whose query holds a name of one of that form's fields (read before the action): its change is "submitted", with the sentence "sends the form". The outcome is the same either way (M4, J1); a request the replay aborts still counts, as the submit event does. Fixture f33 (the address built from the form's fields, no submit event).
 
-**Not a move**. Focus that lands on the field's own label (one of its `labels`), on a wrapper that holds only the field and its label (no other control, its text the label's), or on the same field drawn again (a field of the same kind, with the same name, in the same frame), has not gone to anything else: it is neither focus going elsewhere (M6) nor a move during completion. For a landing after the Tab that leaves the field, both reads (section 2, step 4) must find it there: focus that first went where expected and was then put back on the field drawn again is a move, as `5d/f19-rerender-on-change` keeps (FAIL). The change is then the page's content, if any (M7). **Focus lost to the page**: when the Tab lands on the document itself (no element has focus) after the page changed while the field was left, the element Tab went to was replaced by a redraw: that is a change of content for J2, not focus moving to another control; J2 = changes_context still asks J1 (DHS's TC10.C-3-fail-1 replaces the form: FAIL), and J2 = content_only is M17 (round 2's SVS filters). A field reached after the same field was drawn again is not a field the change revealed (section 2, step 1).
+**Not a move**. Focus that lands on the field's own label (one of its `labels`), on a wrapper that holds only the field and its label (no other control, its text the label's), or on the same field drawn again (a field of the same kind, with the same name, in the same frame, when the field that was left is no longer in the page), has not gone to anything else: it is neither focus going elsewhere (M6) nor a move during completion. For a landing after the Tab that leaves the field, both reads (section 2, step 4) must find it there: focus that lands on another field of the same name while the field that was left is still in the page has moved (`5d/f38-leaving-jumps-to-same-name`); and focus that first went where expected and was then put back on the field drawn again is a move, as `5d/f19-rerender-on-change` keeps (FAIL). The change is then the page's content, if any (M7). **Focus lost to the page**: when the Tab lands on the document itself (no element has focus) after the page changed while the field was left, the element Tab went to was replaced by a redraw: that is a change of content for J2, not focus moving to another control; J2 = changes_context still asks J1 (DHS's TC10.C-3-fail-1 replaces the form: FAIL), and J2 = content_only is M17 (round 2's SVS filters). A field reached after the same field was drawn again is not a field the change revealed (section 2, step 1).
 
 **3a. Instance rules (first match wins)**
 
@@ -99,7 +99,7 @@ Each completed field is an *instance*. After the Tab that leaves a field, focus 
 | M1 | The replay did not arrive at the field, the observation is unreliable (page noise during the action; 4.A's effect rule), or a step was unsettled or unresolved | NEEDS REVIEW | Spec rule |
 | M18 | The fill was interrupted on the refill too (section 2, A fill the page interrupts) | NEEDS REVIEW (no question asked: the field was not fully tested on either load) | Spec rule; principle 3 |
 | M19 | Focus went elsewhere (M6) into a new layer, and who moved it is not known, or no call that moved it was seen (Terms) | NEEDS REVIEW (no question asked: whether the field or the page opened it cannot be told) | Spec rule; principle 3 |
-| M16 | The change is focus or content (M6, M7) and the attempt sent an unanswered request (Terms) | NEEDS REVIEW (no question asked: what the site's answer would have done is not in the recording, and what the page showed instead is its error) | Spec rule; principle 3 |
+| M16 | The attempt sent an unanswered request (Terms), and the change is focus or content (M6, M7) or there is none | NEEDS REVIEW (no question asked: what the site's answer would have done is not in the recording; what the page showed instead is its error, or nothing) | Spec rule; principle 3 |
 | M2 | The field's value or state did not change (a select ArrowDown did not change it; a checkbox did not toggle) and no effect happened | NEEDS REVIEW ("could not be completed with the keyboard"; 4.A judges keyboard operation) | Spec rule |
 | M3 | J3 was asked and is not answered yet | NEEDS REVIEW | Open question |
 | M4 | The top URL changed, the page reloaded or a form was submitted | Ask J1 (J1?, M8–M10) | p. 27 HtT 4 (user agent, viewport; "a form automatically submitted when exiting a field"); F36 |
@@ -242,7 +242,9 @@ Only cases that need a rule of their own; everything else follows sections 2–3
 | A value checked after the field is left, a message shown, focus where Tab put it | Not focus going elsewhere: the change is content (M11 when J2 says content only) | Fixture f21 |
 | A page redrawn when a value changes | The draw settles within the settle rule, or the second read sees where focus ended; fixture f19 passes with or without the second read (the draw is a page change the settle rule waits for) | Fixture f19 |
 | A filter whose request the recording lacks (the site shows its error, focus lands on the box's wrapper) | M16, NEEDS REVIEW; a form submission or navigation is still M4 | Fixture f29 |
+| A field whose request the recording lacks, and nothing shows (a drop-down that asks the site where to go) | M16, NEEDS REVIEW: the answer may be what changes the page | Fixture f39 |
 | Focus on the field's own label or wrapper, or on the same field drawn again | Not a move (section 3): the change is content, M7 | Fixtures f30, f31; f19 keeps FAIL |
+| Focus on another field with the same name, the field that was left still in the page | A move: M6 | Fixture f38 |
 | Filters and a feed drawn again, so focus falls to the page | J2 decides as M7; content only is M17 | Fixture f32; TC10.C-3-fail-1 keeps FAIL |
 | A pop-up the page opens on a timer takes focus while a field is filled in | Not the field's (Terms, who moved focus): the fill is done again on a fresh load (section 2); clean, the rows read it; interrupted again, M18 | Fixture f34; round 1 p06 |
 | The same pop-up, and the field's input moves focus first | The action's move counts: M6 | Fixture f35 |
@@ -251,7 +253,7 @@ Only cases that need a rule of their own; everything else follows sections 2–3
 | Search field that searches on Enter | Not a change on input: 5.D never presses Enter | — |
 | `contenteditable` regions | Not fields (the PDF lists form elements) | — |
 | Change of context on focus, before any change | 4.E's matter (4.E checks every stop the walk reaches) | — |
-| A form submission that navigates away | The submission is logged on the page that leaves, so the change may read as "went to another address" instead of "sent the form": both are M4 | Checked: F10 |
+| A form submission that navigates away | Read as sending the form when the request is a POST, or a GET to the form's own address with one of its fields (section 3); any other reads as "went to another address": both are M4 | Fixtures f10, f33 |
 
 ## 6. What a FAIL records
 

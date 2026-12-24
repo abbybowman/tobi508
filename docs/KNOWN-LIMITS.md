@@ -358,9 +358,13 @@ re-testing): confirm and remove, or remove the mark.
   person (M16, 5.D 1.15.0, #137 step 35b): the replay cannot show what
   the answer would have done, so round 3's blog filters are NEEDS
   REVIEW, not PASS. Only same-host fetch and XHR requests count; one to
-  another host is not read. "The same field drawn again" is a field of
-  the same kind and name in the same frame, so focus moved to another
-  field with the same name reads as no move. Focus lost to the page
+  another host is not read. One that has nothing to do with the field's
+  change (usage tracking on the page's own host) also leaves the field
+  for a person, even when nothing on the page changed (5.D 1.17.0,
+  #137). "The same field drawn again" is a field of the same kind and
+  name in the same frame, with the field that was left gone from the
+  page; a page that only hides the old field reads as a move to another
+  field. Focus lost to the page
   after a redraw is left for a person when J2 says content only (M17;
   round 2's SVS filters). `FIELD_MAX` (40) and
   `FIELD_SECONDS` (1.1 s) are not calibrated on real pages. Fields

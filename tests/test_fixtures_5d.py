@@ -183,6 +183,19 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M11", "M11"],
         "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
     },
+    # Leaving the second box puts focus in the first, another box with the
+    # same name: the box that was left is still there, so focus moved.
+    "f38-leaving-jumps-to-same-name": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
+    # Choosing a state asks the site where to go; the copy has no answer and
+    # nothing shows.
+    "f39-unanswered-request-shows-nothing": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M16"],
+    },
     # The filters and the feed drawn again replace the element Tab went to:
     # focus falls to the page, which is not focus moved to another control
     # (M17, a person looks). Round 2's SVS home. Leaving the last box goes to
