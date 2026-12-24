@@ -154,9 +154,9 @@ def test_a_page_split_over_calls_keeps_each_tests_latest_run():
 
     arm = Path(__file__).parents[1] / "evals/judging/round1/results/arm-a-2"
     rows = tool_files(arm)["nasa.gov/missions"].results()
-    run = {t: rows[t][0].source.run_id for t in ("4.C", "4.D", "9.A")}
+    run = {t: rows[t][0].source.run for t in ("4.C", "4.D", "9.A")}
     assert run["4.C"] == run["4.D"] != run["9.A"]
-    assert all(rows[t][0].source.performed for t in ("4.C", "9.A"))
+    assert all(rows[t][0].performed for t in ("4.C", "9.A"))
 
 
 def test_review_reasons_are_told_apart():

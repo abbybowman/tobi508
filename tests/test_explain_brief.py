@@ -131,4 +131,5 @@ def test_a_test_checked_in_part_says_so_and_keeps_tts_note(settings):
         for r in scrt.from_report(report, settings.runs_dir).Criteria
         if r.TestID in ("4.C", "4.D") and r.parent is None
     }
-    assert rows["4.D"].source.performed and not rows["4.C"].source.performed
+    assert rows["4.D"].performed and not rows["4.C"].performed
+    assert rows["4.C"].source is None  # not performed: no one decided it

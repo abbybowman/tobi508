@@ -29,7 +29,7 @@ PNG = (
 
 
 def _pre_scrt() -> str:
-    tool = scrt.Source(by="tool", run_id="r1", outcome="PASS", spec_version="1.0.0")
+    tool = scrt.Source(by="rule", run="r1")
     rows = [
         scrt.Row(TestID="4.A", TestResult=scrt.ScrtResult.PASS, source=tool),
         scrt.Row(
@@ -50,13 +50,12 @@ def _pre_scrt() -> str:
         scrt.Row(
             TestID="9.A",
             needs_review=True,
-            source=scrt.Source(by="tool", outcome="NEEDS_REVIEW"),
+            source=scrt.Source(by="model", run="r1"),
         ),
         scrt.Row(
             TestID="1.A",
             needs_review=True,
-            TesterComment="This test could not be performed: not yet.",
-            source=scrt.Source(by="tool", outcome="NEEDS_REVIEW", performed=False),
+            TesterComment="This test was not performed: not yet.",
         ),
     ]
     return scrt.dump(scrt.PreScrt(Criteria=rows))
@@ -115,7 +114,7 @@ async def test_viewer_shows_scrt_and_pre_scrt_files_as_text(tmp_path):
         needs = page.locator("#results tbody tr", has_text="9.A")
         assert "Needs review: a person must decide" in await needs.inner_text()
         not_done = page.locator("#results tbody tr", has_text="1.A")
-        assert "This test could not be performed" in await not_done.inner_text()
+        assert "This test was not performed" in await not_done.inner_text()
 
         # File text is shown as text and runs nothing; only data: images show.
         hostile = page.locator("#results tbody tr").nth(1)
@@ -129,11 +128,12 @@ async def test_viewer_shows_scrt_and_pre_scrt_files_as_text(tmp_path):
         assert "https://example.gov/x.png" in await child.inner_text()
 
         # Filters: only rows needing a person.
-        # A blank the tool left for a person is told apart from a test it
-        # did not run; the source is behind "Audit details".
-        assert "TOBI tested this and could not decide" in await needs.inner_text()
-        assert "Not tested by TOBI" in await not_done.inner_text()
+        # A blank left for a person (it has a source) is told apart from a
+        # test no one performed; the source is behind "Audit details".
+        assert "Tested, and left for a person to decide" in await needs.inner_text()
         assert "Needs review" not in await not_done.inner_text()
+        audit = await needs.locator("details.audit").text_content()
+        assert "a model (an AI)" in audit and "r1" in audit
         assert await page.locator("#results details.audit[open]").count() == 0
         assert await page.locator("#results .c-rem:visible").count() == 0
         assert await page.locator("#results td.c-shot img:visible").count() == 1
@@ -234,3 +234,26 @@ async def test_served_viewer_opens_a_local_file_and_requests_nothing(tmp_path):
             await browser.close()
     finally:
         srv.should_exit = True
+
+
+async def test_viewer_converts_a_file_tagged_before_0_2():
+    # A saved round 2 record, tagged "pre-scrt/1" (0.1): shown as TOBI reads it.
+    old = (
+        ROOT
+        / "evals/judging/round2/results/arm-a-g1-1/runs"
+        / "20261108T013747Z-67aa10/pre-scrt.json"
+    )
+    doc = scrt.parse(old.read_text())
+    tests = {r.TestID: r for r in doc.Criteria if r.parent is None}
+    not_done = sum(
+        1 for r in tests.values() if r.TestResult is None and not r.performed
+    )
+    assert not_done
+    async with async_playwright() as pw:
+        browser, page, errors, _ = await _open(pw)
+        await page.set_input_files("#primary-file", str(old))
+        await page.wait_for_selector("#results")
+        counts = await page.inner_text("ul.summary")
+        assert f"{not_done}This test was not performed" in counts.replace("\n", "")
+        await browser.close()
+    assert errors == []

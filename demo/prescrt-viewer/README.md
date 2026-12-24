@@ -20,11 +20,14 @@ it holds no data.
   for an SCRT file, that it is a person's SCRT record as loaded.
 - Product, Testing Information and Test Environment, as SCRT's view page
   does (pre-SCRT's `System` is `{os, browsers}`; SCRT's is its `S_*` fields).
-- For pre-SCRT: record details (`origin`, `site`, `runs` with versions).
+- For pre-SCRT: record details (`origin`, `site`, `runs` with the tool and
+  versions).
 - The Criteria table with child issue rows under their parent. A blank
-  pre-SCRT result reads "Needs review: a person must decide"; a test the tool
-  did not perform says "This test could not be performed". Each row shows
-  its `source` and `review`.
+  pre-SCRT result reads "Needs review: a person must decide" when it was
+  tested (the row has a `source`), and "This test was not performed" when no
+  one decided it (no `source`). Each row shows who decided it (a rule, a
+  model or a person) and who reviewed it. `pre-scrt/0.1` files (and
+  `pre-scrt/1`) are shown converted, as TOBI reads them.
 - Counts per result (counting only, no score), a result filter and "only
   rows needing a person".
 - "Compare with": a second file's result and comment beside each test,

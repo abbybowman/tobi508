@@ -54,7 +54,7 @@ class Side(BaseModel):
     result: ScrtResult | None
     rows: int = Field(description="Rows for this test (a parent plus child issues).")
     performed: bool = Field(
-        description="False when the file's maker (the tool) did not perform it."
+        description="False when a row has no source: no one performed the test."
     )
     needs_review: bool = Field(
         description="A blank the tool left for a person (pre-SCRT files)."
@@ -102,7 +102,7 @@ def _side(rows: list[Row]) -> Side:
     return Side(
         result=summary(rows),
         rows=len(rows),
-        performed=bool(rows) and all(r.source.performed for r in rows),
+        performed=bool(rows) and all(r.performed for r in rows),
         needs_review=any(r.needs_review for r in rows),
         comment=rows[0].TesterComment if rows else None,
         source=rows[0].source if rows else None,

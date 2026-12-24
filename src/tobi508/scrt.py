@@ -6,7 +6,11 @@ a TT 5.1.3 test record as JSON: a one-item array with Product, System and
 Tester blocks and one Criteria row per test (more rows for child issues).
 pre-SCRT keeps SCRT's shape and field names where they mean the same thing,
 typed for Python, plus what agent-assisted results need: the disclaimer,
-where each row came from, which rows need a person, and a person's review.
+who decided each row (a rule, a model or a person), which rows need a
+person, and who reviewed each row. It is tool-agnostic: `runs` names the
+tool, so another tool (axe-core, pa11y) could write one too. A row says
+nothing it repeats from elsewhere in the file (issue #181): its spec and
+tool versions are its run's, and a row with no `source` was not performed.
 It is a top-level object, so SCRT (which reads `jsonData[0]`) cannot load
 it as a formal report (tests/test_scrt_tool.py loads one in SCRT to check).
 
@@ -28,18 +32,28 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from tobi508 import catalog
 from tobi508.config import REPO_ROOT
 from tobi508.models import (
     NOT_CERTIFIED_DISCLAIMER,
     TEST_NOT_PERFORMED_NOTE,
+    DecidedBy,
     Outcome,
     Report,
 )
 
-FORMAT = "pre-scrt/1"
+# The pre-SCRT file's format, in semver. It stays 0.x, where any minor version
+# may change the shape, until it is agreed with the DHS Trusted Tester lead;
+# 1.0 is that agreed version. "pre-scrt/1" is 0.1's tag from before semver.
+# Older files are converted when read (_from_0_1), never rewritten.
+FORMAT = "pre-scrt/0.2"
+_OLD_TAGS = {"pre-scrt/1", "pre-scrt/0.1"}
+# A row with no source was not performed, by a person or a tool: the viewer's
+# and a pre-SCRT comment's words. TOBI's own report note (TEST_NOT_PERFORMED_NOTE)
+# says it could not perform the test.
+NOT_PERFORMED = "This test was not performed"
 TEMPLATE = (
     REPO_ROOT / "third_party" / "scrt" / "Resources" / "SuccessCriteriaTT5.1.3.json"
 )
@@ -104,26 +118,38 @@ class ScrtTester(BaseModel):
     T_evalMthd_Vrsn: str | None = None
 
 
-class Source(BaseModel):
-    """Where a row's result came from."""
+class Person(BaseModel):
+    name: str | None = None
+    certified_tt: bool = Field(
+        default=False,
+        description="Whether the person is a certified Trusted Tester. A fact "
+        "about the person, never about the page (principle 1).",
+    )
 
-    by: Literal["tool", "person"]
-    run_id: str | None = None
-    spec_version: str | None = None
-    outcome: str | None = Field(
-        default=None, description="The tool's outcome (e.g. NEEDS_REVIEW)."
+
+class Source(BaseModel):
+    """Who decided a row's result. A row with no source was not performed."""
+
+    by: Literal["rule", "model", "person"] = Field(
+        description="rule: deterministic code (a rules spec, axe-core); "
+        "model: an LLM (TOBI's judge or the calling agent); person: a person."
     )
-    performed: bool = Field(
-        default=True, description="False when the tool did not perform the test."
-    )
-    rows: list[str] = Field(default_factory=list, description="Spec rows (audit).")
-    decided_by: str | None = None
+    run: str | None = Field(default=None, description="A run_id in the file's runs.")
+    person: Person | None = Field(default=None, description="Set when by is person.")
+    at: datetime | None = None
+
+    @model_validator(mode="after")
+    def _person_iff_by_person(self) -> Source:
+        if (self.by == "person") != (self.person is not None):
+            raise ValueError("source.person is set exactly when source.by is person")
+        return self
 
 
 class Review(BaseModel):
-    checked: bool = False
-    by: str | None = None
-    at: datetime | None = None
+    """A person's review of a row. A row with none is not reviewed."""
+
+    by: Person
+    at: datetime
 
 
 class Row(BaseModel):
@@ -148,14 +174,28 @@ class Row(BaseModel):
     parent: int | None = Field(
         default=None, description="Index of the row this is a child issue of."
     )
-    source: Source
+    source: Source | None = Field(default=None, description="None: not performed.")
     review: Review | None = None
+
+    @property
+    def performed(self) -> bool:
+        return self.source is not None
+
+
+class Tool(BaseModel):
+    name: str
+    version: str | None = None
 
 
 class RunRef(BaseModel):
     run_id: str
+    tool: Tool | None = None
     report_sha256: str | None = None
-    versions: dict[str, Any] = Field(default_factory=dict)
+    versions: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Everything the run recorded: for TOBI, each spec's version "
+        "and the judging model.",
+    )
 
 
 class Site(BaseModel):
@@ -164,7 +204,7 @@ class Site(BaseModel):
 
 
 class PreScrt(BaseModel):
-    format: Literal["pre-scrt/1"] = FORMAT
+    format: Literal["pre-scrt/0.2"] = FORMAT
     disclaimer: str = NOT_CERTIFIED_DISCLAIMER
     certified: Literal[False] = False
     origin: Literal["pre-scrt", "scrt"] = Field(
@@ -244,10 +284,14 @@ def _global(v: Any) -> Literal["Yes", "No"] | None:
 
 def from_scrt(record: dict[str, Any]) -> PreScrt:
     """One SCRT record (the array's first item) as pre-SCRT; every result in
-    it is a person's."""
+    it is the tester's, and a row they left blank was not performed. SCRT's
+    T_ID is the tester's Trusted Tester number, so a tester with one is a
+    certified Trusted Tester."""
     p = record.get("Product") or {}
     s = record.get("System") or {}
     t = record.get("Tester") or {}
+    name = " ".join(x for x in (_text(t.get("T_fstnm")), _text(t.get("T_lstnm"))) if x)
+    tester = Person(name=name or None, certified_tt=_text(t.get("T_ID")) is not None)
     browsers = [
         Browser(name=b.strip(), version=None)
         for b in str(s.get("S_selectedBrowser") or "").split(",")
@@ -259,6 +303,7 @@ def from_scrt(record: dict[str, Any]) -> PreScrt:
         tid = normalize_id(c.get("TestID", ""))
         parent = first.get(tid)
         first.setdefault(tid, len(rows))
+        result = _result(c.get("TestResult"))
         rows.append(
             Row(
                 TestID=tid,
@@ -268,7 +313,7 @@ def from_scrt(record: dict[str, Any]) -> PreScrt:
                 Guideline=_text(c.get("Guideline")),
                 TestCondition=_text(c.get("TestCondition")),
                 DisabilityImpact=impacts(c.get("DisabilityImpact")),
-                TestResult=_result(c.get("TestResult")),
+                TestResult=result,
                 TesterComment=_text(c.get("TesterComment")),
                 location=_text(c.get("location")),
                 GlobalIssue=_global(c.get("GlobalIssue")),
@@ -277,7 +322,7 @@ def from_scrt(record: dict[str, Any]) -> PreScrt:
                 RemediationDetails=_text(c.get("RemediationDetails")),
                 RemediationDate=_text(c.get("RemediationDate")),
                 parent=parent,
-                source=Source(by="person"),
+                source=None if result is None else Source(by="person", person=tester),
             )
         )
     return PreScrt(
@@ -296,6 +341,44 @@ def from_scrt(record: dict[str, Any]) -> PreScrt:
     )
 
 
+_BY = {"rule": "rule", "model": "model", "human": "person"}
+
+
+def _from_0_1(data: dict[str, Any]) -> dict[str, Any]:
+    """A pre-scrt/0.1 file (or pre-scrt/1, the same) in 0.2's shape: the
+    rule, model or person that decided a row; none when it was not performed;
+    a review only when a person is named. Its outcome, spec version and spec
+    rows are dropped: the row and its run's versions and report hold them."""
+    rows = []
+    for c in data.get("Criteria") or []:
+        if not isinstance(c, dict):
+            rows.append(c)
+            continue
+        c = dict(c)
+        s, r = c.get("source"), c.get("review")
+        src = None
+        if isinstance(s, dict) and s.get("by") == "person":
+            if c.get("TestResult") not in (None, "", "No Selection"):
+                src = {"by": "person", "person": {}}
+        elif isinstance(s, dict) and s.get("performed") is not False:
+            by = _BY.get(s.get("decided_by") or "rule", "rule")
+            src = {"by": by, "run": s.get("run_id")}
+            if by == "person":
+                src["person"] = {}
+        c["source"] = src
+        ok = isinstance(r, dict) and r.get("checked") and r.get("by") and r.get("at")
+        c["review"] = {"by": {"name": r["by"]}, "at": r["at"]} if ok else None
+        rows.append(c)
+    runs = []
+    for run in data.get("runs") or []:
+        if isinstance(run, dict) and "tool" not in run:
+            v = run.get("versions")
+            if isinstance(v, dict) and v.get("tobi508"):
+                run = {**run, "tool": {"name": "tobi508", "version": v["tobi508"]}}
+        runs.append(run)
+    return {**data, "format": FORMAT, "Criteria": rows, "runs": runs}
+
+
 def parse(text: str) -> PreScrt:
     """Read an SCRT or pre-SCRT file. Raises NotAReport for anything else."""
     try:
@@ -303,6 +386,8 @@ def parse(text: str) -> PreScrt:
     except json.JSONDecodeError as exc:
         raise NotAReport(f"Not JSON: {exc.msg} at line {exc.lineno}") from None
     if isinstance(data, dict):
+        if data.get("format") in _OLD_TAGS:
+            data = _from_0_1(data)
         if data.get("format") != FORMAT:
             raise NotAReport(
                 f"Not a pre-SCRT file (format {str(data.get('format'))[:40]!r})"
@@ -378,6 +463,7 @@ def from_report(
     instances becomes a parent row and child rows, one per instance."""
     findings = {f.test_id.value: f for f in report.findings}
     images = _Images(run_dir, report.run_id)
+    finished = report.finished_at or report.started_at
     rows: list[Row] = []
     for tmpl in template_rows():
         base = tmpl.model_dump(
@@ -397,27 +483,23 @@ def from_report(
                 Row(
                     **base,
                     needs_review=True,
-                    TesterComment=f"{TEST_NOT_PERFORMED_NOTE}: "
+                    TesterComment=f"{NOT_PERFORMED}: "
                     + _not_run_reason(tmpl.TestID, report),
-                    source=Source(
-                        by="tool",
-                        run_id=report.run_id,
-                        performed=False,
-                        outcome=Outcome.NEEDS_REVIEW.value,
-                    ),
                 )
             )
             continue
-        source = Source(
-            by="tool",
-            run_id=report.run_id,
-            spec_version=report.versions.rules_spec.get(tmpl.TestID),
-            outcome=f.outcome.value,
-            # Checked in part counts as performed (Abby, 2026-11-23); only a
-            # test with nothing checked is not.
-            performed=f.note != TEST_NOT_PERFORMED_NOTE or bool(f.partly_checked),
-            rows=f.rows,
-            decided_by=f.decided_by.value if f.decided_by else None,
+        # Checked in part counts as performed (Abby, 2026-11-23); only a test
+        # with nothing checked is not, and has no source.
+        performed = f.note != TEST_NOT_PERFORMED_NOTE or bool(f.partly_checked)
+        source = (
+            Source(
+                by=_BY[(f.decided_by or DecidedBy.RULE).value],
+                run=report.run_id,
+                person=Person() if f.decided_by is DecidedBy.HUMAN else None,
+                at=finished,
+            )
+            if performed
+            else None
         )
         result = RESULT_OF[f.outcome]
         # A FAIL's rows are the places a developer must fix: places with an
@@ -449,7 +531,6 @@ def from_report(
                     source=source,
                 )
             )
-    finished = report.finished_at or report.started_at
     v = report.versions
     return PreScrt(
         Product=ScrtProduct(
@@ -470,6 +551,7 @@ def from_report(
         runs=[
             RunRef(
                 run_id=report.run_id,
+                tool=Tool(name="tobi508", version=v.tobi508),
                 report_sha256=report_sha256,
                 versions=v.model_dump(mode="json"),
             )

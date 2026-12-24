@@ -14,9 +14,9 @@ import pytest
 
 from tobi508 import catalog, scrt
 from tobi508.compare import Change, change, compare, summary
+from tobi508.config import REPO_ROOT
 from tobi508.models import (
     NOT_CERTIFIED_DISCLAIMER,
-    TEST_NOT_PERFORMED_NOTE,
     DecidedBy,
     Finding,
     Instance,
@@ -59,7 +59,14 @@ def test_scrt_sample_reads_as_a_persons_results():
     assert doc.Tester.T_ID is None  # " " in the file
     assert doc.Tester.T_eval == "Trusted Tester"
     assert len(doc.Criteria) == 62  # 61 tests + one child issue
-    assert all(r.source.by == "person" for r in doc.Criteria)
+    # The tester decided every row with a result; a blank row was not
+    # performed. No T_ID, so not shown as a certified Trusted Tester.
+    for r in doc.Criteria:
+        if r.TestResult is None:
+            assert r.source is None and not r.performed
+        else:
+            assert r.source.by == "person"
+            assert r.source.person == scrt.Person(name="Sam Tester")
     rows = doc.results()
     parent, child = rows["1.A"]
     assert (parent.TestResult, child.TestResult) == (R.FAIL, R.FAIL)
@@ -88,6 +95,66 @@ def test_scrt_sample_reads_as_a_persons_results():
 def test_other_files_are_refused(text, message):
     with pytest.raises(NotAReport, match=message):
         scrt.parse(text)
+
+
+def test_files_tagged_before_semver_still_read():
+    # Saved records keep the tag they were written with: "pre-scrt/1" is 0.1.
+    old = (
+        REPO_ROOT
+        / "evals/judging/round2/results/arm-a-g1-1/runs"
+        / "20261108T013747Z-67aa10/pre-scrt.json"
+    )
+    assert json.loads(old.read_text())["format"] == "pre-scrt/1"
+    doc = scrt.parse(old.read_text())
+    assert doc.format == scrt.FORMAT == "pre-scrt/0.2"
+    assert doc.Criteria and doc.certified is False
+    [run] = doc.runs
+    assert run.tool == scrt.Tool(name="tobi508", version=run.versions["tobi508"])
+    # 0.1's performed flag becomes whether the row has a source.
+    was = [c["source"]["performed"] for c in json.loads(old.read_text())["Criteria"]]
+    assert [r.performed for r in doc.Criteria] == was
+    assert True in was and False in was
+    done = [r for r in doc.Criteria if r.performed]
+    assert all(r.source.by == "rule" and r.source.run == run.run_id for r in done)
+
+
+def test_0_1_files_are_converted_to_0_2():
+    old = {
+        "format": "pre-scrt/0.1",
+        "Criteria": [
+            {
+                "TestID": "1.A",
+                "TestResult": "Pass",
+                "source": {"by": "tool", "run_id": "r1", "decided_by": "model"},
+                "review": {"checked": True, "by": "Sam", "at": "2026-12-01T00:00:00Z"},
+            },
+            {
+                "TestID": "2.A",
+                "source": {"by": "tool", "run_id": "r1", "decided_by": "human"},
+                "review": {"checked": False, "by": None, "at": None},
+            },
+            {"TestID": "3.A", "needs_review": True, "source": {"by": "tool"}},
+            {"TestID": "4.A", "source": {"by": "person"}},
+            {"TestID": "4.B", "TestResult": "Fail", "source": {"by": "person"}},
+        ],
+    }
+    a, b, c, d, e = scrt.parse(json.dumps(old)).Criteria
+    assert (a.source.by, a.source.run, a.source.person) == ("model", "r1", None)
+    assert a.review.by == scrt.Person(name="Sam") and a.review.at.year == 2026
+    assert b.source.by == "person" and b.source.person == scrt.Person()
+    assert b.review is None  # not checked
+    assert c.source.by == "rule"  # no decided_by: the spec decided
+    assert d.source is None  # a person's blank row was not performed
+    assert e.source.by == "person"
+
+
+def test_a_person_is_named_exactly_when_a_person_decided():
+    with pytest.raises(ValueError, match="source.person"):
+        scrt.Source(by="person")
+    with pytest.raises(ValueError, match="source.person"):
+        scrt.Source(by="rule", person=scrt.Person(name="Sam"))
+    with pytest.raises(ValueError):
+        scrt.Review(by=scrt.Person(name="Sam"))  # a review needs a time too
 
 
 def test_no_selection_and_placeholders_are_blank():
@@ -172,7 +239,7 @@ def test_report_becomes_61_rows_with_sources(tmp_path):
         evidence_refs=["evidence/walk.json", "evidence/shots/a.png"],
     )
     doc = scrt.from_report(_report([fail, review]), _run_dir(tmp_path), "abc")
-    assert doc.format == "pre-scrt/1" and doc.certified is False
+    assert doc.format == "pre-scrt/0.2" and doc.certified is False
     assert doc.Product.P_Notes == NOT_CERTIFIED_DISCLAIMER
     assert doc.Tester.T_eval == scrt.AGENT_EVAL and doc.Tester.T_fstnm is None
     assert doc.runs[0].report_sha256 == "abc"
@@ -186,21 +253,21 @@ def test_report_becomes_61_rows_with_sources(tmp_path):
     assert p.TesterComment == "Two fields have no visible label."
     assert c.parent == doc.Criteria.index(p)
     assert p.ImageSrc.startswith("data:image/png;base64,") and c.ImageSrc
-    assert p.source.by == "tool" and p.source.spec_version == "1.2.0"
-    assert (p.source.rows, p.source.decided_by, p.source.outcome) == (
-        ["B2"],
-        "rule",
-        "FAIL",
-    )
+    assert (p.source.by, p.source.run, p.source.person) == ("rule", "r1", None)
+    assert p.source.at is not None and c.source == p.source
+    # The spec's version is the run's, not repeated on each row.
+    [run] = doc.runs
+    assert run.run_id == "r1" and run.versions["rules_spec"]["5.A"] == "1.2.0"
+    assert run.tool == scrt.Tool(name="tobi508", version=run.versions["tobi508"])
 
     [r] = rows["4.C"]
     assert r.TestResult is None and r.needs_review
     assert r.ImageSrc  # the first screenshot among its evidence
-    assert r.source.performed and r.source.outcome == "NEEDS_REVIEW"
+    assert r.performed and r.source.by == "rule"
 
     [n] = rows["1.A"]  # not in the run
-    assert n.TestResult is None and n.needs_review and not n.source.performed
-    assert n.TesterComment.startswith(TEST_NOT_PERFORMED_NOTE)
+    assert n.TestResult is None and n.needs_review and n.source is None
+    assert n.TesterComment.startswith("This test was not performed: ")
     assert n.TestCondition and n.DisabilityImpact  # SCRT's text kept
 
 
