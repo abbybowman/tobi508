@@ -361,7 +361,10 @@ re-testing): confirm and remove, or remove the mark.
   another host is not read. One that has nothing to do with the field's
   change (usage tracking on the page's own host) also leaves the field
   for a person, even when nothing on the page changed (5.D 1.17.0,
-  #137). "The same field drawn again" is a field of the same kind and
+  #137). A results panel (a frame) that a
+  drop-down's choice loads is read as content; the recording rarely holds
+  that page, so the field is then left for a person (M16; round 1's
+  spot-the-station). "The same field drawn again" is a field of the same kind and
   name in the same frame, with the field that was left gone from the
   page; a page that only hides the old field reads as a move to another
   field. Focus lost to the page
