@@ -359,6 +359,7 @@ async def _attempt(
     a.keys = _complete_keys(f, info)
     a.shot_before = await _shot(ctx, s, f"{inst.id}-{len(inst.attempts) + 1}-before")
     dialogs0 = await _dialogs(s)
+    errors0 = _error_frames(s)
     sig0 = await reader.call(st, SIG_FN)
     v0 = info.get("value")
     keys = a.keys
@@ -394,6 +395,7 @@ async def _attempt(
                 await press(k)
 
         e = await observe(s, ctx.quiet_ms, act, f.path_key, submits=True, requests=True)
+        await _elsewhere(s, st, e, a, errors0)
         a.complete.append(e)
         now = await _read(s)
         if not _own(info, now) and not a.complete_landed:
@@ -442,6 +444,7 @@ async def _attempt(
         a.leave = await observe(
             s, ctx.quiet_ms, leave, None, submits=True, noise_ms=0, requests=True
         )
+        await _elsewhere(s, cur, a.leave, a, errors0)
         if a.complete:
             a.leave.noise = max(e.noise for e in a.complete)
         if not _mechanical(a.leave):
@@ -618,6 +621,27 @@ async def _landed_own(s: Session, f: Field5D, was: Stop, land: Stop) -> str | No
         if still is False:
             return "redrawn"
     return None
+
+
+def _error_frames(s: Session) -> int:
+    """Frames showing the browser's error page: their page was not loaded."""
+    return sum(f.url.startswith("chrome-error:") for f in s.page.frames)
+
+
+async def _elsewhere(s: Session, st: Stop, e: Effect, a: Attempt, errors0: int) -> None:
+    """A frame that loaded another page while the field stayed where it was
+    (a results panel below a drop-down) is a change of the page's content,
+    not of context: J2 reads it. When the field's own frame, or one around
+    it, left, the field cannot be reached and the effect stays a navigation."""
+    if "frame_navigation" not in e.kinds:
+        return
+    if not await s.traversal.reader.call(st, "function () { return true; }"):
+        return
+    e.kinds = ["frame_elsewhere" if k == "frame_navigation" else k for k in e.kinds]
+    a.outside_changed = True
+    if _error_frames(s) > errors0:
+        # The recording lacks the panel's page: what it shows is not known (M16).
+        e.unanswered = [*e.unanswered, "a frame's page"]
 
 
 def _mechanical(e: Effect | None) -> bool:

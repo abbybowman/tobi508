@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F41 Sightings</title></head><body>
+<h1>Sighting times</h1>
+<p><label for="city">City</label> <select id="city"><option value="">Select a city</option><option>Ageo</option><option>Akita</option></select></p>
+<p><button type="button">Print</button></p>
+<iframe id="viewer" title="Sighting times" src="f40-panel.html" width="600" height="200"></iframe>
+<p><a href="#top">Back to top</a></p>
+<script>
+document.getElementById("city").addEventListener("change", (e) => {
+  document.getElementById("viewer").src = "http://127.0.0.1:1/" + e.target.value;
+});
+</script></body></html>
