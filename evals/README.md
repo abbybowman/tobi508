@@ -849,6 +849,16 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 54, 2026-12-24: 5.A 1.20.0 a drop-down's own arrow, every 5.A packet (#137)
+
+Before: J1's rubric counted a picture drawn inside the field "whatever it shows", so one of three fresh Sonnet agents called the arrow of an unlabelled drop-down (f75, a background picture) graphic, citing that sentence: a wrong PASS. 1.20.0 adds "An arrow, triangle or caret that shows a drop-down opens is part of the control, not a picture that labels it".
+
+`prepare 5.A`: 29 cases ask. One fresh Sonnet agent answered all 29; four more each answered the seven picture and drop-down cases (f62, f63, f64, f68, f69, f75, f76). Packets only. Results: `judging/gate-2026-12-24-137/judge-eval-54/`.
+- **28 of 29 match, no wrong PASS.** The other is f73, two frames with one address: the agent answered not_labeled for the second frame's field (FAIL), which is right; the scripted expectation gave both fields one answer. The expectation is corrected.
+- **f75's arrow: not_labeled 5 of 5. f76's globe beside an arrow: graphic 5 of 5.** The magnifiers (f62, f63) and f64's coffee cup stayed graphic, f68 not_labeled, f69 unsure, each 5 of 5.
+- Four of the five said "whatever it shows" and the arrow sentence pull against each other until the second is read as the exception; no answer changed.
+- **Server judge: not run.**
+
 ## Run 53, 2026-11-29: 5.A 1.19.0 and 5.B 1.17.0, every 5.A and 5.B packet (#137, after merging main)
 
 `prepare 5.A,5.B` on the merged code: 65 cases ask (the new f68 to f72 included). Two fresh Sonnet agents, about half the packets each, packets only; leak grep clean. Results: `judging/gate-2026-11-29-137/judge-eval-53/`.

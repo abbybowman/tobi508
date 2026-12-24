@@ -172,9 +172,9 @@ EXPECTED: dict[str, dict] = {
     # first's label (it was: 5.A PASS).
     "f73-two-frames-one-address": {
         "5.A": {
-            "outcome": "NEEDS_REVIEW",
-            "rows": ["M4", "M6"],
-            "answers": labeled("Mission name"),
+            "outcome": "FAIL",
+            "rows": ["M4", "M5"],
+            "answers": labeled("Mission name") | {"c2-J1": {"choice": "not_labeled"}},
         },
         "5.B": {"outcome": "PASS"},  # the judge eval reads it
         "5.C": {"outcome": "FAIL", "rows": ["M3", "M3"]},

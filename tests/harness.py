@@ -206,7 +206,9 @@ async def run_tests(
             break
         sent = []
         for q in qs:
-            f = (answers.get(q.test_id.value) or {}).get(
+            by_id = answers.get(q.test_id.value) or {}
+            # "c2-J1" answers one item's question, "J1" every other's.
+            f = by_id.get(q.question_id.split("-", 1)[-1]) or by_id.get(
                 q.question_id.rsplit("-", 1)[-1]
             )
             assert f is not None, f"{url}: no scripted answer for {q.question_id}"
