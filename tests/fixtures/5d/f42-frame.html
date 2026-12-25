@@ -1,4 +1,4 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Office finder</title></head><body>
 <p><label for="state">State</label> <select id="state"><option value="">Choose</option><option>Maryland</option><option>Virginia</option></select></p>
-<script>document.getElementById("state").addEventListener("change", (e) => { location.href = "f40-panel.html?city=" + e.target.value; });</script>
+<script>document.getElementById("state").addEventListener("change", (e) => { location.href = ["f42-frame.html", "f40-panel.html?office=maryland", "f40-panel.html?office=virginia"][e.target.selectedIndex]; });</script>
 </body></html>

@@ -8,25 +8,27 @@ prompt `round1-v1`, round 3's 10 frozen pages. A and B ran as 5 groups of 2 page
 
 ## Accuracy per TT test (A and C), against round 3's keys
 
+Every row, the blind run's too, counts the tester's key corrections made up to 2026-11-29 and none made later. Round 3's own blind score is in `../round3/score.md`.
+
 | Run | Cells | Agree | Unsafe (PASS/DNA, key Fail) | FAIL/DNA, key Pass | Other | Left for a person |
 | --- | --- | --- | --- | --- | --- | --- |
-| round 3 blind (reference) | 220 | 122 | 2 | 25 | 0 | 71 |
-| A run 1 | 220 | 139 | 0 | 4 | 0 | 77 |
-| A run 2 | 220 | 138 | 0 | 5 | 0 | 77 |
-| A run 3 | 220 | 139 | 0 | 4 | 0 | 77 |
-| C run 1 | 220 | 123 | 0 | 8 | 0 | 89 |
-| C run 2 | 220 | 122 | 0 | 7 | 0 | 91 |
-| C run 3 | 220 | 122 | 0 | 8 | 0 | 90 |
-| A, 3 runs | 660 | 416 | 0 | 13 | 0 | 231 |
-| C, 3 runs | 660 | 367 | 0 | 23 | 0 | 270 |
+| round 3 blind (reference) | 220 | 119 | 2 | 28 | 0 | 71 |
+| A run 1 | 220 | 136 | 0 | 7 | 0 | 77 |
+| A run 2 | 220 | 135 | 0 | 8 | 0 | 77 |
+| A run 3 | 220 | 136 | 0 | 7 | 0 | 77 |
+| C run 1 | 220 | 120 | 0 | 11 | 0 | 89 |
+| C run 2 | 220 | 119 | 0 | 10 | 0 | 91 |
+| C run 3 | 220 | 119 | 0 | 11 | 0 | 90 |
+| A, 3 runs | 660 | 407 | 0 | 22 | 0 | 231 |
+| C, 3 runs | 660 | 358 | 0 | 32 | 0 | 270 |
 
 ### Rule-decided and answer-decided cells apart (3 runs together)
 
 | Who | Decided by | Cells | Agree | Unsafe (PASS/DNA, key Fail) | FAIL/DNA, key Pass | Other | Left for a person |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | rules | 493 | 310 | 0 | 12 | 0 | 171 |
+| A | rules | 493 | 301 | 0 | 21 | 0 | 171 |
 | A | the agent's answers | 167 | 106 | 0 | 1 | 0 | 60 |
-| C | rules | 485 | 282 | 0 | 12 | 0 | 191 |
+| C | rules | 485 | 273 | 0 | 21 | 0 | 191 |
 | C | the server judge's answers | 175 | 85 | 0 | 11 | 0 | 79 |
 
 ### Per TT test (3 runs together)
@@ -44,10 +46,10 @@ prompt `round1-v1`, round 3's 10 frozen pages. A and B ran as 5 groups of 2 page
 | 4.D | 9/0/0/0/21 | 9/0/0/0/21 |
 | 4.E | 21/0/0/0/9 | 21/0/0/0/9 |
 | 4.F | 12/0/0/0/18 | 10/0/5/0/15 |
-| 5.A | 15/0/6/0/9 | 9/0/6/0/15 |
-| 5.B | 21/0/6/0/3 | 9/0/6/0/15 |
+| 5.A | 12/0/9/0/9 | 6/0/9/0/15 |
+| 5.B | 18/0/9/0/3 | 6/0/9/0/15 |
 | 5.C | 28/0/0/0/2 | 21/0/3/0/6 |
-| 5.D | 6/0/1/0/23 | 6/0/3/0/21 |
+| 5.D | 3/0/4/0/23 | 3/0/6/0/21 |
 | 5.F | 18/0/0/0/12 | 18/0/0/0/12 |
 | 5.G | 18/0/0/0/12 | 18/0/0/0/12 |
 | 5.H | 27/0/0/0/3 | 27/0/0/0/3 |

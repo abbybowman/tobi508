@@ -6,6 +6,6 @@
 <p><a href="#top">Back to top</a></p>
 <script>
 document.getElementById("city").addEventListener("change", (e) => {
-  document.getElementById("viewer").src = "http://127.0.0.1:1/" + e.target.value;
+  document.getElementById("viewer").src = ["f40-panel.html", "http://127.0.0.1:1/ageo", "http://127.0.0.1:1/akita"][e.target.selectedIndex];
 });
 </script></body></html>

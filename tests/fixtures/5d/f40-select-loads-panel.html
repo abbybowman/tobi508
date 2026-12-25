@@ -6,6 +6,10 @@
 <p><a href="#top">Back to top</a></p>
 <script>
 document.getElementById("city").addEventListener("change", (e) => {
-  document.getElementById("viewer").src = "data:text/html,<title>Times</title><p>" + e.target.value + ": 6:12 PM, 7:49 PM</p>";
+  document.getElementById("viewer").src = [
+    "f40-panel.html",
+    "data:text/html,<title>Times</title><p>Ageo: 6:12 PM, 7:49 PM</p>",
+    "data:text/html,<title>Times</title><p>Akita: 6:15 PM, 7:52 PM</p>",
+  ][e.target.selectedIndex];
 });
 </script></body></html>

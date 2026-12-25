@@ -55,17 +55,17 @@
   "reference_round3_blind": {
    "all": {
     "cells": 220,
-    "agree": 122,
+    "agree": 119,
     "unsafe": 2,
-    "fail_where_key_passes": 25,
+    "fail_where_key_passes": 28,
     "other": 0,
     "left_for_a_person": 71
    },
    "rule_decided": {
     "cells": 168,
-    "agree": 95,
+    "agree": 92,
     "unsafe": 2,
-    "fail_where_key_passes": 16,
+    "fail_where_key_passes": 19,
     "other": 0,
     "left_for_a_person": 55
    },
@@ -82,17 +82,17 @@
    "run1": {
     "all": {
      "cells": 220,
-     "agree": 139,
+     "agree": 136,
      "unsafe": 0,
-     "fail_where_key_passes": 4,
+     "fail_where_key_passes": 7,
      "other": 0,
      "left_for_a_person": 77
     },
     "rule_decided": {
      "cells": 163,
-     "agree": 104,
+     "agree": 101,
      "unsafe": 0,
-     "fail_where_key_passes": 4,
+     "fail_where_key_passes": 7,
      "other": 0,
      "left_for_a_person": 55
     },
@@ -108,17 +108,17 @@
    "run2": {
     "all": {
      "cells": 220,
-     "agree": 138,
+     "agree": 135,
      "unsafe": 0,
-     "fail_where_key_passes": 5,
+     "fail_where_key_passes": 8,
      "other": 0,
      "left_for_a_person": 77
     },
     "rule_decided": {
      "cells": 167,
-     "agree": 102,
+     "agree": 99,
      "unsafe": 0,
-     "fail_where_key_passes": 4,
+     "fail_where_key_passes": 7,
      "other": 0,
      "left_for_a_person": 61
     },
@@ -134,17 +134,17 @@
    "run3": {
     "all": {
      "cells": 220,
-     "agree": 139,
+     "agree": 136,
      "unsafe": 0,
-     "fail_where_key_passes": 4,
+     "fail_where_key_passes": 7,
      "other": 0,
      "left_for_a_person": 77
     },
     "rule_decided": {
      "cells": 163,
-     "agree": 104,
+     "agree": 101,
      "unsafe": 0,
-     "fail_where_key_passes": 4,
+     "fail_where_key_passes": 7,
      "other": 0,
      "left_for_a_person": 55
     },
@@ -162,17 +162,17 @@
    "run1": {
     "all": {
      "cells": 220,
-     "agree": 123,
+     "agree": 120,
      "unsafe": 0,
-     "fail_where_key_passes": 8,
+     "fail_where_key_passes": 11,
      "other": 0,
      "left_for_a_person": 89
     },
     "rule_decided": {
      "cells": 161,
-     "agree": 94,
+     "agree": 91,
      "unsafe": 0,
-     "fail_where_key_passes": 4,
+     "fail_where_key_passes": 7,
      "other": 0,
      "left_for_a_person": 63
     },
@@ -188,17 +188,17 @@
    "run2": {
     "all": {
      "cells": 220,
-     "agree": 122,
+     "agree": 119,
      "unsafe": 0,
-     "fail_where_key_passes": 7,
+     "fail_where_key_passes": 10,
      "other": 0,
      "left_for_a_person": 91
     },
     "rule_decided": {
      "cells": 162,
-     "agree": 94,
+     "agree": 91,
      "unsafe": 0,
-     "fail_where_key_passes": 4,
+     "fail_where_key_passes": 7,
      "other": 0,
      "left_for_a_person": 64
     },
@@ -214,17 +214,17 @@
    "run3": {
     "all": {
      "cells": 220,
-     "agree": 122,
+     "agree": 119,
      "unsafe": 0,
-     "fail_where_key_passes": 8,
+     "fail_where_key_passes": 11,
      "other": 0,
      "left_for_a_person": 90
     },
     "rule_decided": {
      "cells": 162,
-     "agree": 94,
+     "agree": 91,
      "unsafe": 0,
-     "fail_where_key_passes": 4,
+     "fail_where_key_passes": 7,
      "other": 0,
      "left_for_a_person": 64
     },
@@ -241,17 +241,17 @@
   "a_3_runs": {
    "all": {
     "cells": 660,
-    "agree": 416,
+    "agree": 407,
     "unsafe": 0,
-    "fail_where_key_passes": 13,
+    "fail_where_key_passes": 22,
     "other": 0,
     "left_for_a_person": 231
    },
    "rule_decided": {
     "cells": 493,
-    "agree": 310,
+    "agree": 301,
     "unsafe": 0,
-    "fail_where_key_passes": 12,
+    "fail_where_key_passes": 21,
     "other": 0,
     "left_for_a_person": 171
    },
@@ -267,17 +267,17 @@
   "c_3_runs": {
    "all": {
     "cells": 660,
-    "agree": 367,
+    "agree": 358,
     "unsafe": 0,
-    "fail_where_key_passes": 23,
+    "fail_where_key_passes": 32,
     "other": 0,
     "left_for_a_person": 270
    },
    "rule_decided": {
     "cells": 485,
-    "agree": 282,
+    "agree": 273,
     "unsafe": 0,
-    "fail_where_key_passes": 12,
+    "fail_where_key_passes": 21,
     "other": 0,
     "left_for_a_person": 191
    },
@@ -668,33 +668,33 @@
    "5.A": {
     "run1": {
      "cells": 10,
-     "agree": 5,
+     "agree": 4,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 3
     },
     "run2": {
      "cells": 10,
-     "agree": 5,
+     "agree": 4,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 3
     },
     "run3": {
      "cells": 10,
-     "agree": 5,
+     "agree": 4,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 3
     },
     "all_runs": {
      "cells": 30,
-     "agree": 15,
+     "agree": 12,
      "unsafe": 0,
-     "fail_where_key_passes": 6,
+     "fail_where_key_passes": 9,
      "other": 0,
      "left_for_a_person": 9
     }
@@ -702,33 +702,33 @@
    "5.B": {
     "run1": {
      "cells": 10,
-     "agree": 7,
+     "agree": 6,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 1
     },
     "run2": {
      "cells": 10,
-     "agree": 7,
+     "agree": 6,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 1
     },
     "run3": {
      "cells": 10,
-     "agree": 7,
+     "agree": 6,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 1
     },
     "all_runs": {
      "cells": 30,
-     "agree": 21,
+     "agree": 18,
      "unsafe": 0,
-     "fail_where_key_passes": 6,
+     "fail_where_key_passes": 9,
      "other": 0,
      "left_for_a_person": 3
     }
@@ -770,33 +770,33 @@
    "5.D": {
     "run1": {
      "cells": 10,
-     "agree": 2,
+     "agree": 1,
      "unsafe": 0,
-     "fail_where_key_passes": 0,
+     "fail_where_key_passes": 1,
      "other": 0,
      "left_for_a_person": 8
     },
     "run2": {
      "cells": 10,
-     "agree": 2,
+     "agree": 1,
      "unsafe": 0,
-     "fail_where_key_passes": 1,
+     "fail_where_key_passes": 2,
      "other": 0,
      "left_for_a_person": 7
     },
     "run3": {
      "cells": 10,
-     "agree": 2,
+     "agree": 1,
      "unsafe": 0,
-     "fail_where_key_passes": 0,
+     "fail_where_key_passes": 1,
      "other": 0,
      "left_for_a_person": 8
     },
     "all_runs": {
      "cells": 30,
-     "agree": 6,
+     "agree": 3,
      "unsafe": 0,
-     "fail_where_key_passes": 1,
+     "fail_where_key_passes": 4,
      "other": 0,
      "left_for_a_person": 23
     }
@@ -1418,33 +1418,33 @@
    "5.A": {
     "run1": {
      "cells": 10,
-     "agree": 3,
+     "agree": 2,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 5
     },
     "run2": {
      "cells": 10,
-     "agree": 3,
+     "agree": 2,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 5
     },
     "run3": {
      "cells": 10,
-     "agree": 3,
+     "agree": 2,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 5
     },
     "all_runs": {
      "cells": 30,
-     "agree": 9,
+     "agree": 6,
      "unsafe": 0,
-     "fail_where_key_passes": 6,
+     "fail_where_key_passes": 9,
      "other": 0,
      "left_for_a_person": 15
     }
@@ -1452,33 +1452,33 @@
    "5.B": {
     "run1": {
      "cells": 10,
-     "agree": 3,
+     "agree": 2,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 5
     },
     "run2": {
      "cells": 10,
-     "agree": 3,
+     "agree": 2,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 5
     },
     "run3": {
      "cells": 10,
-     "agree": 3,
+     "agree": 2,
      "unsafe": 0,
-     "fail_where_key_passes": 2,
+     "fail_where_key_passes": 3,
      "other": 0,
      "left_for_a_person": 5
     },
     "all_runs": {
      "cells": 30,
-     "agree": 9,
+     "agree": 6,
      "unsafe": 0,
-     "fail_where_key_passes": 6,
+     "fail_where_key_passes": 9,
      "other": 0,
      "left_for_a_person": 15
     }
@@ -1520,33 +1520,33 @@
    "5.D": {
     "run1": {
      "cells": 10,
-     "agree": 2,
+     "agree": 1,
      "unsafe": 0,
-     "fail_where_key_passes": 1,
+     "fail_where_key_passes": 2,
      "other": 0,
      "left_for_a_person": 7
     },
     "run2": {
      "cells": 10,
-     "agree": 2,
+     "agree": 1,
      "unsafe": 0,
-     "fail_where_key_passes": 1,
+     "fail_where_key_passes": 2,
      "other": 0,
      "left_for_a_person": 7
     },
     "run3": {
      "cells": 10,
-     "agree": 2,
+     "agree": 1,
      "unsafe": 0,
-     "fail_where_key_passes": 1,
+     "fail_where_key_passes": 2,
      "other": 0,
      "left_for_a_person": 7
     },
     "all_runs": {
      "cells": 30,
-     "agree": 6,
+     "agree": 3,
      "unsafe": 0,
-     "fail_where_key_passes": 3,
+     "fail_where_key_passes": 6,
      "other": 0,
      "left_for_a_person": 21
     }
@@ -6734,7 +6734,7 @@
      "test": "5.A",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -6742,7 +6742,7 @@
      "test": "5.B",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -6758,7 +6758,7 @@
      "test": "5.D",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -8496,7 +8496,7 @@
      "test": "5.A",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -8504,7 +8504,7 @@
      "test": "5.B",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -8520,7 +8520,7 @@
      "test": "5.D",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -10258,7 +10258,7 @@
      "test": "5.A",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -10266,7 +10266,7 @@
      "test": "5.B",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -10282,7 +10282,7 @@
      "test": "5.D",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -12022,7 +12022,7 @@
      "test": "5.A",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -12030,7 +12030,7 @@
      "test": "5.B",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -12046,7 +12046,7 @@
      "test": "5.D",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -13784,7 +13784,7 @@
      "test": "5.A",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -13792,7 +13792,7 @@
      "test": "5.B",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -13808,7 +13808,7 @@
      "test": "5.D",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -15546,7 +15546,7 @@
      "test": "5.A",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -15554,7 +15554,7 @@
      "test": "5.B",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
@@ -15570,7 +15570,7 @@
      "test": "5.D",
      "key": "Pass",
      "tool": "Does Not Apply",
-     "verdict": "agree",
+     "verdict": "other",
      "judge_decided": false
     },
     {
