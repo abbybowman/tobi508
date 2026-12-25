@@ -1250,6 +1250,9 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
       r.needsReview = c.needs_review === true || r.result === "";
       var sr = old ? fromOld(c, r) : { source: c.source, review: c.review };
       r.source = isObj(sr.source) ? sr.source : null;
+      if (r.result !== "" && !r.source) {
+        throw new Error("This is not a valid pre-SCRT file: Criteria row " + (i + 1) + " has a result but no source (who decided it).");
+      }
       r.performed = r.source !== null;
       r.review = isObj(sr.review) && isObj(sr.review.by) ? sr.review : null;
       var p = c.parent;

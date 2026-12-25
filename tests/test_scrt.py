@@ -17,10 +17,14 @@ from tobi508.compare import Change, change, compare, summary
 from tobi508.config import REPO_ROOT
 from tobi508.models import (
     NOT_CERTIFIED_DISCLAIMER,
+    Answer,
+    ChoiceAnswer,
     DecidedBy,
     Finding,
     Instance,
+    OpenQuestion,
     Outcome,
+    RecordedAnswer,
     Report,
     TestId,
     Versions,
@@ -269,6 +273,64 @@ def test_report_becomes_61_rows_with_sources(tmp_path):
     assert n.TestResult is None and n.needs_review and n.source is None
     assert n.TesterComment.startswith("This test was not performed: ")
     assert n.TestCondition and n.DisabilityImpact  # SCRT's text kept
+
+
+def test_a_test_with_a_models_answer_says_model(tmp_path):
+    # The check always says "rule" (a spec row sets the outcome); the file must
+    # still say that a model's answer was used.
+    def finding(test_id):
+        return Finding(
+            test_id=test_id,
+            test_name="x",
+            outcome=Outcome.PASS,
+            summary="s",
+            decided_by=DecidedBy.RULE,
+        )
+
+    def answered(who, qid="5.A-1"):
+        q = OpenQuestion(
+            question_id=qid,
+            test_id=TestId.T5A,
+            kind="choice",
+            choices=["yes", "no"],
+            instance="i1",
+            question="q",
+            rubric="r",
+            input={},
+        )
+        a = Answer(
+            question_id=qid,
+            choice=ChoiceAnswer(choice="yes"),
+            rationale="r",
+            decided_by=who,
+        )
+        t = datetime(2026, 11, 2, tzinfo=timezone.utc)
+        return RecordedAnswer(question=q, answer=a, recorded_at=t)
+
+    def by(*answers):
+        report = _report([finding(TestId.T5A), finding(TestId.T4C)])
+        report.answers = list(answers)
+        rows = scrt.from_report(report, tmp_path).results()
+        assert rows["4.C"][0].source.by == "rule"  # no answers of its own
+        return rows["5.A"][0].source
+
+    model, human = DecidedBy.MODEL, DecidedBy.HUMAN
+    assert by().by == "rule"
+    assert by(answered(model)).by == "model"
+    # A person's answer replaces a model's to the same question, not to others.
+    person = by(answered(model), answered(human))
+    assert person.by == "person" and person.person == scrt.Person()
+    assert by(answered(human), answered(model, "5.A-2")).by == "model"
+
+
+@pytest.mark.parametrize("result", ["Pass", "Fail", "Does Not Apply", "Not Tested"])
+def test_a_result_without_a_source_is_refused(result):
+    row = {"TestID": "4.C", "TestResult": result}
+    doc = {"format": "pre-scrt/0.2", "Criteria": [row]}
+    with pytest.raises(NotAReport, match="4.C has a result but no source"):
+        scrt.parse(json.dumps(doc))
+    row["TestResult"] = None  # blank: not performed
+    assert not scrt.parse(json.dumps(doc)).Criteria[0].performed
 
 
 def test_fail_rows_are_only_its_failing_places(tmp_path):

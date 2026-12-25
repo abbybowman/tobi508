@@ -257,3 +257,15 @@ async def test_viewer_converts_a_file_tagged_before_0_2():
         assert f"{not_done}This test was not performed" in counts.replace("\n", "")
         await browser.close()
     assert errors == []
+
+
+async def test_viewer_refuses_a_result_without_a_source(tmp_path):
+    bad = tmp_path / "bad.json"
+    row = {"TestID": "4.C", "TestResult": "Pass"}
+    bad.write_text(json.dumps({"format": scrt.FORMAT, "Criteria": [row]}))
+    async with async_playwright() as pw:
+        browser, page, _, _ = await _open(pw)
+        await page.set_input_files("#primary-file", str(bad))
+        await page.get_by_text("has a result but no source").wait_for()
+        assert await page.locator("#results").count() == 0
+        await browser.close()

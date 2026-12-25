@@ -32,14 +32,16 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from tobi508 import catalog
 from tobi508.config import REPO_ROOT
+from tobi508.judgment import current_answer
 from tobi508.models import (
     NOT_CERTIFIED_DISCLAIMER,
     TEST_NOT_PERFORMED_NOTE,
     DecidedBy,
+    Finding,
     Outcome,
     Report,
 )
@@ -131,8 +133,9 @@ class Source(BaseModel):
     """Who decided a row's result. A row with no source was not performed."""
 
     by: Literal["rule", "model", "person"] = Field(
-        description="rule: deterministic code (a rules spec, axe-core); "
-        "model: an LLM (TOBI's judge or the calling agent); person: a person."
+        description="rule: deterministic code alone (a rules spec, axe-core); "
+        "model: an LLM's answers were used (TOBI's judge's or the calling "
+        "agent's); person: a person."
     )
     run: str | None = Field(default=None, description="A run_id in the file's runs.")
     person: Person | None = Field(default=None, description="Set when by is person.")
@@ -176,6 +179,14 @@ class Row(BaseModel):
     )
     source: Source | None = Field(default=None, description="None: not performed.")
     review: Review | None = None
+
+    @model_validator(mode="after")
+    def _result_has_source(self) -> Row:
+        if self.TestResult is not None and self.source is None:
+            raise ValueError(
+                f"{self.TestID} has a result but no source: say who decided it"
+            )
+        return self
 
     @property
     def performed(self) -> bool:
@@ -392,7 +403,14 @@ def parse(text: str) -> PreScrt:
             raise NotAReport(
                 f"Not a pre-SCRT file (format {str(data.get('format'))[:40]!r})"
             )
-        doc = PreScrt.model_validate(data)
+        try:
+            doc = PreScrt.model_validate(data)
+        except ValidationError as exc:
+            e = exc.errors(include_url=False, include_input=False)[0]
+            where = ".".join(str(x) for x in e["loc"])
+            raise NotAReport(
+                f"Not a valid pre-SCRT file: {where}: {e['msg']}"
+            ) from None
         for r in doc.Criteria:
             r.TestID = normalize_id(r.TestID)
         return doc
@@ -455,6 +473,23 @@ def _not_run_reason(test_id: str, report: Report) -> str:
     return "it was not selected for this run."
 
 
+def _decided_by(f: Finding, report: Report) -> DecidedBy:
+    """Who decided a finding, for its row. A spec row always sets the outcome
+    (principle 2), so a finding says "rule" even when the spec used answers to
+    open questions; the row says so: a model if any answer in force is a
+    model's, else a person if any is a person's."""
+    ids = {
+        r.question.question_id
+        for r in report.answers
+        if r.question.test_id == f.test_id
+    }
+    by = {a.decided_by for i in ids if (a := current_answer(report, i))}
+    for who in (DecidedBy.MODEL, DecidedBy.HUMAN):
+        if who in by:
+            return who
+    return f.decided_by or DecidedBy.RULE
+
+
 def from_report(
     report: Report, run_dir: Path, report_sha256: str | None = None
 ) -> PreScrt:
@@ -491,11 +526,12 @@ def from_report(
         # Checked in part counts as performed (Abby, 2026-11-23); only a test
         # with nothing checked is not, and has no source.
         performed = f.note != TEST_NOT_PERFORMED_NOTE or bool(f.partly_checked)
+        who = _decided_by(f, report)
         source = (
             Source(
-                by=_BY[(f.decided_by or DecidedBy.RULE).value],
+                by=_BY[who.value],
                 run=report.run_id,
-                person=Person() if f.decided_by is DecidedBy.HUMAN else None,
+                person=Person() if who is DecidedBy.HUMAN else None,
                 at=finished,
             )
             if performed
