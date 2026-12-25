@@ -321,7 +321,7 @@ re-testing): confirm and remove, or remove the mark.
 ## 5.A to 5.H: forms
 
 - **5.A to 5.C:** how often nearby text sends a field to J1 is not
-  measured on real pages 5.C's J1 counts a control's own content (a
+  measured on real pages. 5.C's J1 counts a control's own content (a
   card button's date or time zone) as content, not a cue (5.C 1.18.0,
   #137 step 35c); a name that leaves out content that is also the only
   cue (a date shown inside a date picker's own button) is then complete.
@@ -330,10 +330,8 @@ re-testing): confirm and remove, or remove the mark.
   judged by that picture, one whose only cue is its own button's words
   by those words. A field 5.A could not decide makes 5.B NEEDS REVIEW
   when no other field is judged (A2u, 1.10.0); beside other judged
-  fields it is not counted, so a PASS there is "in what 5.B judged". Not
-  done: opening the panel a magnifier opens, and a magnifier as a label
-  (step 29, [#137](https://github.com/abbybowman/tobi508/issues/137)). On a page with no `<form>`, controls are grouped by the
-  page's header, navigation regions and footer (step 35a, [#134](https://github.com/abbybowman/tobi508/issues/134)); in the
+  fields it is not counted, so a PASS there is "in what 5.B judged". On a
+  page with no `<form>`, controls are grouped by the page's header, navigation regions and footer (step 35a, [#134](https://github.com/abbybowman/tobi508/issues/134)); in the
   rest of the page every control is still one group, so a button there
   joins every field there. A dropdown made of a menu button (SDE home's
   "All" category, which the key judges) is never an item. The judge
@@ -360,9 +358,16 @@ re-testing): confirm and remove, or remove the mark.
   person (M16, 5.D 1.15.0, #137 step 35b): the replay cannot show what
   the answer would have done, so round 3's blog filters are NEEDS
   REVIEW, not PASS. Only same-host fetch and XHR requests count; one to
-  another host is not read. "The same field drawn again" is a field of
-  the same kind and name in the same frame, so focus moved to another
-  field with the same name reads as no move. Focus lost to the page
+  another host is not read. One that has nothing to do with the field's
+  change (usage tracking on the page's own host) also leaves the field
+  for a person, even when nothing on the page changed (5.D 1.17.0,
+  #137). A results panel (a frame) that a
+  drop-down's choice loads is read as content; the recording rarely holds
+  that page, so the field is then left for a person (M16; round 1's
+  spot-the-station). "The same field drawn again" is a field of the same kind and
+  name in the same frame, with the field that was left gone from the
+  page; a page that only hides the old field reads as a move to another
+  field. Focus lost to the page
   after a redraw is left for a person when J2 says content only (M17;
   round 2's SVS filters). `FIELD_MAX` (40) and
   `FIELD_SECONDS` (1.1 s) are not calibrated on real pages. Fields
@@ -408,9 +413,10 @@ re-testing): confirm and remove, or remove the mark.
   picture beside the field but outside its box is read as a nearby
   picture, as before. A button that opens one field is not counted as its
   label (no page has needed it yet; Abby, 2026-11-29).
-- **5.F to 5.H:** a form that is only a button (M-02). **⚑ Check:** the
-  review marks M-02 fixed in part B (guard CN holds it at NEEDS
-  REVIEW), so this may now only be "not tested", not "not seen".
+- **5.F and 5.G:** a form that is only a button is DOES NOT APPLY: it has
+  no field to fill in wrong (checked 2026-12-23, #137). 5.H reads such a
+  form and leaves one with a consequence word ("Delete my account") to J1
+  (M-02, fixture `delete-button-form`).
 - **5.H** reads hidden forms for applicability only (5.H 1.9.0): one
   that J1 finds consequential and multi-step stays NEEDS REVIEW (it is
   never submitted); a hidden field inside a frame is not read. Since

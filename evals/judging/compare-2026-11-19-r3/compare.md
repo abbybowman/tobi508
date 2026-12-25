@@ -8,6 +8,8 @@ prompt `round1-v1`, round 3's 10 frozen pages. A and B ran as 5 groups of 2 page
 
 ## Accuracy per TT test (A and C), against round 3's keys
 
+Every row, the blind run's too, counts the tester's key corrections made up to 2026-11-29 and none made later. Round 3's own blind score is in `../round3/score.md`.
+
 | Run | Cells | Agree | Unsafe (PASS/DNA, key Fail) | FAIL/DNA, key Pass | Other | Left for a person |
 | --- | --- | --- | --- | --- | --- | --- |
 | round 3 blind (reference) | 220 | 119 | 2 | 28 | 0 | 71 |

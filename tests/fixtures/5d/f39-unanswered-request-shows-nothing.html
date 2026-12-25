@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F39 Offices</title></head><body>
+<h1>Find an office</h1>
+<form onsubmit="return false">
+<p><label for="state">State</label> <select id="state"><option value="">Choose</option><option value="md">Maryland</option><option value="va">Virginia</option></select></p>
+<p><label for="note">Note</label> <input id="note" type="text"></p>
+</form>
+<p><a href="#top">Back to top</a></p>
+<script>
+// Choosing a state asks the server for that state's page and goes there. When
+// the request fails, nothing is shown.
+document.getElementById("state").addEventListener("change", (e) => {
+  fetch("/office-api/page?state=" + e.target.value)
+    .then((r) => r.json())
+    .then((d) => { location.href = d.url; })
+    .catch(() => {});
+});
+</script></body></html>

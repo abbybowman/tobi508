@@ -46,7 +46,7 @@ _s.loader.exec_module(m9c)
 g16, g0 = m9c.g16, m9c.g16.g0
 
 from evals.agent import score as ascore  # noqa: E402
-from evals.scoring import decided_tests  # noqa: E402
+from evals.scoring import adjudications, decided_tests  # noqa: E402
 from tobi508 import scrt  # noqa: E402
 from tobi508.models import Report  # noqa: E402
 
@@ -102,11 +102,29 @@ def c_run_dirs(n: int) -> list[Path]:
 # ── Cells (one per page and TT test), as 9c scores them ─────────────────────
 
 
+# This comparison is a dated result: it counts the tester's key corrections
+# made up to this date (the last is 5.G on the contact page) and no later one.
+CORRECTIONS_UNTIL = "2026-11-29"
+
+
+def dated_corrections(round_dir: Path) -> dict:
+    """`evals.scoring.adjudications`, without corrections made later."""
+    d = json.loads((Path(round_dir) / "adjudications.json").read_text("utf-8"))
+    d["pages"] = {
+        page: {t: v for t, v in tests.items() if v["date"] <= CORRECTIONS_UNTIL}
+        for page, tests in d["pages"].items()
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "adjudications.json").write_text(json.dumps(d), encoding="utf-8")
+        return adjudications(tmp)
+
+
 def cells(run_dirs: list[Path], merged=None, who: str = "server") -> list[dict]:
     """9c's `side` rows. `who`: "server" counts the server judge's answers as
     the cell's decider (C); "any" counts the calling agent's too (A)."""
-    old = g0.decided_tests
+    old, old_adj = g0.decided_tests, g0.adjudications
     g0.decided_tests = lambda rep: decided_tests(rep, who)
+    g0.adjudications = dated_corrections
     try:
         return [
             r
@@ -114,7 +132,7 @@ def cells(run_dirs: list[Path], merged=None, who: str = "server") -> list[dict]:
             if r["verdict"] != "not_scored"
         ]
     finally:
-        g0.decided_tests = old
+        g0.decided_tests, g0.adjudications = old, old_adj
 
 
 def tool_side(
@@ -1007,6 +1025,8 @@ def markdown(o: dict) -> str:
     ap = o["accuracy_per_tt"]
     L += [
         "## Accuracy per TT test (A and C), against round 3's keys",
+        "",
+        f"Every row, the blind run's too, counts the tester's key corrections made up to {CORRECTIONS_UNTIL} and none made later. Round 3's own blind score is in `../round3/score.md`.",
         "",
         *_md_table(
             ["Run", *ACC_HEAD],

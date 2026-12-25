@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F38 Order</title></head><body>
+<h1>Your order</h1>
+<form onsubmit="return false">
+<p>Notebook <input id="q1" type="text" aria-label="Quantity"></p>
+<p>Folder <input id="q2" type="text" aria-label="Quantity"></p>
+<p><button type="submit">Update</button></p>
+</form>
+<script>
+// Leaving the second box puts focus back in the first one, which has the same name.
+const q1 = document.getElementById("q1"), q2 = document.getElementById("q2");
+q2.addEventListener("blur", () => { if (q2.value) setTimeout(() => q1.focus(), 0); });
+</script></body></html>

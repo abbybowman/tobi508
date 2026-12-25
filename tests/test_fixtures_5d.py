@@ -183,6 +183,34 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M11", "M11"],
         "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
     },
+    # Leaving the second box puts focus in the first, another box with the
+    # same name: the box that was left is still there, so focus moved.
+    "f38-leaving-jumps-to-same-name": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
+    # Choosing a state asks the site where to go; the copy has no answer and
+    # nothing shows.
+    "f39-unanswered-request-shows-nothing": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M16"],
+    },
+    # A drop-down that shows its choice's page in a panel (a frame) below it:
+    # the field and focus stay, so the change is content. Round 1's p01.
+    "f40-select-loads-panel": {
+        "outcome": "PASS",
+        "rows": ["M11"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    # The same, and the copy lacks the panel's page.
+    "f41-select-loads-missing-panel": {"outcome": "NEEDS_REVIEW", "rows": ["M16"]},
+    # A drop-down that takes its own frame to another page, field and all.
+    "f42-select-in-frame-leaves": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
     # The filters and the feed drawn again replace the element Tab went to:
     # focus falls to the page, which is not focus moved to another control
     # (M17, a person looks). Round 2's SVS home. Leaving the last box goes to
@@ -204,7 +232,7 @@ EXPECTED: dict[str, dict] = {
     # the page's own (a poll can read the field), so today's rows: FAIL.
     "f37-poll-moves-focus": {"outcome": "FAIL", "rows": ["M9"], "answers": NOT_TOLD},
 }
-HELPERS = {"f01-other", "f09-frame", "f20-frame"}
+HELPERS = {"f01-other", "f09-frame", "f20-frame", "f40-panel", "f42-frame"}
 # Pages a pop-up opens on by itself on a timer (#167): tested only with the
 # fill held so the timer fires during it (HELD, below).
 TIMED = {"f34-timed-popup-search", "f35-timed-popup-field-moves-focus"}

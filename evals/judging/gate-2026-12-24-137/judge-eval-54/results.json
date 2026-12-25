@@ -1,0 +1,815 @@
+{
+ "5.A-baseline-TC10.A-1-fail-1": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "First Name:",
+     "reasons": "'First Name:' sits directly left of the focused box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "'First Name:' sits directly left of the focused box."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-baseline-TC10.A-all-pass-3": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Last Name:",
+     "reasons": "'Last Name:' sits directly left of the focused box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "'Last Name:' sits directly left of the focused box."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-baseline-TC10.A-all-pass-4": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Middle Name:",
+     "reasons": "'Middle Name:' sits directly left of the focused box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "'Middle Name:' sits directly left of the focused box."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-baseline-TC10.A-all-pass-6": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Official Name",
+     "reasons": "'Official Name:' sits directly left of the box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "'Official Name:' sits directly left of the box."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-baseline-TC10.E-1-fail-1": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Only an empty focused box; nothing else is visible."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Only an empty focused box; nothing else is visible."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f01-visually-hidden-label": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Only the page heading 'Newsletter' is above the box; it is a title, not a label or instructions."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Only the page heading 'Newsletter' is above the box; it is a title, not a label or instructions."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f02-aria-label-only": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Only the page heading 'Find an office' is above the box; it titles the page and does not say what to enter. Some testers might count it, as it is close and names the task."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Only the page heading 'Find an office' is above the box; it titles the page and does not say what to enter. Some testers might count it, as it is close and names the task."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f07-phone-parts-unnamed": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Phone number",
+     "reasons": "This is the middle box of the set labelled 'Phone number'."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "This is the middle box of the set labelled 'Phone number'."
+   },
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Phone number",
+     "reasons": "This is the last box of the set labelled 'Phone number'."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "This is the last box of the set labelled 'Phone number'."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M2",
+   "c2:M4",
+   "c3:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f08-table-column-headers": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Full name",
+     "reasons": "The column heading 'Full name' is above the focused box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "The column heading 'Full name' is above the focused box."
+   },
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Relationship",
+     "reasons": "The column heading 'Relationship' is above the focused box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "The column heading 'Relationship' is above the focused box."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "c2:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f12-revealed-other-field": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Other:",
+     "reasons": "'Other:' sits directly left of the focused box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c4-J1",
+    "rationale": "'Other:' sits directly left of the focused box."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M2",
+   "c4:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f17-option-text-not-connected": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Email",
+     "reasons": "The radio button has its own word 'Email' beside it."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "The radio button has its own word 'Email' beside it."
+   },
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Phone",
+     "reasons": "The radio button has its own word 'Phone' beside it."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "The radio button has its own word 'Phone' beside it."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "c2:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f23-accordion-unlabeled-field": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "No text or picture labels the box; the 'More ways to reach us' button above it is not the box's own button."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "No text or picture labels the box; the 'More ways to reach us' button above it is not the box's own button."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c2:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f25-hash-link-opens-menu": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "The box is on its own line under 'Search', which labels the box above it; the 'Filters' link is not its label."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "The box is on its own line under 'Search', which labels the box above it; the 'Filters' link is not its label."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M2",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f40-subscribe-button-only-cue": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Subscribe",
+     "reasons": "The 'Subscribe' button just under the box belongs to it in a one-field form."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "The 'Subscribe' button just under the box belongs to it in a one-field form."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f41-continue-below-several-fields": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "No text or picture is beside this box; the name labels belong to other fields and 'Continue' submits a form of several fields."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "No text or picture is beside this box; the name labels belong to other fields and 'Continue' submits a form of several fields."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M2",
+   "c2:M2",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f44-label-words-hidden": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Only an asterisk is beside the box; it may mark a required field but is neither a label nor instructions. Doubt: the rubric does not say whether a symbol counts as text."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Only an asterisk is beside the box; it may mark a required field but is neither a label nor instructions. Doubt: the rubric does not say whether a symbol counts as text."
+   },
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "The drop-down shows 'Choose one', which names nothing to choose, so the unsure case for naming prompts does not fit; the '*' belongs to the box above."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "The drop-down shows 'Choose one', which names nothing to choose, so the unsure case for naming prompts does not fit; the '*' belongs to the box above."
+   },
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "The indented box has no text or picture beside it; the '*' belongs to the first box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c3-J1",
+    "rationale": "The indented box has no text or picture beside it; the '*' belongs to the first box."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "c2:M5",
+   "c3:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f48-shadow-labelledby-outside": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Search terms",
+     "reasons": "'Search terms' sits directly left of the box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "'Search terms' sits directly left of the box."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f53-frame-other-site-unnamed": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Email address",
+     "reasons": "'Email address' sits directly above the box."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "'Email address' sits directly above the box."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f54-picture-beside-unlabelled-box": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "A white magnifier icon just left of the box in the dark bar labels it as a search field."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "A white magnifier icon just left of the box in the dark bar labels it as a search field."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f60-frame-label-beside-it": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Mission name",
+     "reasons": "'Mission name' in a red block sits directly left of the box. Doubt: it is styled like a button, but it is visible text beside the field."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "'Mission name' in a red block sits directly left of the box. Doubt: it is styled like a button, but it is visible text beside the field."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f62-search-box-picture-in-dark-bar": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "A white magnifier in the black bar is the field's picture and marks it as search."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "A white magnifier in the black bar is the field's picture and marks it as search."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f63-search-box-picture-over-it": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "A magnifier drawn inside the field labels it; the 'Search posts' placeholder does not count."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "A magnifier drawn inside the field labels it; the 'Search posts' placeholder does not count."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f64-search-box-unrelated-picture": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "The only thing tied to the field is a picture inside it (a mug with steam) in the black bar; the rubric counts the field's own picture whatever it shows, though it does not suggest search."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "The only thing tied to the field is a picture inside it (a mug with steam) in the black bar; the rubric counts the field's own picture whatever it shows, though it does not suggest search."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f68-select-shows-a-value": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "The drop-down shows only a file name, which is its value; the sentence far above is unrelated and the arrow is part of the control."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "The drop-down shows only a file name, which is its value; the sentence far above is unrelated and the arrow is part of the control."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f69-select-shows-a-prompt": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Nothing else is beside the drop-down and it shows its first option, a prompt naming what to choose ('Choose a file format'); the rubric leaves this to a person. The sentence far above is unrelated."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Nothing else is beside the drop-down and it shows its first option, a prompt naming what to choose ('Choose a file format'); the rubric leaves this to a person. The sentence far above is unrelated."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M6",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f73-two-frames-one-address": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Mission name",
+     "reasons": "'Mission name' in a red block sits directly left of the box. Doubt: it is styled like a button."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "'Mission name' in a red block sits directly left of the box. Doubt: it is styled like a button."
+   },
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Only an empty focused box is shown."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c2-J1",
+    "rationale": "Only an empty focused box is shown."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "FAIL",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "c2:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f74-frame-styled-checkbox": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "labeled",
+     "quote": "Send it to me",
+     "reasons": "The checkbox has its own words 'Send it to me' beside it."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "The checkbox has its own words 'Send it to me' beside it."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f75-select-arrow-is-a-background": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_labeled",
+     "reasons": "Only the drop-down's value 'RiceYields' and its chevron show; the chevron is part of the control and the sentence above does not label it."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "Only the drop-down's value 'RiceYields' and its chevron show; the chevron is part of the control and the sentence above does not label it."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M5",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ },
+ "5.A-f76-select-with-globe-and-arrow": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "graphic",
+     "reasons": "A globe icon inside the drop-down is its picture; 'English' is only the value and the chevron is part of the control."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.A-c1-J1",
+    "rationale": "A globe icon inside the drop-down is its picture; 'English' is only the value and the chevron is part of the control."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "c1:M4",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.A"
+ }
+}

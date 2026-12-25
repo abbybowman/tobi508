@@ -713,7 +713,7 @@ async def _read_frames(ctx, s: Session, docs: list[FrameDoc], lp: LabelsPass) ->
             lp.incomplete.append(
                 f"ANDI could not run in the frame {frame_name(d.title, d.url)}."
             )
-    await _picture_in_place(ctx, docs, lp)
+    await _picture_in_place(ctx, lp)
     if skipped:
         lp.incomplete.append(
             f"{skipped} frame{'' if skipped == 1 else 's'} could not be opened as a "
@@ -744,28 +744,45 @@ BESIDE_FRAME_JS = """(function (reg) {
 })"""
 
 
-async def _picture_in_place(ctx, docs: list[FrameDoc], lp: LabelsPass) -> None:
+# What to picture for a style-hidden option: its first shown label (FOCUS_JS).
+SHOWN_LABEL_JS = """(el) => Array.from(el.labels || []).find((l) => {
+  const b = l.getBoundingClientRect();
+  return l.checkVisibility({ visibilityProperty: true }) && b.width >= 4 && b.height >= 4;
+}) || el"""
+
+
+async def _picture_in_place(ctx, lp: LabelsPass) -> None:
     """Picture each frame field where people see it: in the frame on its page
     (5.A 1.18.0; #137 step 37). The frame opened alone (above) is still what
     is read, ANDI included; only the picture changes, for every frame field,
     so the judge sees the text beside the frame whatever it then answers
     (round 2's 4914, 5340, 5144). One fresh load of the page; a field not
-    found there keeps no picture, never the frame-alone one."""
+    found there, or one there was no time for, keeps no picture, never the
+    frame-alone one. A frame is found by its place in the page and its
+    address: two frames can have one address."""
     from tobi508.traverse import open_session
 
     framed = [c for c in lp.components if c.frame_chain and c.entry and c.image]
+    for c in framed:
+        # The path of the frame-alone picture: it goes unless replaced below.
+        c.image = None
+        c.pictured_in_place = False
     if not framed or ctx.out_of_time():
         return
     s = await open_session(ctx.new_page, ctx.quiet_ms)
     try:
         page = s.page
         vw, vh = page.viewport_size["width"], page.viewport_size["height"]
-        taken: dict[str, Any] = {}
+        docs = await frame_docs(page)
         for c in framed:
-            fr = taken.get(c.frame_url or "")
-            if fr is None:
-                fr = next((f for f in page.frames[1:] if f.url == c.frame_url), None)
-                taken[c.frame_url or ""] = fr
+            if ctx.out_of_time():
+                break
+            same = [d for d in docs if d.url == c.frame_url]
+            here = [d for d in same if d.chain == c.frame_chain]
+            # Its place changed on this load: only an address no other frame
+            # has still says which frame it is.
+            doc = here[0] if here else same[0] if len(same) == 1 else None
+            fr = doc.frame if doc else None
             box = None
             if fr is not None:
                 try:
@@ -774,12 +791,17 @@ async def _picture_in_place(ctx, docs: list[FrameDoc], lp: LabelsPass) -> None:
                         await h.scroll_into_view_if_needed(timeout=2000)
                         await h.focus()
                         await page.wait_for_timeout(100)
+                        if c.seen_as_label:
+                            # The page's style hides the option: people see
+                            # its label (35d), in a frame too.
+                            h = (
+                                await h.evaluate_handle(SHOWN_LABEL_JS)
+                            ).as_element() or h
+                            await h.scroll_into_view_if_needed(timeout=2000)
                         box = await h.bounding_box()  # in the page's window
                 except Exception:
                     box = None
             if not box:
-                c.image = None
-                c.pictured_in_place = False
                 continue
             left = max(0.0, box["x"] - LEFT)
             top = max(0.0, box["y"] - UP)
@@ -811,7 +833,6 @@ async def _picture_in_place(ctx, docs: list[FrameDoc], lp: LabelsPass) -> None:
                 c.pictured_in_place = True
             except Exception:
                 c.image = None
-                c.pictured_in_place = False
     finally:
         await s.close()
 
