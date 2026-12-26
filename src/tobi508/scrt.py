@@ -51,7 +51,7 @@ from tobi508.models import (
 # 1.0 is that agreed version. "pre-scrt/1" is 0.1's tag from before semver.
 # Older files are converted when read (_from_0_1), never rewritten.
 FORMAT = "pre-scrt/0.2"
-_OLD_TAGS = {"pre-scrt/1", "pre-scrt/0.1"}
+_OLD_TAGS = ("pre-scrt/1", "pre-scrt/0.1")
 # A row with no source was not performed, by a person or a tool: the viewer's
 # and a pre-SCRT comment's words. TOBI's own report note (TEST_NOT_PERFORMED_NOTE)
 # says it could not perform the test.
@@ -356,37 +356,25 @@ _BY = {"rule": "rule", "model": "model", "human": "person"}
 
 
 def _from_0_1(data: dict[str, Any]) -> dict[str, Any]:
-    """A pre-scrt/0.1 file (or pre-scrt/1, the same) in 0.2's shape: the
-    rule, model or person that decided a row; none when it was not performed;
-    a review only when a person is named. Its outcome, spec version and spec
-    rows are dropped: the row and its run's versions and report hold them."""
+    """A pre-scrt/0.1 file (or pre-scrt/1, the same) in 0.2's shape. Only TOBI
+    wrote 0.1, from its own runs, so a row is a rule's or was not performed,
+    and none was reviewed; anything else is refused, never guessed at. A row's
+    outcome, spec version and spec rows are dropped: its run holds them. The
+    demo viewer does the same (fromOld in viewer.js)."""
     rows = []
-    for c in data.get("Criteria") or []:
-        if not isinstance(c, dict):
-            rows.append(c)
-            continue
-        c = dict(c)
-        s, r = c.get("source"), c.get("review")
-        src = None
-        if isinstance(s, dict) and s.get("by") == "person":
-            if c.get("TestResult") not in (None, "", "No Selection"):
-                src = {"by": "person", "person": {}}
-        elif isinstance(s, dict) and s.get("performed") is not False:
-            by = _BY.get(s.get("decided_by") or "rule", "rule")
-            src = {"by": by, "run": s.get("run_id")}
-            if by == "person":
-                src["person"] = {}
-        c["source"] = src
-        ok = isinstance(r, dict) and r.get("checked") and r.get("by") and r.get("at")
-        c["review"] = {"by": {"name": r["by"]}, "at": r["at"]} if ok else None
-        rows.append(c)
+    for c in data["Criteria"]:
+        s = c["source"]
+        if s["by"] != "tool" or s.get("decided_by") not in (None, "rule"):
+            raise ValueError("a row that TOBI's rules did not decide")
+        if c.get("review"):
+            raise ValueError("a reviewed row")
+        done = s.get("performed") is not False
+        src = {"by": "rule", "run": s.get("run_id")} if done else None
+        rows.append({**c, "source": src, "review": None})
     runs = []
-    for run in data.get("runs") or []:
-        if isinstance(run, dict) and "tool" not in run:
-            v = run.get("versions")
-            if isinstance(v, dict) and v.get("tobi508"):
-                run = {**run, "tool": {"name": "tobi508", "version": v["tobi508"]}}
-        runs.append(run)
+    for r in data.get("runs") or []:
+        v = (r.get("versions") or {}).get("tobi508")
+        runs.append({**r, "tool": {"name": "tobi508", "version": v}})
     return {**data, "format": FORMAT, "Criteria": rows, "runs": runs}
 
 
@@ -397,12 +385,16 @@ def parse(text: str) -> PreScrt:
     except json.JSONDecodeError as exc:
         raise NotAReport(f"Not JSON: {exc.msg} at line {exc.lineno}") from None
     if isinstance(data, dict):
-        if data.get("format") in _OLD_TAGS:
-            data = _from_0_1(data)
-        if data.get("format") != FORMAT:
-            raise NotAReport(
-                f"Not a pre-SCRT file (format {str(data.get('format'))[:40]!r})"
-            )
+        tag = data.get("format")
+        if tag != FORMAT and tag not in _OLD_TAGS:
+            raise NotAReport(f"Not a pre-SCRT file (format {str(tag)[:40]!r})")
+        if tag != FORMAT:
+            try:
+                data = _from_0_1(data)
+            except (AttributeError, KeyError, TypeError, ValueError) as exc:
+                raise NotAReport(
+                    f"Not a valid {tag} file: {type(exc).__name__}: {exc}"
+                ) from None
         try:
             doc = PreScrt.model_validate(data)
         except ValidationError as exc:

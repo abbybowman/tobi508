@@ -56,6 +56,7 @@ from evals.scoring import (  # noqa: E402
 from evals.scoring import score as score_page  # noqa: E402
 from tobi508 import scrt  # noqa: E402
 from tobi508.compare import compare, page_key  # noqa: E402
+from tobi508.models import Report  # noqa: E402
 
 MAX_ROUNDS = 3
 # Everything score() reads to decide what counts: a change after the reveal
@@ -442,8 +443,11 @@ def score(rd: Path) -> dict:
         )
         comparisons.append((pid, url, c, ""))
         by_page[pid] = c
-        decided[pid] = _decided(rd / "results" / pid / "report.json")
-        audit[pid] = _audit(rd / "results" / pid / "report.json")
+        rep = _report(rd / "results" / pid / "report.json")
+        # The questions any judge's answer (the server's or an agent's) is in
+        # force for; none without a report.
+        decided[pid] = decided_tests(rep, who="any") if rep else {}
+        audit[pid] = _audit(rep) if rep else {}
     done = [c for _, _, c, _ in comparisons if c]
     tot = totals(done)
     # A skipped page leaves the rates silently otherwise: "no false PASS" on
@@ -493,26 +497,15 @@ def score(rd: Path) -> dict:
     return out
 
 
-def _decided(report: Path) -> dict[str, int]:
-    """Per TT test, the questions any judge's answer (the server's or an
-    agent's) is in force for, from the page's report; none without one."""
-    if not report.is_file():
-        return {}
-    from tobi508.models import Report
-
-    return decided_tests(
-        Report.model_validate_json(report.read_text("utf-8")), who="any"
+def _report(path: Path) -> Report | None:
+    return (
+        Report.model_validate_json(path.read_text("utf-8")) if path.is_file() else None
     )
 
 
-def _audit(report: Path) -> dict[str, dict]:
-    """Per TT test, the tool's outcome, spec version and spec rows, from the
-    page's report (pre-scrt/0.2 rows leave them to the run); none without one."""
-    if not report.is_file():
-        return {}
-    from tobi508.models import Report
-
-    rep = Report.model_validate_json(report.read_text("utf-8"))
+def _audit(rep: Report) -> dict[str, dict]:
+    """Per TT test, the tool's outcome, spec version and spec rows (pre-scrt/0.2
+    rows leave them to the run)."""
     return {
         f.test_id.value: {
             "tool_outcome": f.outcome.value,

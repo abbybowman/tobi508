@@ -255,6 +255,11 @@ async def test_viewer_converts_a_file_tagged_before_0_2():
         await page.wait_for_selector("#results")
         counts = await page.inner_text("ul.summary")
         assert f"{not_done}This test was not performed" in counts.replace("\n", "")
+        tool = doc.runs[0].tool
+        shown = await page.locator("dt", has_text="Tool").first.evaluate(
+            "e => e.nextElementSibling.textContent"
+        )
+        assert shown == f"{tool.name} {tool.version}"
         await browser.close()
     assert errors == []
 

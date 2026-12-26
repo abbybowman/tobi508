@@ -89,7 +89,7 @@
       if (!Array.isArray(data.Criteria)) {
         throw new Error("This is not a valid pre-SCRT file: it has no Criteria rows.");
       }
-      return fromPre(data, data.format !== FORMAT);
+      return fromPre(data.format === FORMAT ? data : fromOld(data));
     }
     throw new Error("This JSON is neither an SCRT file nor a pre-SCRT file.");
   }
@@ -142,34 +142,32 @@
     };
   }
 
-  // A pre-scrt/0.1 row's source and review in 0.2's shape, as TOBI converts
-  // them (src/tobi508/scrt.py, _from_0_1).
-  var OLD_BY = { rule: "rule", model: "model", human: "person" };
-  function fromOld(c, r) {
-    var s = isObj(c.source) ? c.source : null, v = isObj(c.review) ? c.review : null;
-    var src = null;
-    if (s && s.by === "person") {
-      if (r.result !== "") src = { by: "person", person: {} };
-    } else if (s && s.performed !== false) {
-      var by = Object.prototype.hasOwnProperty.call(OLD_BY, s.decided_by) ? OLD_BY[s.decided_by] : "rule";
-      src = { by: by, run: s.run_id };
-      if (by === "person") src.person = {};
-    }
-    var ok = v && v.checked === true && clean(v.by) && clean(v.at);
-    return { source: src, review: ok ? { by: { name: v.by }, at: v.at } : null };
+  // A pre-scrt/0.1 file in 0.2's shape, as TOBI converts it (src/tobi508/scrt.py,
+  // _from_0_1): only TOBI wrote 0.1, so a row is a rule's or was not performed.
+  function fromOld(data) {
+    var rows = data.Criteria.map(function (c, i) {
+      var s = isObj(c) && isObj(c.source) ? c.source : {};
+      if (s.by !== "tool" || (s.decided_by && s.decided_by !== "rule") || c.review) {
+        throw new Error("This is not a valid " + data.format + " file: Criteria row " + (i + 1) + " is not one TOBI's rules decided.");
+      }
+      return Object.assign({}, c, { source: s.performed === false ? null : { by: "rule", run: s.run_id } });
+    });
+    var runs = (Array.isArray(data.runs) ? data.runs : []).map(function (r) {
+      return Object.assign({}, r, { tool: { name: "tobi508", version: isObj(r) && isObj(r.versions) ? r.versions.tobi508 : null } });
+    });
+    return Object.assign({}, data, { Criteria: rows, runs: runs });
   }
 
-  function fromPre(data, old) {
+  function fromPre(data) {
     var rows = data.Criteria.map(function (c, i) {
       var r = baseRow(c, i);
       r.needsReview = c.needs_review === true || r.result === "";
-      var sr = old ? fromOld(c, r) : { source: c.source, review: c.review };
-      r.source = isObj(sr.source) ? sr.source : null;
+      r.source = isObj(c.source) ? c.source : null;
       if (r.result !== "" && !r.source) {
         throw new Error("This is not a valid pre-SCRT file: Criteria row " + (i + 1) + " has a result but no source (who decided it).");
       }
       r.performed = r.source !== null;
-      r.review = isObj(sr.review) && isObj(sr.review.by) ? sr.review : null;
+      r.review = isObj(c.review) && isObj(c.review.by) ? c.review : null;
       var p = c.parent;
       r.parent = (typeof p === "number" && p >= 0 && p < i && p % 1 === 0) ? p : null;
       return r;
@@ -316,7 +314,7 @@
 
   function sourceNode(row) {
     var s = row.source;
-    if (!s) return el("span", { class: "empty" }, NOT_PERFORMED + ": no one decided it");
+    if (!s) return el("span", { class: "empty" }, NOT_PERFORMED);
     var by = clean(s.by);
     var out = el("div", { class: "small" }, kv("Decided by",
       by === "person" ? personText(s.person) : (BY_TEXT[by] || by || "(blank)")));

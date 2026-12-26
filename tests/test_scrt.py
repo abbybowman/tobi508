@@ -122,34 +122,35 @@ def test_files_tagged_before_semver_still_read():
     assert all(r.source.by == "rule" and r.source.run == run.run_id for r in done)
 
 
-def test_0_1_files_are_converted_to_0_2():
-    old = {
-        "format": "pre-scrt/0.1",
-        "Criteria": [
+OLD_ROW = {"TestID": "1.A", "source": {"by": "tool", "run_id": "r1"}}
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"format": {"type": "x"}},
+        {"format": ["pre-scrt/1"]},
+        {"format": "pre-scrt/1"},
+        {"format": "pre-scrt/1", "Criteria": 5},
+        {"format": "pre-scrt/1", "Criteria": ["x"]},
+        {"format": "pre-scrt/1", "Criteria": [{"TestID": "1.A"}]},
+        {"format": "pre-scrt/1", "Criteria": [OLD_ROW], "runs": 5},
+        {"format": "pre-scrt/1", "Criteria": [OLD_ROW], "runs": ["x"]},
+        # TOBI never wrote these in 0.1, so they are refused, not guessed at.
+        {"format": "pre-scrt/0.1", "Criteria": [{**OLD_ROW, "review": {"by": "Sam"}}]},
+        *(
             {
-                "TestID": "1.A",
-                "TestResult": "Pass",
-                "source": {"by": "tool", "run_id": "r1", "decided_by": "model"},
-                "review": {"checked": True, "by": "Sam", "at": "2026-12-01T00:00:00Z"},
-            },
-            {
-                "TestID": "2.A",
-                "source": {"by": "tool", "run_id": "r1", "decided_by": "human"},
-                "review": {"checked": False, "by": None, "at": None},
-            },
-            {"TestID": "3.A", "needs_review": True, "source": {"by": "tool"}},
-            {"TestID": "4.A", "source": {"by": "person"}},
-            {"TestID": "4.B", "TestResult": "Fail", "source": {"by": "person"}},
-        ],
-    }
-    a, b, c, d, e = scrt.parse(json.dumps(old)).Criteria
-    assert (a.source.by, a.source.run, a.source.person) == ("model", "r1", None)
-    assert a.review.by == scrt.Person(name="Sam") and a.review.at.year == 2026
-    assert b.source.by == "person" and b.source.person == scrt.Person()
-    assert b.review is None  # not checked
-    assert c.source.by == "rule"  # no decided_by: the spec decided
-    assert d.source is None  # a person's blank row was not performed
-    assert e.source.by == "person"
+                "format": "pre-scrt/0.1",
+                "Criteria": [{"TestID": "1.A", "source": source}],
+            }
+            for source in ({"by": "person"}, {"by": "tool", "decided_by": "model"})
+        ),
+        {"format": "pre-scrt/0.2", "Criteria": 5},
+    ],
+)
+def test_malformed_pre_scrt_files_are_refused_plainly(bad):
+    with pytest.raises(NotAReport, match="Not a "):
+        scrt.parse(json.dumps(bad))
 
 
 def test_a_person_is_named_exactly_when_a_person_decided():
