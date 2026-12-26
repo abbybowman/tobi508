@@ -206,6 +206,14 @@ EXPECTED: dict[str, dict] = {
     # The same, and the copy lacks the panel's page.
     "f41-select-loads-missing-panel": {"outcome": "NEEDS_REVIEW", "rows": ["M16"]},
     # A drop-down that takes its own frame to another page, field and all.
+    # A form inside a frame, drawn again after a value changes: the next Tab
+    # starts at the top of the frame. The pattern Abby failed on round 2's 5340,
+    # whose recording lacks the scripts that do it: focus is lost, M17.
+    "f43-frame-redraw-loses-focus": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M17", "M17", "M17", "M17"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
     "f42-select-in-frame-leaves": {
         "outcome": "FAIL",
         "rows": ["M9"],
@@ -232,7 +240,7 @@ EXPECTED: dict[str, dict] = {
     # the page's own (a poll can read the field), so today's rows: FAIL.
     "f37-poll-moves-focus": {"outcome": "FAIL", "rows": ["M9"], "answers": NOT_TOLD},
 }
-HELPERS = {"f01-other", "f09-frame", "f20-frame", "f40-panel", "f42-frame"}
+HELPERS = {"f01-other", "f09-frame", "f20-frame", "f40-panel", "f42-frame", "f43-frame"}
 # Pages a pop-up opens on by itself on a timer (#167): tested only with the
 # fill held so the timer fires during it (HELD, below).
 TIMED = {"f34-timed-popup-search", "f35-timed-popup-field-moves-focus"}

@@ -247,7 +247,7 @@ Only cases that need a rule of their own; everything else follows sections 2–3
 | A drop-down inside a frame that takes that frame to another page | M4: the field is gone with it | Fixture f42 |
 | Focus on the field's own label or wrapper, or on the same field drawn again | Not a move (section 3): the change is content, M7 | Fixtures f30, f31; f19 keeps FAIL |
 | Focus on another field with the same name, the field that was left still in the page | A move: M6 | Fixture f38 |
-| Filters and a feed drawn again, so focus falls to the page | J2 decides as M7; content only is M17 | Fixture f32; TC10.C-3-fail-1 keeps FAIL |
+| Filters and a feed drawn again, so focus falls to the page | J2 decides as M7; content only is M17 | Fixtures f32, f43 (inside a frame); TC10.C-3-fail-1 keeps FAIL |
 | A pop-up the page opens on a timer takes focus while a field is filled in | Not the field's (Terms, who moved focus): the fill is done again on a fresh load (section 2); clean, the rows read it; interrupted again, M18 | Fixture f34; round 1 p06 |
 | The same pop-up, and the field's input moves focus first | The action's move counts: M6 | Fixture f35 |
 | Focus moved into a new panel by code that waits with `await` | Not known: M19 | Fixture f36 |
