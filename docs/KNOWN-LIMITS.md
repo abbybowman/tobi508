@@ -366,7 +366,11 @@ re-testing): confirm and remove, or remove the mark.
   that page, so the field is then left for a person (M16; round 1's
   spot-the-station). "The same field drawn again" is a field of the same kind and
   name in the same frame, with the field that was left gone from the
-  page; a page that only hides the old field reads as a move to another
+  page. When other fields share that name (a quantity box in each row), its
+  place in the page tells them apart, so two misreads are left: a redraw
+  that moves the same field elsewhere reads as a move, and one that removes
+  its row and focuses the next row's field, now in its place, reads as no
+  move. A page that only hides the old field reads as a move to another
   field. Focus lost to the page
   after a redraw is left for a person when J2 says content only (M17;
   round 2's SVS filters). `FIELD_MAX` (40) and

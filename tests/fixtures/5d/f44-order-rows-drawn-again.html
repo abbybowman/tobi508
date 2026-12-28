@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F44 Order</title></head><body>
+<h1>Your order</h1>
+<form onsubmit="return false"><div id="rows"></div><p><button type="submit">Update</button></p></form>
+<script>
+const items = [{name: "Notebook", n: ""}, {name: "Folder", n: ""}];
+const rows = document.getElementById("rows");
+function draw() {
+  rows.innerHTML = items.map((it, i) => `<p>${it.name} <input id="q${i}" type="text" aria-label="Quantity" value="${it.n}"></p>`).join("");
+  items.forEach((it, i) => document.getElementById("q" + i).addEventListener("change", (e) => {
+    it.n = e.target.value;
+    if (i === 1) setTimeout(() => { draw(); document.getElementById("q0").focus(); }, 0);
+  }));
+}
+draw();
+</script></body></html>

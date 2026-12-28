@@ -147,6 +147,8 @@ class Field5D(BaseModel):
     name: str | None = None
     next_path: str | None = None  # the next P1 stop after the field (or group)
     next_css: str | None = None
+    # Another field of the page has the same kind, name and frame (5.D).
+    shares_name: bool = False
     # A field in opened content (5.D 1.13.0, pass FO): how to open its
     # trigger again as reveal.py opened it (frame_chain, css_path, by, name,
     # n); `index` is then its step in that trigger's P8 walk.

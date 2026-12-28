@@ -413,15 +413,7 @@ async def _attempt(
         if f.control in ("slider", "spinbutton") and group == ["ArrowRight"]:
             got = await reader.call(now, FIELD_FN) or {}
             if got.get("value") == v0:  # did not move: try ArrowUp (spec table)
-                e2 = await observe(
-                    s,
-                    ctx.quiet_ms,
-                    lambda: s.page.keyboard.press("ArrowUp"),
-                    f.path_key,
-                    submits=True,
-                    requests=True,
-                )
-                a.complete.append(e2)
+                acts.append(["ArrowUp"])  # read as every other press is
                 a.keys = a.keys + ["ArrowUp"]
     if not (any(_mechanical(e) for e in a.complete) or a.focus_moved_on_complete):
         cur = await _read(s)
@@ -602,19 +594,30 @@ async def _expected(s: Session, f: Field5D, land: Stop) -> bool:
     return bool(got)
 
 
+def _alike(a: Field5D | Stop, f: Field5D) -> bool:
+    """The same kind of field with the same name in the same frame."""
+    return (
+        a.control == f.control
+        and a.frame_chain == f.frame_chain
+        and bool(f.name)
+        and _norm(a.name or "") == _norm(f.name or "")
+    )
+
+
 async def _landed_own(s: Session, f: Field5D, was: Stop, land: Stop) -> str | None:
     """Focus is on the field's own label or wrapper, or on the same field
     drawn again: it has not moved to anything else. `was`: the field before
     the action. A field with the same name is the same field drawn again only
     when `was` is no longer in the page; while it is, focus went to another
-    field."""
+    field. When the page has other fields of that name (a quantity box in
+    each row), it must also be in the same place."""
     if land.kind != "element" or land.frame_chain != f.frame_chain:
         return None
     if f.css_path:
         got = await s.traversal.reader.call(land, OWN_SPOT_FN, [f.css_path])
         if got:
             return got
-    if land.control == f.control and f.name and _norm(land.name or "") == _norm(f.name):
+    if _alike(land, f) and (land.css_path == f.css_path or not f.shares_name):
         still = await s.traversal.reader.call(
             was, "function () { return this.isConnected; }"
         )
@@ -639,7 +642,7 @@ async def _elsewhere(s: Session, st: Stop, e: Effect, a: Attempt, errors0: int) 
         return
     e.kinds = ["frame_elsewhere" if k == "frame_navigation" else k for k in e.kinds]
     a.outside_changed = True
-    if _error_frames(s) > errors0:
+    if e.frame_missing or _error_frames(s) > errors0:
         # The recording lacks the panel's page: what it shows is not known (M16).
         e.unanswered = [*e.unanswered, "a frame's page"]
 
@@ -749,6 +752,9 @@ async def run_field(
     value: str | None = None,
 ) -> tuple[Session | None, Inst5D]:
     f = fields[i]
+    f.shares_name = any(
+        g.path_key != f.path_key and _alike(g, f) for g in [*st.fields, *fields]
+    )
     inst = next((x for x in st.instances if x.field.path_key == f.path_key), None)
     if inst is None:
         inst = Inst5D(id=f"f{f.n}", field=f)
@@ -1032,6 +1038,9 @@ async def _collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
     groups = opened_fields(rv, taken)
     st.field_stops += sum(len(g) for g in groups)
     every = list(fields)
+    # Known from here, so a field that shares its name with one of the page's
+    # own is seen to (run_field, `shares_name`).
+    st.fields = every
     limit = 10**6 if ctx.no_time_limit else FIELD_MAX
     for group in groups:
         room = limit - len(every)
@@ -1050,7 +1059,6 @@ async def _collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
         group = group[:room]
         await _fill_pass(ctx, st, group, limit, known, len(every))
         every += group
-    st.fields = every
     st.read = {
         "page": what_was_read(
             _fields(walk) + [f for f in every if f.index < 0 or f.opened],

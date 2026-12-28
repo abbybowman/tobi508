@@ -191,7 +191,7 @@ EXPECTED: dict[str, dict] = {
         "answers": NOT_TOLD,
     },
     # Choosing a state asks the site where to go; the copy has no answer and
-    # nothing shows.
+    # nothing shows (the page ignores a failed request).
     "f39-unanswered-request-shows-nothing": {
         "outcome": "NEEDS_REVIEW",
         "rows": ["M16"],
@@ -205,7 +205,6 @@ EXPECTED: dict[str, dict] = {
     },
     # The same, and the copy lacks the panel's page.
     "f41-select-loads-missing-panel": {"outcome": "NEEDS_REVIEW", "rows": ["M16"]},
-    # A drop-down that takes its own frame to another page, field and all.
     # A form inside a frame, drawn again after a value changes: the next Tab
     # starts at the top of the frame. The pattern Abby failed on round 2's 5340,
     # whose recording lacks the scripts that do it: focus is lost, M17.
@@ -214,6 +213,26 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M17", "M17", "M17", "M17"],
         "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
     },
+    # Leaving the second box draws both rows again and puts focus in the first,
+    # another box with the same name: the box that was left is gone from the
+    # page, but focus is not on its new copy, so focus moved. Was PASS.
+    "f44-order-rows-drawn-again": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
+    # Two drop-downs load one panel and the copy lacks both pages. The second
+    # replaces one error page with another, so no frame's address changes; it
+    # read as no change, and only State was left for a person.
+    "f45-state-and-city-panel": {"outcome": "NEEDS_REVIEW", "rows": ["M16", "M16"]},
+    # A day that only the Up and Down arrows change, with a panel: read as
+    # f40 is, though the first key (Right) does nothing. Was a navigation.
+    "f46-day-and-times-panel": {
+        "outcome": "PASS",
+        "rows": ["M11"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    # A drop-down that takes its own frame to another page, field and all.
     "f42-select-in-frame-leaves": {
         "outcome": "FAIL",
         "rows": ["M9"],
