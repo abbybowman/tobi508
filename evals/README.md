@@ -850,6 +850,15 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 55, 2026-12-28: 5.D 1.17.0, every 5.D packet (#137)
+
+No 5.D question or rubric changes, but what reaches them does: a results panel that loads is now asked about as content (J2), and a move to a same-name field is asked about at all (J1).
+
+`prepare 5.D`: 34 cases ask. Two fresh Sonnet agents, 17 packets each, and a third for f10's second round; two more each answered f38, f40, f42, f44 and f46 again. Leak grep clean. Results: `judging/gate-2026-12-24-137/judge-eval-55/`.
+- **34 of 34 match, no wrong PASS.** The panels (f40, f46): content_only 3 of 3. The moves to a same-name field (f38, f44): not_told 3 of 3.
+- Isolation was by instruction. The agents' starting context held `AGENTS.md` and the conversation that asked for the run, which named some of these fixtures; two said so and that they did not use it.
+- **Server judge: not run.** f45 asks nothing (M16).
+
 ## Run 54, 2026-12-24: 5.A 1.20.0 a drop-down's own arrow, every 5.A packet (#137)
 
 Before: J1's rubric counted a picture drawn inside the field "whatever it shows", so one of three fresh Sonnet agents called the arrow of an unlabelled drop-down (f75, a background picture) graphic, citing that sentence: a wrong PASS. 1.20.0 adds "An arrow, triangle or caret that shows a drop-down opens is part of the control, not a picture that labels it".
