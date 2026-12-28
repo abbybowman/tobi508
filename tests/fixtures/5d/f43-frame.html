@@ -3,8 +3,6 @@
 <form onsubmit="return false"></form>
 <p id="said"></p>
 <script>
-// Changing a name or a year loads its data, then the form is drawn again: the
-// element Tab moved to is replaced, so the next Tab starts at the top of the frame.
 const people = [{name: "Parent", year: "1970"}, {name: "Child", year: "2000"}];
 const form = document.querySelector("form");
 function draw() {

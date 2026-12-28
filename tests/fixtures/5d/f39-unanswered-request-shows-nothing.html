@@ -6,8 +6,6 @@
 </form>
 <p><a href="#top">Back to top</a></p>
 <script>
-// Choosing a state asks the server for that state's page and goes there. When
-// the request fails, nothing is shown.
 document.getElementById("state").addEventListener("change", (e) => {
   fetch("/office-api/page?state=" + e.target.value)
     .then((r) => r.json())

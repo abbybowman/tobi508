@@ -6,7 +6,6 @@
 <p><button type="submit">Update</button></p>
 </form>
 <script>
-// Leaving the second box puts focus back in the first one, which has the same name.
 const q1 = document.getElementById("q1"), q2 = document.getElementById("q2");
 q2.addEventListener("blur", () => { if (q2.value) setTimeout(() => q1.focus(), 0); });
 </script></body></html>

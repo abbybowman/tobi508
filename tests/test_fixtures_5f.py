@@ -385,7 +385,7 @@ EXPECTED: dict[str, dict[str, dict]] = {
     },
     # "search" inside "research" does not mark a form as a site search: this
     # form was sent, so a server may check it (A4). It was DOES NOT APPLY.
-    "f39-research-form-is-not-a-search": {
+    "f39-suggest-a-project": {
         "5.F": {"outcome": "NEEDS_REVIEW", "rows": []},
         "5.G": {"outcome": "NEEDS_REVIEW", "rows": []},
     },
