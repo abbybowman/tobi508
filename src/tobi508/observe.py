@@ -8,6 +8,8 @@ outcome is each check's rules.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -227,6 +229,21 @@ FORMS_JS = """() => Array.from(document.forms).map(f => ({
 }))"""
 
 
+UNREAD = "?"  # `asked`: a request whose body could not be read
+
+
+def asked(r: Any) -> str:
+    """What a request asked: its method and address, and a hash of its headers
+    and body (either can carry what was typed). UNREAD, which equals nothing,
+    when it can have a body and none was read."""
+    body = r.post_data_buffer
+    if body is None and r.method not in ("GET", "HEAD"):
+        return UNREAD
+    h = hashlib.sha256(json.dumps(sorted(r.headers.items())).encode())
+    h.update(b"\0" + (body or b""))
+    return f"{r.method} {r.url} {h.hexdigest()}"
+
+
 class Effect(BaseModel):
     kinds: list[str] = Field(default_factory=list)
     mutations: int = 0
@@ -244,6 +261,9 @@ class Effect(BaseModel):
     # the action that failed. In a replay, a request the recording lacks is
     # aborted, so the page never got the answer it asked for.
     unanswered: list[str] = Field(default_factory=list)
+    # The same requests, all of them, each as what it asked (`asked`), to
+    # compare with those an untouched field sends (5.D, row M16).
+    asked: list[str] = Field(default_factory=list)
     # With `requests`: a frame was sent to a page that did not load, and it
     # shows the browser's error page now.
     frame_missing: bool = False
@@ -376,6 +396,7 @@ async def observe(
         popped.append("download")
 
     failed: list[str] = []
+    asks: list[str] = []
     frames_failed: list[Any] = []
     host = urlsplit(page.url).hostname
 
@@ -383,6 +404,10 @@ async def observe(
         try:
             if r.resource_type in ("xhr", "fetch") and urlsplit(r.url).hostname == host:
                 failed.append(r.url)
+                try:
+                    asks.append(asked(r))
+                except Exception:
+                    asks.append(UNREAD)
             elif r.is_navigation_request() and r.frame != page.main_frame:
                 frames_failed.append(r.frame)
         except Exception:
@@ -466,6 +491,7 @@ async def observe(
     )
     e = Effect(
         unanswered=failed[:5],
+        asked=asks,
         frame_missing=missing,
         mutations=max(0, m2 - m1),
         noise=max(0, m1 - m0),

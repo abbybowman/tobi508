@@ -13,6 +13,8 @@ Only evaluate() and the row tables decide outcomes.
 from __future__ import annotations
 
 import re
+import time
+from collections import Counter
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -45,6 +47,7 @@ from tobi508.models import (
 from tobi508.observe import (
     COVER_MOST,
     OVERLAYS_JS,
+    UNREAD,
     Effect,
     changed_share,
     cover,
@@ -230,6 +233,12 @@ class Attempt(BaseModel):
     moved_by: str | None = None
     layer: dict[str, Any] | None = None
     interrupted: str | None = None
+    # Seconds the completing key presses took, observed.
+    complete_s: float = 0.0
+    # Nothing changed and requests went unanswered: True when tabbing through
+    # the field on a fresh load, without changing it, sends the same requests
+    # (row M16); None when that was not tried or could not be read.
+    same_untouched: bool | None = None
 
 
 class Inst5D(BaseModel):
@@ -341,6 +350,16 @@ def _own(info: dict[str, Any], st: Stop) -> bool:
     )
 
 
+async def _tab_away(s: Session, info: dict[str, Any]) -> None:
+    """Tab until focus leaves the field's own widget (a date input's parts and
+    picker take one Tab each)."""
+    await s.page.keyboard.press("Tab")
+    for _ in range(5):
+        if not _own(info, await _read(s)):
+            break
+        await s.page.keyboard.press("Tab")
+
+
 async def _attempt(
     ctx: RunContext, s: Session, f: Field5D, st: Stop, inst: Inst5D, value: str | None
 ) -> Attempt:
@@ -388,6 +407,7 @@ async def _attempt(
         acts = [keys]  # select all and type: one action
     else:
         acts = [[k] for k in keys]
+    began = time.monotonic()
     for group in acts:
 
         async def act(group=group) -> None:
@@ -415,6 +435,7 @@ async def _attempt(
             if got.get("value") == v0:  # did not move: try ArrowUp (spec table)
                 acts.append(["ArrowUp"])  # read as every other press is
                 a.keys = a.keys + ["ArrowUp"]
+    a.complete_s = time.monotonic() - began
     if not (any(_mechanical(e) for e in a.complete) or a.focus_moved_on_complete):
         cur = await _read(s)
         after = await reader.call(cur, FIELD_FN) or {}
@@ -424,13 +445,7 @@ async def _attempt(
             a.outside_changed = True
 
         async def leave() -> None:
-            # Tab until focus leaves the field's own widget (a date input's
-            # parts and picker take one Tab each).
-            await s.page.keyboard.press("Tab")
-            for _ in range(5):
-                if not _own(info, await _read(s)):
-                    break
-                await s.page.keyboard.press("Tab")
+            await _tab_away(s, info)
 
         # The completion's noise window just ran: reuse it for leaving.
         a.leave = await observe(
@@ -694,11 +709,60 @@ def unanswered(inst: Inst5D) -> list[str]:
 def _unknown(inst: Inst5D) -> bool:
     """Row M16: the page asked for an answer the recording lacks, so what the
     change would have been cannot be read, and no question is asked. Also when
-    nothing changed: the answer may be what changes the page."""
+    nothing changed, as the answer may be what changes the page, unless the
+    field sends the same requests when it is not changed."""
     a = inst.last
-    if a is None or a.interrupted:
+    if a is None or a.interrupted or not unanswered(inst):
         return False
-    return change_of(inst) in ("focus", "content", None) and bool(unanswered(inst))
+    ch = change_of(inst)
+    return ch in ("focus", "content") or (ch is None and a.same_untouched is not True)
+
+
+def _all_among(sent: list[str], untouched: list[str]) -> bool:
+    """Every request of `sent` is one of `untouched`, counted: a request sent
+    twice when the field is changed and once when it is not is one more."""
+    if UNREAD in sent:
+        return False
+    return not Counter(sent) - Counter(untouched)
+
+
+async def _same_untouched(
+    ctx: RunContext, st: State5D, fields: list[Field5D], i: int, a: Attempt
+) -> bool | None:
+    """On a fresh load, stay on the field as long as completing it took and
+    Tab away, changing nothing: are the attempt's unanswered requests sent
+    anyway (row M16)? None when the load could not be read."""
+    f = fields[i]
+    s: Session | None = None
+    try:
+        s, _ = await _session_for(ctx, st, fields, i)
+        here = await _arrive(
+            s,
+            f,
+            ARRIVE_SLACK + (f.index if f.index >= 0 else 0),
+            None if f.opened else ctx.plan,
+        )
+        if here is None:
+            return None
+        info = await s.traversal.reader.call(here, FIELD_FN) or {}
+        page = s.page
+
+        async def stay() -> None:
+            await page.wait_for_timeout(a.complete_s * 1000)
+
+        stayed = await observe(s, ctx.quiet_ms, stay, f.path_key, requests=True)
+        if not _own(info, await _read(s)):
+            return None
+        left = await observe(
+            s, ctx.quiet_ms, lambda: _tab_away(s, info), None, noise_ms=0, requests=True
+        )
+    except Exception:
+        return None
+    finally:
+        if s is not None:
+            await s.close()
+    sent = [q for e in [*a.complete, *([a.leave] if a.leave else [])] for q in e.asked]
+    return _all_among(sent, [*stayed.asked, *left.asked])
 
 
 def _lost(inst: Inst5D) -> bool:
@@ -798,6 +862,8 @@ async def run_field(
     if a.interrupted:
         await s.close()
         return None, inst
+    if change_of(inst) is None and unanswered(inst) and not ctx.out_of_time():
+        a.same_untouched = await _same_untouched(ctx, st, fields, i, a)
     if change_of(inst) in ("submitted", "navigation", "new_page", "focus"):
         st.skip.append(f.path_key)
         await s.close()

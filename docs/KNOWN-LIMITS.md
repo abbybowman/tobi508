@@ -358,19 +358,25 @@ re-testing): confirm and remove, or remove the mark.
   person (M16, 5.D 1.15.0, #137 step 35b): the replay cannot show what
   the answer would have done, so round 3's blog filters are NEEDS
   REVIEW, not PASS. Only same-host fetch and XHR requests count; one to
-  another host is not read. One that has nothing to do with the field's
-  change (usage tracking on the page's own host) also leaves the field
-  for a person, even when nothing on the page changed (5.D 1.17.0,
-  #137). A results panel (a frame) that a
+  another host is not read. When nothing on the page changed, a request
+  the field also sends when it is left unchanged does not count (5.D
+  1.17.0, #137). Usage tracking on the page's own host still leaves the
+  field for a person when it is sent only on a change, or carries a time
+  or a random number. A page that sends the very same request either way,
+  and only then looks at the field to decide what to do with the answer,
+  is not caught. A results panel (a frame) that a
   drop-down's choice loads is read as content; the recording rarely holds
   that page, so the field is then left for a person (M16; round 1's
   spot-the-station). "The same field drawn again" is a field of the same kind and
   name in the same frame, with the field that was left gone from the
   page. When other fields share that name (a quantity box in each row), its
-  place in the page tells them apart, so two misreads are left: a redraw
-  that moves the same field elsewhere reads as a move, and one that removes
-  its row and focuses the next row's field, now in its place, reads as no
-  move. A page that only hides the old field reads as a move to another
+  place in the page tells them apart, so a redraw that moves the same
+  field elsewhere reads as a move. Focus on whatever field now stands in
+  the place of the one filled in reads as no move, whatever its name:
+  when ticking an item removes its row and focus goes to the next row's
+  field, only the change of content is judged, and a list that fills up
+  again can then PASS (in a list that only gets shorter, a later field
+  is no longer reached and the page does not PASS). A page that only hides the old field reads as a move to another
   field. Focus lost to the page
   after a redraw is left for a person when J2 says content only (M17;
   round 2's SVS filters). `FIELD_MAX` (40) and

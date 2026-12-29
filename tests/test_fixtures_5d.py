@@ -14,7 +14,7 @@ import pytest
 from tobi508.checks import t5d
 from tobi508.engine import first_match
 from tobi508.models import TestId
-from tobi508.observe import Effect
+from tobi508.observe import UNREAD, Effect, asked
 from tobi508.pipeline import run_tt_tests
 
 from .conftest import FIXTURES
@@ -196,6 +196,15 @@ EXPECTED: dict[str, dict] = {
         "outcome": "NEEDS_REVIEW",
         "rows": ["M16"],
     },
+    # Leaving each field sends the same request whether or not it was filled in
+    # (the site's own log), and nothing shows: not the field's change.
+    "f47-visit-log": {"outcome": "PASS", "rows": []},
+    # The request goes to one address, but what was filled in is in its body
+    # (State) or a header (Note): not the request an untouched field sends.
+    "f48-office-lookup-on-leave": {"outcome": "NEEDS_REVIEW", "rows": ["M16", "M16"]},
+    # Choosing a state sends the request that leaving it sends anyway: one
+    # more than an untouched field sends, and that one is the change's.
+    "f49-visit-log-and-lookup": {"outcome": "NEEDS_REVIEW", "rows": ["M16"]},
     # A drop-down that shows its choice's page in a panel (a frame) below it:
     # the field and focus stay, so the change is content. Round 1's p01.
     "f40-select-loads-panel": {
@@ -607,3 +616,27 @@ async def test_a_navigation_carrying_the_form_reads_as_sending_it(
     )
     text = " ".join(i.plain or "" for i in got["finding"].instances)
     assert "sends the form" in text, text
+
+
+class _Request:
+    def __init__(self, method="GET", body=None, **headers):
+        self.url, self.method = "https://a.gov/next", method
+        self.post_data_buffer, self.headers = body, headers
+
+
+def test_what_a_request_asked_is_all_of_it():
+    """Row M16: what was typed can travel in the body or a header."""
+    assert asked(_Request()) == asked(_Request())
+    assert asked(_Request("POST", b"s=md")) == asked(_Request("POST", b"s=md"))
+    assert asked(_Request("POST", b"s=md")) != asked(_Request("POST", b"s="))
+    assert asked(_Request(note="Test")) != asked(_Request(note="none"))
+    assert asked(_Request("POST")) == UNREAD
+
+
+def test_requests_sent_anyway_are_counted():
+    """Row M16: one more than the untouched field sends is the change's, and
+    a request that could not be read matches nothing."""
+    assert t5d._all_among(["a"], ["a", "b"])
+    assert not t5d._all_among(["a", "a"], ["a"])
+    assert not t5d._all_among(["a", "b"], ["a"])
+    assert not t5d._all_among([UNREAD], [UNREAD])
