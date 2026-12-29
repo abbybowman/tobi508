@@ -246,7 +246,14 @@ def classify(
     unreliable = step.unsettled or step.stop.unresolved or step.rerun
     unreliable = unreliable or any(e.get("trusted") is False for e in step.focus_events)
     base_url = (prev.top_url if prev else start_url).split("#")[0]
-    if extra.get("navigations") or step.top_url.split("#")[0] != base_url:
+    if extra.get("navigations"):
+        return Signal(kind="navigation", detail=step.top_url), unreliable
+    if step.top_url.split("#")[0] != base_url:
+        # A move that registers after a press's address is saved and before the
+        # counter is read shows on that press as a count and on this one as an
+        # address: one move, already reported there (#151).
+        if prev and (prev.extras.get(HOOK) or {}).get("navigations"):
+            return None, unreliable
         return Signal(kind="navigation", detail=step.top_url), unreliable
     pages_before = prev.open_pages if prev else start_pages
     if step.open_pages > pages_before:
