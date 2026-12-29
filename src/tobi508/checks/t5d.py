@@ -13,6 +13,8 @@ Only evaluate() and the row tables decide outcomes.
 from __future__ import annotations
 
 import re
+import time
+from collections import Counter
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -45,6 +47,7 @@ from tobi508.models import (
 from tobi508.observe import (
     COVER_MOST,
     OVERLAYS_JS,
+    UNREAD,
     Effect,
     changed_share,
     cover,
@@ -230,6 +233,12 @@ class Attempt(BaseModel):
     moved_by: str | None = None
     layer: dict[str, Any] | None = None
     interrupted: str | None = None
+    # Seconds the completing key presses took, observed.
+    complete_s: float = 0.0
+    # Nothing changed and requests went unanswered: True when tabbing through
+    # the field on a fresh load, without changing it, sends the same requests
+    # (row M16); None when that was not tried or could not be read.
+    same_untouched: bool | None = None
 
 
 class Inst5D(BaseModel):
@@ -341,6 +350,16 @@ def _own(info: dict[str, Any], st: Stop) -> bool:
     )
 
 
+async def _tab_away(s: Session, info: dict[str, Any]) -> None:
+    """Tab until focus leaves the field's own widget (a date input's parts and
+    picker take one Tab each)."""
+    await s.page.keyboard.press("Tab")
+    for _ in range(5):
+        if not _own(info, await _read(s)):
+            break
+        await s.page.keyboard.press("Tab")
+
+
 async def _attempt(
     ctx: RunContext, s: Session, f: Field5D, st: Stop, inst: Inst5D, value: str | None
 ) -> Attempt:
@@ -359,6 +378,7 @@ async def _attempt(
     a.keys = _complete_keys(f, info)
     a.shot_before = await _shot(ctx, s, f"{inst.id}-{len(inst.attempts) + 1}-before")
     dialogs0 = await _dialogs(s)
+    errors0 = _error_frames(s)
     sig0 = await reader.call(st, SIG_FN)
     v0 = info.get("value")
     keys = a.keys
@@ -387,6 +407,7 @@ async def _attempt(
         acts = [keys]  # select all and type: one action
     else:
         acts = [[k] for k in keys]
+    began = time.monotonic()
     for group in acts:
 
         async def act(group=group) -> None:
@@ -394,10 +415,11 @@ async def _attempt(
                 await press(k)
 
         e = await observe(s, ctx.quiet_ms, act, f.path_key, submits=True, requests=True)
+        await _elsewhere(s, st, e, a, errors0)
         a.complete.append(e)
         now = await _read(s)
         if not _own(info, now) and not a.complete_landed:
-            a.complete_landed = await _landed_own(s, f, now)
+            a.complete_landed = await _landed_own(s, f, st, now)
         if not _own(info, now) and not a.complete_landed:
             a.focus_moved_on_complete = {
                 "kind": now.kind,
@@ -411,16 +433,9 @@ async def _attempt(
         if f.control in ("slider", "spinbutton") and group == ["ArrowRight"]:
             got = await reader.call(now, FIELD_FN) or {}
             if got.get("value") == v0:  # did not move: try ArrowUp (spec table)
-                e2 = await observe(
-                    s,
-                    ctx.quiet_ms,
-                    lambda: s.page.keyboard.press("ArrowUp"),
-                    f.path_key,
-                    submits=True,
-                    requests=True,
-                )
-                a.complete.append(e2)
+                acts.append(["ArrowUp"])  # read as every other press is
                 a.keys = a.keys + ["ArrowUp"]
+    a.complete_s = time.monotonic() - began
     if not (any(_mechanical(e) for e in a.complete) or a.focus_moved_on_complete):
         cur = await _read(s)
         after = await reader.call(cur, FIELD_FN) or {}
@@ -430,18 +445,13 @@ async def _attempt(
             a.outside_changed = True
 
         async def leave() -> None:
-            # Tab until focus leaves the field's own widget (a date input's
-            # parts and picker take one Tab each).
-            await s.page.keyboard.press("Tab")
-            for _ in range(5):
-                if not _own(info, await _read(s)):
-                    break
-                await s.page.keyboard.press("Tab")
+            await _tab_away(s, info)
 
         # The completion's noise window just ran: reuse it for leaving.
         a.leave = await observe(
             s, ctx.quiet_ms, leave, None, submits=True, noise_ms=0, requests=True
         )
+        await _elsewhere(s, cur, a.leave, a, errors0)
         if a.complete:
             a.leave.noise = max(e.noise for e in a.complete)
         if not _mechanical(a.leave):
@@ -477,7 +487,7 @@ async def _attempt(
             a.leave_expected = await _expected(s, f, land)
             if a.leave_expected is False:
                 if a.leave_read == "immediate":
-                    a.landed = await _landed_own(s, f, land)
+                    a.landed = await _landed_own(s, f, cur, land)
                 if a.landed is None and land.kind == "BODY":
                     if (a.leave and a.leave.mutations) or a.outside_changed:
                         # The page redrew and focus fell to it: a change of
@@ -599,18 +609,57 @@ async def _expected(s: Session, f: Field5D, land: Stop) -> bool:
     return bool(got)
 
 
-async def _landed_own(s: Session, f: Field5D, land: Stop) -> str | None:
+def _alike(a: Field5D | Stop, f: Field5D) -> bool:
+    """The same kind of field with the same name in the same frame."""
+    return (
+        a.control == f.control
+        and a.frame_chain == f.frame_chain
+        and bool(f.name)
+        and _norm(a.name or "") == _norm(f.name or "")
+    )
+
+
+async def _landed_own(s: Session, f: Field5D, was: Stop, land: Stop) -> str | None:
     """Focus is on the field's own label or wrapper, or on the same field
-    drawn again (1.15.0): it has not moved to anything else."""
+    drawn again: it has not moved to anything else. `was`: the field before
+    the action. A field with the same name is the same field drawn again only
+    when `was` is no longer in the page; while it is, focus went to another
+    field. When the page has other fields of that name (a quantity box in
+    each row), it must also be in the same place."""
     if land.kind != "element" or land.frame_chain != f.frame_chain:
         return None
     if f.css_path:
         got = await s.traversal.reader.call(land, OWN_SPOT_FN, [f.css_path])
         if got:
             return got
-    if land.control == f.control and f.name and _norm(land.name or "") == _norm(f.name):
-        return "redrawn"
+    if _alike(land, f) and (land.css_path == f.css_path or not f.shares_name):
+        still = await s.traversal.reader.call(
+            was, "function () { return this.isConnected; }"
+        )
+        if still is False:
+            return "redrawn"
     return None
+
+
+def _error_frames(s: Session) -> int:
+    """Frames showing the browser's error page: their page was not loaded."""
+    return sum(f.url.startswith("chrome-error:") for f in s.page.frames)
+
+
+async def _elsewhere(s: Session, st: Stop, e: Effect, a: Attempt, errors0: int) -> None:
+    """A frame that loaded another page while the field stayed where it was
+    (a results panel below a drop-down) is a change of the page's content,
+    not of context: J2 reads it. When the field's own frame, or one around
+    it, left, the field cannot be reached and the effect stays a navigation."""
+    if "frame_navigation" not in e.kinds:
+        return
+    if not await s.traversal.reader.call(st, "function () { return true; }"):
+        return
+    e.kinds = ["frame_elsewhere" if k == "frame_navigation" else k for k in e.kinds]
+    a.outside_changed = True
+    if e.frame_missing or _error_frames(s) > errors0:
+        # The recording lacks the panel's page: what it shows is not known (M16).
+        e.unanswered = [*e.unanswered, "a frame's page"]
 
 
 def _mechanical(e: Effect | None) -> bool:
@@ -659,8 +708,61 @@ def unanswered(inst: Inst5D) -> list[str]:
 
 def _unknown(inst: Inst5D) -> bool:
     """Row M16: the page asked for an answer the recording lacks, so what the
-    change would have been cannot be read, and no question is asked."""
-    return change_of(inst) in ("focus", "content") and bool(unanswered(inst))
+    change would have been cannot be read, and no question is asked. Also when
+    nothing changed, as the answer may be what changes the page, unless the
+    field sends the same requests when it is not changed."""
+    a = inst.last
+    if a is None or a.interrupted or not unanswered(inst):
+        return False
+    ch = change_of(inst)
+    return ch in ("focus", "content") or (ch is None and a.same_untouched is not True)
+
+
+def _all_among(sent: list[str], untouched: list[str]) -> bool:
+    """Every request of `sent` is one of `untouched`, counted: a request sent
+    twice when the field is changed and once when it is not is one more."""
+    if UNREAD in sent:
+        return False
+    return not Counter(sent) - Counter(untouched)
+
+
+async def _same_untouched(
+    ctx: RunContext, st: State5D, fields: list[Field5D], i: int, a: Attempt
+) -> bool | None:
+    """On a fresh load, stay on the field as long as completing it took and
+    Tab away, changing nothing: are the attempt's unanswered requests sent
+    anyway (row M16)? None when the load could not be read."""
+    f = fields[i]
+    s: Session | None = None
+    try:
+        s, _ = await _session_for(ctx, st, fields, i)
+        here = await _arrive(
+            s,
+            f,
+            ARRIVE_SLACK + (f.index if f.index >= 0 else 0),
+            None if f.opened else ctx.plan,
+        )
+        if here is None:
+            return None
+        info = await s.traversal.reader.call(here, FIELD_FN) or {}
+        page = s.page
+
+        async def stay() -> None:
+            await page.wait_for_timeout(a.complete_s * 1000)
+
+        stayed = await observe(s, ctx.quiet_ms, stay, f.path_key, requests=True)
+        if not _own(info, await _read(s)):
+            return None
+        left = await observe(
+            s, ctx.quiet_ms, lambda: _tab_away(s, info), None, noise_ms=0, requests=True
+        )
+    except Exception:
+        return None
+    finally:
+        if s is not None:
+            await s.close()
+    sent = [q for e in [*a.complete, *([a.leave] if a.leave else [])] for q in e.asked]
+    return _all_among(sent, [*stayed.asked, *left.asked])
 
 
 def _lost(inst: Inst5D) -> bool:
@@ -714,6 +816,9 @@ async def run_field(
     value: str | None = None,
 ) -> tuple[Session | None, Inst5D]:
     f = fields[i]
+    f.shares_name = any(
+        g.path_key != f.path_key and _alike(g, f) for g in [*st.fields, *fields]
+    )
     inst = next((x for x in st.instances if x.field.path_key == f.path_key), None)
     if inst is None:
         inst = Inst5D(id=f"f{f.n}", field=f)
@@ -757,6 +862,8 @@ async def run_field(
     if a.interrupted:
         await s.close()
         return None, inst
+    if change_of(inst) is None and unanswered(inst) and not ctx.out_of_time():
+        a.same_untouched = await _same_untouched(ctx, st, fields, i, a)
     if change_of(inst) in ("submitted", "navigation", "new_page", "focus"):
         st.skip.append(f.path_key)
         await s.close()
@@ -997,6 +1104,9 @@ async def _collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
     groups = opened_fields(rv, taken)
     st.field_stops += sum(len(g) for g in groups)
     every = list(fields)
+    # Known from here, so a field that shares its name with one of the page's
+    # own is seen to (run_field, `shares_name`).
+    st.fields = every
     limit = 10**6 if ctx.no_time_limit else FIELD_MAX
     for group in groups:
         room = limit - len(every)
@@ -1015,7 +1125,6 @@ async def _collect(ctx: RunContext, walk: KeyboardWalk) -> State5D:
         group = group[:room]
         await _fill_pass(ctx, st, group, limit, known, len(every))
         every += group
-    st.fields = every
     st.read = {
         "page": what_was_read(
             _fields(walk) + [f for f in every if f.index < 0 or f.opened],

@@ -322,7 +322,7 @@ re-testing): confirm and remove, or remove the mark.
 ## 5.A to 5.H: forms
 
 - **5.A to 5.C:** how often nearby text sends a field to J1 is not
-  measured on real pages 5.C's J1 counts a control's own content (a
+  measured on real pages. 5.C's J1 counts a control's own content (a
   card button's date or time zone) as content, not a cue (5.C 1.18.0,
   #137 step 35c); a name that leaves out content that is also the only
   cue (a date shown inside a date picker's own button) is then complete.
@@ -331,10 +331,8 @@ re-testing): confirm and remove, or remove the mark.
   judged by that picture, one whose only cue is its own button's words
   by those words. A field 5.A could not decide makes 5.B NEEDS REVIEW
   when no other field is judged (A2u, 1.10.0); beside other judged
-  fields it is not counted, so a PASS there is "in what 5.B judged". Not
-  done: opening the panel a magnifier opens, and a magnifier as a label
-  (step 29, [#137](https://github.com/abbybowman/tobi508/issues/137)). On a page with no `<form>`, controls are grouped by the
-  page's header, navigation regions and footer (step 35a, [#134](https://github.com/abbybowman/tobi508/issues/134)); in the
+  fields it is not counted, so a PASS there is "in what 5.B judged". On a
+  page with no `<form>`, controls are grouped by the page's header, navigation regions and footer (step 35a, [#134](https://github.com/abbybowman/tobi508/issues/134)); in the
   rest of the page every control is still one group, so a button there
   joins every field there. A dropdown made of a menu button (SDE home's
   "All" category, which the key judges) is never an item. The judge
@@ -352,44 +350,26 @@ re-testing): confirm and remove, or remove the mark.
   words is not caught, and one that mentions something else not shown
   ("no error message visible") is held too. 5.A's and 5.C's J1 have no
   such check.
-- **5.D:** a navigation sends the form when it is a POST or a GET to a
-  form's own address carrying one of its fields (5.D 1.15.0, #137); a
-  script that sends the fields somewhere else reads as navigation (the
-  outcome is the same). A jump forward past a field
-  after Tab-away is not detected. A field whose request the recording
-  lacks (a filter that asks the server for its list) is left for a
-  person (M16, 5.D 1.15.0, #137 step 35b): the replay cannot show what
-  the answer would have done, so round 3's blog filters are NEEDS
-  REVIEW, not PASS. Only same-host fetch and XHR requests count; one to
-  another host is not read. "The same field drawn again" is a field of
-  the same kind and name in the same frame, so focus moved to another
-  field with the same name reads as no move. Focus lost to the page
-  after a redraw is left for a person when J2 says content only (M17;
-  round 2's SVS filters). `FIELD_MAX` (40) and
-  `FIELD_SECONDS` (1.1 s) are not calibrated on real pages. Fields
-  inside a menu or section that opens are filled (pass FO, 5.D 1.13.0,
-  #135); what 4.C's walk did not reach there still leaves it NEEDS
-  REVIEW (guard RC), options of a custom drop-down too (round 3's SDE
-  "All" list, Abby 2026-11-23). A field the Tab key reaches in opened
-  content only past the content's end is not filled. Round 3 has no
-  field inside opened content, so pass FO is shown on fixtures only
-  (f25 to f28).
-  Focus the page moves by itself (a pop-up on a timer, round 1's
-  Artemis III) is told from the field's by who made the `focus()` call
-  (5.D 1.16.0, #167; `cause.py`). A fill the page interrupts is done once
-  more on a fresh load; a pop-up that opens on every load leaves the
-  field NEEDS REVIEW (M18), and a pop-up shown on one load in ten seldom
-  hits the refill too. What cannot be traced is "not known": code that
-  resumes after `await`, a poll (an interval, or a timer that re-arms
-  itself), a page event that fires after typing began, server replies
-  and frames. Into a new pop-up or panel that is NEEDS REVIEW (M19);
-  elsewhere today's rows read it, so a FAIL is kept. A page timer set
-  at load that reacts to typing through a value the field's handler set,
-  without reading the field and without re-arming itself before typing
-  began (a poll whose first tick falls inside the fill), would read as
-  the page's own: assumed rare, not seen on any round. Focus that moves
-  with no call (an element removed, `autofocus`) is not known. 4.E's
-  dialogs that open on focus do not use `cause.py` yet.
+- **5.D, results that could be wrong:**
+
+  | Result | When | Seen on |
+  | --- | --- | --- |
+  | PASS | Ticking an item removes it, the list fills up again, and focus lands on a different item | A page built to try it |
+  | PASS | Leaving a field skips over the next field | None recorded |
+  | PASS | Changing a field asks another website for something, the recording lacks the answer, and nothing shows | None recorded |
+  | PASS | A field sends the same request whether or not it was changed, and what the page does with the answer depends on the field | None recorded |
+  | FAIL | A field is drawn again somewhere else on the page, or hidden and replaced by a copy, and focus goes to the new one | None recorded |
+
+- **5.D, left for a person:**
+
+  | When | What to check | Seen on |
+  | --- | --- | --- |
+  | Changing a field asks the page's own site for something the recording lacks (a filter, a results panel, usage tracking sent on a change) | Change it on the live page and see what happens | Round 1's Spot the Station, round 3's blog |
+  | The page redraws and focus is lost | Whether a keyboard user loses their place | Round 2's SVS home |
+  | A pop-up takes focus on every load, or TOBI cannot tell whether the field or the page opened it (a page timer that waits for a value is taken for the page's own) | Close it, fill in the field and see whether focus moves | Test pages |
+  | A field or option inside a menu or section that the Tab key did not reach there | Open it and fill it in by hand | Round 3's SDE "All" list |
+  | The page has more than 40 fields and the time limit is on | The fields after the first 40 | None recorded |
+
 - **5.F and 5.G:** the browser's own error messages are judged by their
   words, as the browser the test ran in shows them (5.F 1.18.0, 5.G
   1.13.0, #137): Chromium's are read; another browser or version can word
@@ -409,9 +389,10 @@ re-testing): confirm and remove, or remove the mark.
   picture beside the field but outside its box is read as a nearby
   picture, as before. A button that opens one field is not counted as its
   label (no page has needed it yet; Abby, 2026-11-29).
-- **5.F to 5.H:** a form that is only a button (M-02). **⚑ Check:** the
-  review marks M-02 fixed in part B (guard CN holds it at NEEDS
-  REVIEW), so this may now only be "not tested", not "not seen".
+- **5.F and 5.G:** a form that is only a button is DOES NOT APPLY: it has
+  no field to fill in wrong (checked 2026-12-23, #137). 5.H reads such a
+  form and leaves one with a consequence word ("Delete my account") to J1
+  (M-02, fixture `delete-button-form`).
 - **5.H** reads hidden forms for applicability only (5.H 1.9.0): one
   that J1 finds consequential and multi-step stays NEEDS REVIEW (it is
   never submitted); a hidden field inside a frame is not read. Since

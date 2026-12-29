@@ -22,7 +22,11 @@ def cmp():
     spec = importlib.util.spec_from_file_location("compare_r3", DIR / "compare.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod
+    # The script stubs the scorer's lock check for its own rerun; put it back,
+    # or a later test in this process scores a round nobody locked.
+    verify = mod.ascore._verify
+    yield mod
+    mod.ascore._verify = verify
 
 
 RESULT = '{"https://a.example/": {"1.3.1": {"result": "PASS", "elements": []}}'

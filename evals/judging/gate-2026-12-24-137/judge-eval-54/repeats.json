@@ -1,0 +1,100 @@
+{
+ "5.A-f62-search-box-picture-in-dark-bar": {
+  "a": [
+   "graphic"
+  ],
+  "b": [
+   "graphic"
+  ],
+  "c": [
+   "graphic"
+  ],
+  "d": [
+   "graphic"
+  ]
+ },
+ "5.A-f63-search-box-picture-over-it": {
+  "a": [
+   "graphic"
+  ],
+  "b": [
+   "graphic"
+  ],
+  "c": [
+   "graphic"
+  ],
+  "d": [
+   "graphic"
+  ]
+ },
+ "5.A-f64-search-box-unrelated-picture": {
+  "a": [
+   "graphic"
+  ],
+  "b": [
+   "graphic"
+  ],
+  "c": [
+   "graphic"
+  ],
+  "d": [
+   "graphic"
+  ]
+ },
+ "5.A-f68-select-shows-a-value": {
+  "a": [
+   "not_labeled"
+  ],
+  "b": [
+   "not_labeled"
+  ],
+  "c": [
+   "not_labeled"
+  ],
+  "d": [
+   "not_labeled"
+  ]
+ },
+ "5.A-f69-select-shows-a-prompt": {
+  "a": [
+   "unsure"
+  ],
+  "b": [
+   "unsure"
+  ],
+  "c": [
+   "unsure"
+  ],
+  "d": [
+   "unsure"
+  ]
+ },
+ "5.A-f75-select-arrow-is-a-background": {
+  "a": [
+   "not_labeled"
+  ],
+  "b": [
+   "not_labeled"
+  ],
+  "c": [
+   "not_labeled"
+  ],
+  "d": [
+   "not_labeled"
+  ]
+ },
+ "5.A-f76-select-with-globe-and-arrow": {
+  "a": [
+   "graphic"
+  ],
+  "b": [
+   "graphic"
+  ],
+  "c": [
+   "graphic"
+  ],
+  "d": [
+   "graphic"
+  ]
+ }
+}

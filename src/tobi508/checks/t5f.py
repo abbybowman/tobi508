@@ -199,7 +199,8 @@ FORMS_JS = (
     // and anything that limits what its fields accept.
     const formEl = key ? els[f.fields[0]].form : null;
     const own = f.fields.map((i) => els[i]);
-    const said = (t) => /search/i.test(t || '');
+    // "research" does not say search (#137, fixture f39).
+    const said = (t) => /search/i.test((t || '').replace(/research/gi, ''));
     const marks = [];
     if ((formEl || own[0]).closest('[role=search], search')) marks.push('landmark');
     if (formEl && said(formEl.getAttribute('action'))) marks.push('action');

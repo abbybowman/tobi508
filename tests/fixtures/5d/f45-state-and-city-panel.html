@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F45 Sightings</title></head><body>
+<h1>Sighting times</h1>
+<p><label for="state">State</label> <select id="state"><option value="">Select a state</option><option>Ohio</option><option>Iowa</option></select></p>
+<p><label for="city">City</label> <select id="city"><option value="">Select a city</option><option>Ames</option><option>Akron</option></select></p>
+<p><button type="button">Print</button></p>
+<iframe id="viewer" title="Sighting times" src="f40-panel.html" width="600" height="200"></iframe>
+<p><a href="#top">Back to top</a></p>
+<script>
+const viewer = document.getElementById("viewer");
+document.getElementById("state").addEventListener("change", () => { viewer.src = "http://127.0.0.1:1/state"; });
+document.getElementById("city").addEventListener("change", () => { viewer.src = "http://127.0.0.1:1/city"; });
+</script></body></html>

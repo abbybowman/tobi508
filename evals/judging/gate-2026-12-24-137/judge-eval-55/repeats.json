@@ -1,0 +1,46 @@
+{
+ "5.D-f38-leaving-jumps-to-same-name": {
+  "a": {
+   "5.D-f2-J1": "not_told"
+  },
+  "b": {
+   "5.D-f2-J1": "not_told"
+  }
+ },
+ "5.D-f40-select-loads-panel": {
+  "a": {
+   "5.D-f1-J2": "content_only",
+   "5.D-f1-J1": "not_told"
+  },
+  "b": {
+   "5.D-f1-J2": "content_only",
+   "5.D-f1-J1": "not_told"
+  }
+ },
+ "5.D-f42-select-in-frame-leaves": {
+  "a": {
+   "5.D-f1-J1": "not_told"
+  },
+  "b": {
+   "5.D-f1-J1": "not_told"
+  }
+ },
+ "5.D-f44-order-rows-drawn-again": {
+  "a": {
+   "5.D-f2-J1": "not_told"
+  },
+  "b": {
+   "5.D-f2-J1": "not_told"
+  }
+ },
+ "5.D-f46-day-and-times-panel": {
+  "a": {
+   "5.D-f1-J2": "content_only",
+   "5.D-f1-J1": "not_told"
+  },
+  "b": {
+   "5.D-f1-J2": "content_only",
+   "5.D-f1-J1": "not_told"
+  }
+ }
+}

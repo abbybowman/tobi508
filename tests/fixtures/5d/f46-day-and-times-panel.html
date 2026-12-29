@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F46 Sightings</title></head><body>
+<h1>Sighting times</h1>
+<p><span id="l">Day</span> <span id="day" role="spinbutton" tabindex="0" aria-labelledby="l" aria-valuenow="5" aria-valuemin="1" aria-valuemax="30">5</span></p>
+<p><button type="button">Print</button></p>
+<iframe id="viewer" title="Sighting times" src="f40-panel.html" width="600" height="200"></iframe>
+<p><a href="#top">Back to top</a></p>
+<script>
+const day = document.getElementById("day");
+day.addEventListener("keydown", (e) => {
+  const step = {ArrowUp: 1, ArrowDown: -1}[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const n = Number(day.getAttribute("aria-valuenow")) + step;
+  day.setAttribute("aria-valuenow", n);
+  day.textContent = n;
+  document.getElementById("viewer").src = "data:text/html,<title>Times</title><p>6:12 PM, 7:49 PM</p>";
+});
+</script></body></html>

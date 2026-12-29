@@ -14,7 +14,7 @@ import pytest
 from tobi508.checks import t5d
 from tobi508.engine import first_match
 from tobi508.models import TestId
-from tobi508.observe import Effect
+from tobi508.observe import UNREAD, Effect, asked
 from tobi508.pipeline import run_tt_tests
 
 from .conftest import FIXTURES
@@ -183,6 +183,70 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M11", "M11"],
         "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
     },
+    # Leaving the second box puts focus in the first, another box with the
+    # same name: the box that was left is still there, so focus moved.
+    "f38-leaving-jumps-to-same-name": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
+    # Choosing a state asks the site where to go; the copy has no answer and
+    # nothing shows (the page ignores a failed request).
+    "f39-unanswered-request-shows-nothing": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M16"],
+    },
+    # Leaving each field sends the same request whether or not it was filled in
+    # (the site's own log), and nothing shows: not the field's change.
+    "f47-visit-log": {"outcome": "PASS", "rows": []},
+    # The request goes to one address, but what was filled in is in its body
+    # (State) or a header (Note): not the request an untouched field sends.
+    "f48-office-lookup-on-leave": {"outcome": "NEEDS_REVIEW", "rows": ["M16", "M16"]},
+    # Choosing a state sends the request that leaving it sends anyway: one
+    # more than an untouched field sends, and that one is the change's.
+    "f49-visit-log-and-lookup": {"outcome": "NEEDS_REVIEW", "rows": ["M16"]},
+    # A drop-down that shows its choice's page in a panel (a frame) below it:
+    # the field and focus stay, so the change is content. Round 1's p01.
+    "f40-select-loads-panel": {
+        "outcome": "PASS",
+        "rows": ["M11"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    # The same, and the copy lacks the panel's page.
+    "f41-select-loads-missing-panel": {"outcome": "NEEDS_REVIEW", "rows": ["M16"]},
+    # A form inside a frame, drawn again after a value changes: the next Tab
+    # starts at the top of the frame. The pattern Abby failed on round 2's 5340,
+    # whose recording lacks the scripts that do it: focus is lost, M17.
+    "f43-frame-redraw-loses-focus": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M17", "M17", "M17", "M17"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    # Leaving the second box draws both rows again and puts focus in the first,
+    # another box with the same name: the box that was left is gone from the
+    # page, but focus is not on its new copy, so focus moved. Was PASS.
+    "f44-order-rows-drawn-again": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
+    # Two drop-downs load one panel and the copy lacks both pages. The second
+    # replaces one error page with another, so no frame's address changes; it
+    # read as no change, and only State was left for a person.
+    "f45-state-and-city-panel": {"outcome": "NEEDS_REVIEW", "rows": ["M16", "M16"]},
+    # A day that only the Up and Down arrows change, with a panel: read as
+    # f40 is, though the first key (Right) does nothing. Was a navigation.
+    "f46-day-and-times-panel": {
+        "outcome": "PASS",
+        "rows": ["M11"],
+        "answers": {"J2": {"choice": "content_only"}, "J1": {"choice": "not_told"}},
+    },
+    # A drop-down that takes its own frame to another page, field and all.
+    "f42-select-in-frame-leaves": {
+        "outcome": "FAIL",
+        "rows": ["M9"],
+        "answers": NOT_TOLD,
+    },
     # The filters and the feed drawn again replace the element Tab went to:
     # focus falls to the page, which is not focus moved to another control
     # (M17, a person looks). Round 2's SVS home. Leaving the last box goes to
@@ -204,7 +268,7 @@ EXPECTED: dict[str, dict] = {
     # the page's own (a poll can read the field), so today's rows: FAIL.
     "f37-poll-moves-focus": {"outcome": "FAIL", "rows": ["M9"], "answers": NOT_TOLD},
 }
-HELPERS = {"f01-other", "f09-frame", "f20-frame"}
+HELPERS = {"f01-other", "f09-frame", "f20-frame", "f40-panel", "f42-frame", "f43-frame"}
 # Pages a pop-up opens on by itself on a timer (#167): tested only with the
 # fill held so the timer fires during it (HELD, below).
 TIMED = {"f34-timed-popup-search", "f35-timed-popup-field-moves-focus"}
@@ -552,3 +616,27 @@ async def test_a_navigation_carrying_the_form_reads_as_sending_it(
     )
     text = " ".join(i.plain or "" for i in got["finding"].instances)
     assert "sends the form" in text, text
+
+
+class _Request:
+    def __init__(self, method="GET", body=None, **headers):
+        self.url, self.method = "https://a.gov/next", method
+        self.post_data_buffer, self.headers = body, headers
+
+
+def test_what_a_request_asked_is_all_of_it():
+    """Row M16: what was typed can travel in the body or a header."""
+    assert asked(_Request()) == asked(_Request())
+    assert asked(_Request("POST", b"s=md")) == asked(_Request("POST", b"s=md"))
+    assert asked(_Request("POST", b"s=md")) != asked(_Request("POST", b"s="))
+    assert asked(_Request(note="Test")) != asked(_Request(note="none"))
+    assert asked(_Request("POST")) == UNREAD
+
+
+def test_requests_sent_anyway_are_counted():
+    """Row M16: one more than the untouched field sends is the change's, and
+    a request that could not be read matches nothing."""
+    assert t5d._all_among(["a"], ["a", "b"])
+    assert not t5d._all_among(["a", "a"], ["a"])
+    assert not t5d._all_among(["a", "b"], ["a"])
+    assert not t5d._all_among([UNREAD], [UNREAD])

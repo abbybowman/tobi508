@@ -1,0 +1,1119 @@
+{
+ "5.D-baseline-TC10.C-3-fail-1": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "changes_context",
+     "reasons": "The whole form is replaced by a \"Form Submitted\" page, a new step."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J2",
+    "rationale": "The whole form is replaced by a \"Form Submitted\" page, a new step."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Name First Last\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "\"Name First Last\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f2:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-baseline-TC10.C-3-fail-2": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-baseline-TC10.C-3-fail-3": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"How would you like your steak?\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"How would you like your steak?\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f01-jump-menu": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"State\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"State\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f02-jump-menu-notice-before": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "told",
+     "quote": "Pick a state from the list and its office page opens right away.",
+     "reasons": "The text before the field says the office page opens as soon as a state is picked."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field says the office page opens as soon as a state is picked."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M8",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f03-submit-when-last-field-filled": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f3-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f3:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f04-radio-opens-window": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Do you already have an account?\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"Do you already have an account?\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f05-phone-auto-advance": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Phone number Area code\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"Phone number Area code\" only labels or introduces the field; nothing says what changing it will do."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Phone number Area code Prefix\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "\"Phone number Area code Prefix\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "f2:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f06-phone-auto-advance-notice": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "told",
+     "quote": "Once you type all the digits of one part of the phone number, the cursor jumps on to the next part.",
+     "reasons": "The text says the cursor jumps on once a part of the number is typed."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text says the cursor jumps on once a part of the number is typed."
+   },
+   {
+    "choice": {
+     "choice": "told",
+     "quote": "Once you type all the digits of one part of the phone number, the cursor jumps on to the next part.",
+     "reasons": "The text says the cursor jumps on once a part of the number is typed."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "The text says the cursor jumps on once a part of the number is typed."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M8",
+   "f2:M8",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f07-checkbox-reveals-fields": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "Two more address fields appear for the box just ticked; the rest of the page stays."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J2",
+    "rationale": "Two more address fields appear for the box just ticked; the rest of the page stays."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Street\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "\"Street\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f2:M11",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f09-field-in-iframe": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f10-zip-submits-when-valid": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "value",
+     "reasons": "A ZIP code field with pattern [0-9]{5} takes five digits; this is a placeholder value.",
+     "value": "12345"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J3",
+    "rationale": "A ZIP code field with pattern [0-9]{5} takes five digits; this is a placeholder value."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "Text only labels the field"
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field is only \"ZIP code\", which labels the field and says nothing about the form being sent when the field changes."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f11-jump-menu-notice-after": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"State\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"State\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f12-slider-reloads": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f15-filter-checkboxes-navigate": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "f2:M9",
+   "f3:M9",
+   "f4:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f16-checkbox-shows-full-terms": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "changes_context",
+     "reasons": "A large bordered Terms of use panel covers most of the page, including the form."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J2",
+    "rationale": "A large bordered Terms of use panel covers most of the page, including the form."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f2:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f17-blur-moves-focus-now": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Name\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"Name\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f18-blur-moves-focus-later": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "f2:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f19-rerender-on-change": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f20-blur-moves-focus-from-frame": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "f2:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f21-blur-checks-without-moving": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "Only a short status message is added below the form."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J2",
+    "rationale": "Only a short status message is added below the form."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Name\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"Name\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M11",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f23-web-component-shows-full-terms": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "changes_context",
+     "reasons": "A large bordered Terms of use panel covers most of the page, including the form."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J2",
+    "rationale": "A large bordered Terms of use panel covers most of the page, including the form."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f2:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f26-section-select-sends-form": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1001-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1001:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f30-focus-on-own-wrapper": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Topic\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"Topic\" only labels or introduces the field; nothing says what changing it will do."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "Only the story count updates; layout and topic stay the same."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J2",
+    "rationale": "Only the story count updates; layout and topic stay the same."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "Only the story count updates; layout and topic stay the same."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J2",
+    "rationale": "Only the story count updates; layout and topic stay the same."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M11",
+   "f2:M11",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f31-focus-on-same-field-redrawn": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Topic\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"Topic\" only labels or introduces the field; nothing says what changing it will do."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "Only the story count updates; layout and topic stay the same."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J2",
+    "rationale": "Only the story count updates; layout and topic stay the same."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "Only the story count updates; focus moved to a link, page otherwise unchanged."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J2",
+    "rationale": "Only the story count updates; focus moved to a link, page otherwise unchanged."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M11",
+   "f2:M11",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f32-filter-redraw-loses-focus": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Filters\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"Filters\" only labels or introduces the field; nothing says what changing it will do."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "The list is filtered to the box just ticked; same page, headings and controls."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J2",
+    "rationale": "The list is filtered to the box just ticked; same page, headings and controls."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "The list updates to match the filters; same page, headings and controls."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J2",
+    "rationale": "The list updates to match the filters; same page, headings and controls."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M17",
+   "f2:M11",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f33-change-sends-form-by-address": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Order\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"Order\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f37-poll-moves-focus": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f38-leaving-jumps-to-same-name": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f2:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f40-select-loads-panel": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "Only the box below shows the chosen city's times; the page is otherwise the same."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J2",
+    "rationale": "Only the box below shows the chosen city's times; the page is otherwise the same."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M11",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f42-select-in-frame-leaves": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"State\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "\"State\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f43-frame-redraw-loses-focus": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "A summary line is added or updated under the form; the fields and layout stay."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J2",
+    "rationale": "A summary line is added or updated under the form; the fields and layout stay."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "A summary line is added or updated under the form; the fields and layout stay."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J2",
+    "rationale": "A summary line is added or updated under the form; the fields and layout stay."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "A summary line is added or updated under the form; the fields and layout stay."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f3-J2",
+    "rationale": "A summary line is added or updated under the form; the fields and layout stay."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f3-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   },
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "A summary line is added or updated under the form; the fields and layout stay."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f4-J2",
+    "rationale": "A summary line is added or updated under the form; the fields and layout stay."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f4-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M17",
+   "f2:M17",
+   "f3:M17",
+   "f4:M17",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f44-order-rows-drawn-again": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "\"Notebook Folder\" only labels or introduces the field; nothing says what changing it will do."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f2-J1",
+    "rationale": "\"Notebook Folder\" only labels or introduces the field; nothing says what changing it will do."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f2:M9",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ },
+ "5.D-f46-day-and-times-panel": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "content_only",
+     "reasons": "Only the box below fills with times for the chosen day; the page is otherwise the same."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J2",
+    "rationale": "Only the box below fills with times for the chosen day; the page is otherwise the same."
+   },
+   {
+    "choice": {
+     "choice": "not_told",
+     "reasons": "The text before the field only names things; it does not describe this change."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "5.D-f1-J1",
+    "rationale": "The text before the field only names things; it does not describe this change."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "f1:M11",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "5.D"
+ }
+}

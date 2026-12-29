@@ -167,6 +167,30 @@ EXPECTED: dict[str, dict] = {
         "5.B": {"outcome": "PASS"},  # the judge eval reads it
         "5.C": {"outcome": "FAIL", "rows": ["M3"]},
     },
+    # #137: two frames with one address, a label beside the first only. Each
+    # field is pictured in its own frame, so the second is not given the
+    # first's label (it was: 5.A PASS).
+    "f73-two-frames-one-address": {
+        "5.A": {
+            "outcome": "FAIL",
+            "rows": ["M4", "M5"],
+            "answers": labeled("Mission name") | {"c2-J1": {"choice": "not_labeled"}},
+        },
+        "5.B": {"outcome": "PASS"},  # the judge eval reads it
+        "5.C": {"outcome": "FAIL", "rows": ["M3", "M3"]},
+    },
+    # #137 steps 35d and 37 together: a checkbox the frame's style hides is
+    # pictured from its shown label in the frame too (its picture was 1 px
+    # wide).
+    "f74-frame-styled-checkbox": {
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": labeled("Send it to me"),
+        },
+        "5.B": {"outcome": "PASS"},  # the judge eval reads it
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
     # #137 step 37 (5.B 1.16.0): a button's words that name the setting it
     # changes ("Arrange by:" beside a list of orders) are descriptive; round
     # 2's search page. 5.B is read by the judge eval.
@@ -245,6 +269,22 @@ EXPECTED: dict[str, dict] = {
             "outcome": "NEEDS_REVIEW",
             "rows": ["M6"],
             "answers": {"J1": {"choice": "unsure"}},
+        },
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    # #137 (5.A 1.20.0): the arrow a style draws as a background picture is
+    # part of the drop-down, not a label; a globe drawn in it still counts.
+    "f75-select-arrow-is-a-background": {
+        "5.A": {"outcome": "FAIL", "rows": ["M5"], "answers": NOT_LABELED},
+        "5.C": {"outcome": "FAIL", "rows": ["M3"]},
+    },
+    "f76-select-with-globe-and-arrow": {
+        "5.A": {
+            "outcome": "PASS",
+            "rows": ["M4"],
+            "answers": {
+                "J1": {"choice": "graphic", "reasons": "a globe drawn in the box"}
+            },
         },
         "5.C": {"outcome": "FAIL", "rows": ["M3"]},
     },
@@ -592,7 +632,9 @@ async def run_both(settings, url: str, answers: dict[str, dict], extra) -> dict:
             break
         sent = []
         for q in qs:
-            f = (answers.get(q.test_id.value) or {}).get(
+            by_id = answers.get(q.test_id.value) or {}
+            # "c2-J1" answers one item's question, "J1" every other's.
+            f = by_id.get(q.question_id.split("-", 1)[-1]) or by_id.get(
                 q.question_id.rsplit("-", 1)[-1]
             )
             assert f is not None, f"{url}: no scripted answer for {q.question_id}"
@@ -759,6 +801,52 @@ async def test_a_frame_field_is_pictured_in_place(settings, server, drafts):  # 
     img = Image.open(run_dir / rel).convert("RGB")
     red = sum(1 for p in img.getdata() if p[0] > 170 and p[1] < 60 and p[2] < 70)
     assert red > 200, red  # the page's red tag beside the frame is in it
+
+
+async def test_two_frames_with_one_address_are_each_read_in_place(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 step 37: a frame is found again by its place in the page, not by
+    its address alone, so the second field never shows the words beside the
+    first (principle 3)."""
+    out = await run_tt_tests(
+        settings, f"{server.base}/5a/f73-two-frames-one-address.html", [TestId.T5A]
+    )
+    qs = [q for q in out.report.open_questions if q.question_id.endswith("-J1")]
+    assert [q.input["text"] for q in qs] == [["Mission name"], []]
+
+
+async def test_a_frame_checkbox_is_pictured_from_its_label(
+    settings,
+    server,
+    drafts,  # noqa: F811
+):
+    """#137 steps 35d and 37: the picture in the frame shows the label."""
+    from PIL import Image
+
+    out = await run_tt_tests(
+        settings, f"{server.base}/5a/f74-frame-styled-checkbox.html", [TestId.T5A]
+    )
+    [q] = [q for q in out.report.open_questions if q.question_id.endswith("-J1")]
+    rel = q.input["image_a"].split("/", 3)[-1]
+    with Image.open(settings.runs_dir / out.run_id / rel) as img:
+        assert img.width > 100, img.size
+
+
+async def test_out_of_time_keeps_no_frame_alone_picture():
+    """#137 step 37: when there is no time to picture a frame's field in
+    place, it has no picture, never the one of the frame opened alone."""
+    from types import SimpleNamespace
+
+    from tobi508.labels import Comp, LabelsPass, _picture_in_place
+
+    c = Comp(n=1, kind="text field", css="#q", entry=True, image="alone.png")
+    c.frame_chain, c.frame_url = ["#f"], "https://example.gov/f"
+    lp = LabelsPass(components=[c])
+    await _picture_in_place(SimpleNamespace(out_of_time=lambda: True), lp)
+    assert (c.image, c.pictured_in_place) == (None, False)
 
 
 @pytest.mark.parametrize(

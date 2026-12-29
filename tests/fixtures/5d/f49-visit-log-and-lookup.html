@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F49 Offices</title></head><body>
+<h1>Find an office</h1>
+<form onsubmit="return false">
+<p><label for="state">State</label> <select id="state"><option value="">Choose</option><option value="md">Maryland</option><option value="va">Virginia</option></select></p>
+</form>
+<p><a href="#top">Back to top</a></p>
+<script>
+// Leaving the field asks for the next step and only keeps the answer.
+// Choosing a state sends the same request, and goes where the answer says.
+const state = document.getElementById("state");
+const next = () => fetch("/office-api/next").then((r) => r.json());
+state.addEventListener("change", () => {
+  next().then((d) => { location.href = d.url; }).catch(() => {});
+});
+state.addEventListener("blur", () => { next().catch(() => {}); });
+</script></body></html>

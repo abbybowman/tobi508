@@ -1,0 +1,995 @@
+[
+ {
+  "round": 1,
+  "page": "p01",
+  "url": "https://www.nasa.gov/spot-the-station/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "needs_review",
+  "rows": [
+   "A3",
+   "f2:M1",
+   "f3:M16",
+   "WK",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Fail",
+   "verdict": "false_fail",
+   "rows": [
+    "A3",
+    "G2"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 1,
+  "page": "p02",
+  "url": "https://www.nasa.gov/?search=artemis",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "G4",
+   "CN"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G4",
+    "CN"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 1,
+  "page": "p03",
+  "url": "https://www.nasa.gov/forms/nssc-accounts-receivable",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "needs_review",
+  "rows": [
+   "A3",
+   "G4",
+   "CN"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G4",
+    "CN"
+   ]
+  },
+  "answers": [
+   {
+    "q": "5.D-f6-J3",
+    "choice": "value"
+   },
+   {
+    "q": "5.D-f10-J3",
+    "choice": "value"
+   }
+  ]
+ },
+ {
+  "round": 1,
+  "page": "p04",
+  "url": "https://www.nasa.gov/careers/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "WK",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "WK",
+    "G3"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 1,
+  "page": "p05",
+  "url": "https://www.nasa.gov/missions/",
+  "key": "Fail",
+  "adjudicated": null,
+  "outcome": "FAIL",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "f3:M9",
+   "f4:M9",
+   "f5:M9",
+   "f6:M9",
+   "f7:M9",
+   "f8:M9",
+   "f9:M9",
+   "f10:M9",
+   "f11:M9",
+   "f12:M9",
+   "f13:M9",
+   "f14:M9",
+   "f15:M9",
+   "f16:M9",
+   "f17:M9",
+   "f18:M9",
+   "f19:M9",
+   "f20:M9",
+   "f21:M9",
+   "f22:M9",
+   "f23:M9",
+   "f24:M9",
+   "f25:M9",
+   "f26:M9",
+   "f27:M9",
+   "f28:M9",
+   "f29:M9",
+   "f30:M9",
+   "f31:M9",
+   "f32:M9",
+   "f33:M9",
+   "f34:M9",
+   "f35:M9",
+   "f36:M9",
+   "f37:M9",
+   "f38:M9",
+   "f39:M9",
+   "f40:M9",
+   "f41:M9",
+   "f42:M9",
+   "f43:M9",
+   "f44:M9",
+   "f45:M9",
+   "f46:M9",
+   "f47:M9",
+   "f48:M9",
+   "f49:M9",
+   "f50:M9",
+   "f51:M9",
+   "f52:M9",
+   "f53:M9",
+   "f54:M9",
+   "f55:M9",
+   "f56:M9",
+   "f57:M9",
+   "f58:M9",
+   "f59:M9",
+   "f60:M9",
+   "f61:M9",
+   "f62:M9",
+   "f63:M9",
+   "f64:M9",
+   "f65:M9",
+   "f66:M9",
+   "f67:M9",
+   "f68:M9",
+   "f69:M9",
+   "f70:M9",
+   "f71:M9",
+   "f72:M9",
+   "f73:M9",
+   "f74:M9",
+   "f75:M9",
+   "f76:M9",
+   "f77:M9",
+   "f78:M9",
+   "f79:M9",
+   "f80:M9",
+   "f81:M9",
+   "f82:M9",
+   "f83:M9",
+   "f84:M9",
+   "G2"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Fail",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G2"
+   ]
+  },
+  "answers": [
+   {
+    "q": "5.D-f3-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f7-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f39-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f76-J1",
+    "choice": "not_told"
+   }
+  ]
+ },
+ {
+  "round": 1,
+  "page": "p06",
+  "url": "https://www.nasa.gov/mission/artemis-iii/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G4",
+    "RC"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 1,
+  "page": "p07",
+  "url": "https://www.nasa.gov/feature/naca-at-110-special-feature/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "G4",
+   "CN"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G4",
+    "CN"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 1,
+  "page": "p08",
+  "url": "https://www.nasa.gov/news-release/nasa-releases-max-power-key-events-for-media-participants/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "G4",
+   "CN"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G4",
+    "CN"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 1,
+  "page": "p09",
+  "url": "https://www.nasa.gov/gallery/ksc-history/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "G4",
+   "CN"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G4",
+    "CN"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p01",
+  "url": "https://svs.gsfc.nasa.gov/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "needs_review",
+  "rows": [
+   "A3",
+   "f1001:M16",
+   "f1002:M16",
+   "f1003:M16",
+   "f1004:M16",
+   "f1005:M16",
+   "f1006:M16",
+   "f1007:M16",
+   "f1008:M16",
+   "f1009:M16",
+   "f1010:M16",
+   "f1011:M16",
+   "f1012:M16",
+   "f1013:M16",
+   "f1014:M16",
+   "f1015:M16",
+   "f1016:M16",
+   "f1017:M16",
+   "f1018:M16",
+   "f1019:M16",
+   "f1020:M16",
+   "f1021:M16",
+   "f1022:M16",
+   "f1023:M16",
+   "f1024:M16",
+   "f1025:M16",
+   "f1026:M16",
+   "f1027:M16",
+   "f1028:M16",
+   "f1029:M16",
+   "f1030:M16",
+   "f1031:M16",
+   "f1032:M16",
+   "f1033:M16",
+   "f1034:M16",
+   "f1035:M16",
+   "f1036:M16",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G3"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p02",
+  "url": "https://svs.gsfc.nasa.gov/help/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "PASS",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "G4"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Pass",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G4"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p03",
+  "url": "https://svs.gsfc.nasa.gov/search/",
+  "key": "Fail",
+  "adjudicated": null,
+  "outcome": "FAIL",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "f3:M9",
+   "f4:M9",
+   "f5:M9",
+   "f6:M9",
+   "f7:M9",
+   "f8:M9",
+   "f9:M9",
+   "f10:M9",
+   "f11:M9",
+   "f12:M9",
+   "f13:M9",
+   "f14:M9",
+   "f15:M9",
+   "f16:M9",
+   "f17:M9",
+   "f18:M9",
+   "f21:M9",
+   "f22:M9",
+   "f23:M9",
+   "f24:M9",
+   "f25:M9",
+   "f26:M9",
+   "f27:M9",
+   "f28:M9",
+   "f29:M9",
+   "f30:M9",
+   "f31:M9",
+   "f32:M9",
+   "f33:M9",
+   "f34:M9",
+   "f35:M9",
+   "f36:M9",
+   "f37:M9",
+   "f38:M9",
+   "f39:M9",
+   "f40:M9",
+   "f41:M9",
+   "f42:M9",
+   "f43:M9",
+   "f44:M9",
+   "f45:M9",
+   "f46:M9",
+   "f47:M9",
+   "f48:M9",
+   "f49:M9",
+   "f50:M9",
+   "f51:M9",
+   "f52:M9",
+   "f53:M9",
+   "f54:M9",
+   "f55:M9",
+   "f56:M9",
+   "f57:M9",
+   "f58:M9",
+   "f59:M9",
+   "f60:M9",
+   "f61:M9",
+   "f62:M9",
+   "f63:M9",
+   "f64:M9",
+   "f65:M9",
+   "f66:M9",
+   "f67:M9",
+   "f68:M9",
+   "f69:M9",
+   "f70:J1?",
+   "f71:J1?",
+   "f72:J1?",
+   "f73:J1?",
+   "f74:J1?",
+   "f75:J1?",
+   "f76:J1?",
+   "f77:J1?",
+   "f78:J1?",
+   "f79:J1?",
+   "f80:J1?",
+   "f81:J1?",
+   "G2"
+  ],
+  "still_open": 2,
+  "gate_142": {
+   "tool": "Fail",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G2"
+   ]
+  },
+  "answers": [
+   {
+    "q": "5.D-f3-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f4-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f8-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f18-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f21-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f31-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f41-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f51-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f59-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f67-J1",
+    "choice": "not_told"
+   }
+  ]
+ },
+ {
+  "round": 2,
+  "page": "p04",
+  "url": "https://svs.gsfc.nasa.gov/gallery/the-galleries/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "PASS",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "G4"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Pass",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G4"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p05",
+  "url": "https://svs.gsfc.nasa.gov/cilab/",
+  "key": "Does Not Apply",
+  "adjudicated": null,
+  "outcome": "DNA",
+  "verdict": "agree",
+  "rows": [
+   "A1",
+   "G1"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Does Not Apply",
+   "verdict": "agree",
+   "rows": [
+    "A1",
+    "G1"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p06",
+  "url": "https://svs.gsfc.nasa.gov/14592/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "needs_review",
+  "rows": [
+   "A3",
+   "f2:M1",
+   "f3:M1",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G3"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p07",
+  "url": "https://svs.gsfc.nasa.gov/14194/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "needs_review",
+  "rows": [
+   "A3",
+   "f2:M1",
+   "f3:M1",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G3"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p08",
+  "url": "https://svs.gsfc.nasa.gov/5340/",
+  "key": "Fail",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "WK",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "WK",
+    "G3"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p09",
+  "url": "https://svs.gsfc.nasa.gov/5144/",
+  "key": "Fail",
+  "adjudicated": "Pass",
+  "outcome": "PASS",
+  "verdict": "validated_catch",
+  "rows": [
+   "A3",
+   "G4"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Pass",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G4"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 2,
+  "page": "p10",
+  "url": "https://svs.gsfc.nasa.gov/4914/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "needs_review",
+  "rows": [
+   "A3",
+   "f2:M1",
+   "f3:M1",
+   "f4:M1",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G3"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 3,
+  "page": "p01",
+  "url": "https://science.data.nasa.gov/",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "PASS",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "G4"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Pass",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G4"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 3,
+  "page": "p02",
+  "url": "https://science.data.nasa.gov/blog",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "needs_review",
+  "rows": [
+   "A3",
+   "f2:M16",
+   "f3:M16",
+   "f4:M16",
+   "f5:M16",
+   "f6:M16",
+   "f7:M16",
+   "f8:M16",
+   "f9:M16",
+   "f10:M16",
+   "f11:M16",
+   "G3"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G3"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 3,
+  "page": "p03",
+  "url": "https://science.data.nasa.gov/contact",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "PASS",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "G4"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Pass",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G4"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 3,
+  "page": "p04",
+  "url": "https://science.data.nasa.gov/search?rendered_item=test&sort_by=rel",
+  "key": "Fail",
+  "adjudicated": null,
+  "outcome": "FAIL",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "f3:M9",
+   "f4:M9",
+   "f5:M9",
+   "f6:M9",
+   "f7:M9",
+   "G2"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Fail",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G2"
+   ]
+  },
+  "answers": [
+   {
+    "q": "5.D-f3-J1",
+    "choice": "not_told"
+   },
+   {
+    "q": "5.D-f4-J1",
+    "choice": "not_told"
+   }
+  ]
+ },
+ {
+  "round": 3,
+  "page": "p05",
+  "url": "https://science.data.nasa.gov/fits/verifier",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "PASS",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "G4"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Pass",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G4"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 3,
+  "page": "p06",
+  "url": "https://science.data.nasa.gov/fits/sample-files",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "PASS",
+  "verdict": "agree",
+  "rows": [
+   "A3",
+   "G4"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Pass",
+   "verdict": "agree",
+   "rows": [
+    "A3",
+    "G4"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 3,
+  "page": "p07",
+  "url": "https://science.data.nasa.gov/data-governance-community/home",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "G4",
+   "RC"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G3"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 3,
+  "page": "p08",
+  "url": "https://science.data.nasa.gov/data-governance-community/forum",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "needs_review",
+  "rows": [
+   "A3",
+   "f2:M11",
+   "G4",
+   "RC"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G4",
+    "RC"
+   ]
+  },
+  "answers": [
+   {
+    "q": "5.D-f2-J2",
+    "choice": "content_only"
+   },
+   {
+    "q": "5.D-f2-J1",
+    "choice": "not_told"
+   }
+  ]
+ },
+ {
+  "round": 3,
+  "page": "p09",
+  "url": "https://science.data.nasa.gov/science-discovery-engine/search/sde/home",
+  "key": "Pass",
+  "adjudicated": null,
+  "outcome": "NEEDS_REVIEW",
+  "verdict": "not_performed",
+  "rows": [
+   "A3",
+   "G4",
+   "RC"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": null,
+   "verdict": "needs_review",
+   "rows": [
+    "A3",
+    "G4",
+    "RC"
+   ]
+  },
+  "answers": []
+ },
+ {
+  "round": 3,
+  "page": "p10",
+  "url": "https://science.data.nasa.gov/science-discovery-engine/search/sde/MySearchStory",
+  "key": "Pass",
+  "adjudicated": "Does Not Apply",
+  "outcome": "DNA",
+  "verdict": "validated_catch",
+  "rows": [
+   "A1",
+   "G1"
+  ],
+  "still_open": 0,
+  "gate_142": {
+   "tool": "Does Not Apply",
+   "verdict": "other",
+   "rows": [
+    "A1",
+    "G1"
+   ]
+  },
+  "answers": []
+ }
+]

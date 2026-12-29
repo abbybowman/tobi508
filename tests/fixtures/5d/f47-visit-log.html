@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F47 Offices</title></head><body>
+<h1>Find an office</h1>
+<form onsubmit="return false">
+<p><label for="state">State</label> <select id="state"><option value="">Choose</option><option value="md">Maryland</option><option value="va">Virginia</option></select></p>
+<p><label for="note">Note</label> <input id="note" type="text"></p>
+</form>
+<p><a href="#top">Back to top</a></p>
+<script>
+// Leaving a field tells the site's own log which field was left.
+for (const f of document.querySelectorAll("select, input")) {
+  f.addEventListener("blur", () => {
+    fetch("/visit-log?left=" + f.id).catch(() => {});
+  });
+}
+</script></body></html>

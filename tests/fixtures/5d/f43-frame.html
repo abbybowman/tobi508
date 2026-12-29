@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Family climate history</title></head><body>
+<p><button type="button">About this tool</button> <button type="button">Start over</button></p>
+<form onsubmit="return false"></form>
+<p id="said"></p>
+<script>
+const people = [{name: "Parent", year: "1970"}, {name: "Child", year: "2000"}];
+const form = document.querySelector("form");
+function draw() {
+  form.innerHTML = people.map((p, i) =>
+    `<p><label for="n${i}">Name ${i + 1}</label> <input id="n${i}" value="${p.name}"> <label for="y${i}">Birth year ${i + 1}</label> <input id="y${i}" value="${p.year}"></p>`
+  ).join("") + "<p><button>Continue</button></p>";
+  people.forEach((p, i) => {
+    document.getElementById("n" + i).addEventListener("change", (e) => { p.name = e.target.value; load(); });
+    document.getElementById("y" + i).addEventListener("change", (e) => { p.year = e.target.value; load(); });
+  });
+}
+function load() { setTimeout(() => { draw(); document.getElementById("said").textContent = people.map((p) => p.name + ", " + p.year).join("; "); }, 50); }
+draw();
+</script>
+</body></html>

@@ -7,6 +7,24 @@
     "by": "Abby Bowman",
     "date": "2026-11-21",
     "note": "Issue 10 (\"Could not reach or select the breadcrumb links\") should read Fail; its result is blank in the key because the SCRT template erased an earlier row's result when child issues were edited. The page's 4.A was already Fail by issues 9 and 11, so the page result is unchanged; this records the row (issue #136)."
+   },
+   "5.A": {
+    "result": "Does Not Apply",
+    "by": "Abby Bowman",
+    "date": "2026-12-23",
+    "note": "Correction to the key. The apparent search box is fixed text beside a Search button; the page has no form fields, only buttons, and buttons alone are not a form (2026-11-04). Nothing for this test to apply to (issue #137)."
+   },
+   "5.B": {
+    "result": "Does Not Apply",
+    "by": "Abby Bowman",
+    "date": "2026-12-23",
+    "note": "Correction to the key. The apparent search box is fixed text beside a Search button; the page has no form fields, only buttons, and buttons alone are not a form (2026-11-04). Nothing for this test to apply to (issue #137)."
+   },
+   "5.D": {
+    "result": "Does Not Apply",
+    "by": "Abby Bowman",
+    "date": "2026-12-23",
+    "note": "Correction to the key. The apparent search box is fixed text beside a Search button; the page has no form fields, only buttons, and buttons alone are not a form (2026-11-04). Nothing for this test to apply to (issue #137)."
    }
   },
   "https://science.data.nasa.gov/contact": {
