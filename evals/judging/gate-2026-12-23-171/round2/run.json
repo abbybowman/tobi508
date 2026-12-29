@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-23-171",
+ "round": 2,
+ "types": "2.C,2.D",
+ "tests": "2.C,2.D",
+ "frozen_pages_mode": "replay",
+ "repeat": 1,
+ "pages": [
+  "https://svs.gsfc.nasa.gov/",
+  "https://svs.gsfc.nasa.gov/help/",
+  "https://svs.gsfc.nasa.gov/search/",
+  "https://svs.gsfc.nasa.gov/gallery/the-galleries/",
+  "https://svs.gsfc.nasa.gov/cilab/",
+  "https://svs.gsfc.nasa.gov/14592/",
+  "https://svs.gsfc.nasa.gov/14194/",
+  "https://svs.gsfc.nasa.gov/5340/",
+  "https://svs.gsfc.nasa.gov/5144/",
+  "https://svs.gsfc.nasa.gov/4914/"
+ ],
+ "dry": true,
+ "started": "2026-12-23T14:47:50.104742+00:00"
+}

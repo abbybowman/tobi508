@@ -61,9 +61,12 @@ SITES = {
     2: {
         "site": "svs.gsfc.nasa.gov",
         "run": "rerun on development pages, gate 2026-11-30-142 (#142), Chrome 159, "
-        "every open question answered by Sonnet agents",
+        "every open question answered by Sonnet agents; 2.C and 2.D from gate "
+        "2026-12-23-171 (#171), rules only",
         "base": JUD / "gate-2026-11-30-142" / "compare-round2.json",
-        "overlay": [],
+        # 2.C and 2.D rerun after the clock check's screenshots finish
+        # animations (#171); only the cells that differ from gate 142.
+        "overlay": [JUD / "gate-2026-12-23-171" / "moved.json"],
     },
     3: {
         "site": "science.data.nasa.gov",
