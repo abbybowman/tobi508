@@ -1,498 +1,173 @@
 # Known limits, per test
 
-What each built test cannot do today. The limits that give a PASS or a
-DOES NOT APPLY a tester would not are also in the README's "Known wrong
-outcomes" table, each with a page that shows it. Everything else here
-is NEEDS REVIEW-safe unless it says otherwise. Browser checks still to
-run (mostly Windows headed Chrome) are in
-[specs/rules/_browser-checks.md](../specs/rules/_browser-checks.md).
+What TOBI gets wrong or can't decide today. Read it before relying on a PASS, and before testing a page by hand.
 
-A fix removes its line in the same commit. The README's table of
-wrong PASS and DOES NOT APPLY outcomes is a short list of the lines
-below; fix them there too. When a line was found, and
-by which step, is a note at its end, not a heading. Lines marked
-**⚑ Check** may be out of date (reorganised 2026-11-17 without
-re-testing): confirm and remove, or remove the mark.
+Each section has two tables:
+
+- **Could be wrong.** TOBI gives the result shown and does not warn you. A wrong PASS or DOES NOT APPLY that has been seen on a page is also in the README's [Known wrong outcomes](../README.md#known-wrong-outcomes).
+- **Left for a person.** TOBI says NEEDS REVIEW and why, so nothing is hidden. The table says what to check.
+
+"Test page" means a page built to try it. "None recorded" means the code allows it, but no page has shown it.
+
+**Changing this file:** one limit per row, in 50 words or fewer, with no version or step numbers. Add a row only if it was seen on a page or can give a wrong result. How a check works belongs in its [spec](../specs/rules/), and work to do belongs in an issue. A fix deletes its row in the same commit. `tests/test_known_limits.py` checks the format and that the README agrees.
 
 ## Every test
 
-- **Results can shift with the browser version.** TOBI tests in the
-  Chromium its Playwright pin ships, and Chrome changes behavior the
-  tests read (where Tab goes after a modal dialog closes moved between
-  Chrome 153 and 157, #142). An outcome from one browser version is not
-  promised on another: a tester's installed Chrome (`BROWSER_CHANNEL=chrome`)
-  or a later pin may differ. Every report records the browser and
-  Playwright versions (`versions.browser`, `versions.playwright`); compare
-  two runs only on the same one. Each upgrade reruns the rounds and shows
-  every moved cell ([upgrade-the-browser.md](how-to/upgrade-the-browser.md)).
-- **Recordings and replays.**
-  - A page that loads code only when it is used may lack it in the
-    recording; guard GU then holds a PASS at NEEDS REVIEW
-    ([solutions](solutions/recordings-miss-lazy-scripts.md)). The chunk
-    store saves such code (the freeze runs it too) up to 10 MB a file, 24
-    MB and 300 files a page, 5 levels deep; more stays unrecorded. Round
-    3's community pages need about 163 files, two of 6.9 MB and 5.6 MB,
-    which the limits before step 25 ([#134](https://github.com/abbybowman/tobi508/issues/134))
-    refused, so guard GU held 4.B and 5.D there. Round 3's own freeze
-    still lacks them; the rerun uses a copy with them added
-    (`evals/judging/gate-2026-11-20-134/`).
-  - A frame whose address changes on every load (reCAPTCHA, a lazy
-    video embed, an OpenID Connect sign-in frame) is not in a frozen
-    copy: its replay asks for an address the recording never saw and is
-    aborted. The freeze lists such frames in `freeze.json`
-    (`frames_not_recorded`, step 10a). On round 3's community pages the
-    app may leave the page when its sign-in frame is missing (not shown
-    in the reports).
-  - An application that serves the same HTML at every address: since
-    step 26 ([#134](https://github.com/abbybowman/tobi508/issues/134)) an
-    identical document is the tested page again only at the tested
-    page's host and path apart from the query string, so 9.A to 9.C and
-    19.A compare such pages once drawn. The cost: 19.A no longer verifies
-    an `index.html` alias by its document (round 2's CILab serves
-    `/cilab/index.html` as the same file as `/cilab/`, no redirect, key
-    Pass), so such a page can be NEEDS REVIEW where a person passes it.
-  - A page whose script fails on load shows what a visitor sees, but
-    the report does not say so: page script errors are not recorded as
-    a note. Round 1's "Was this page helpful?" popup never opens, live
-    or recorded ("jQuery is not defined"), except on a replay of a
-    heavily loaded machine, where it opened on two pages and changed
-    4.C, 4.E, 4.F and 5.D there. Reruns that score a round run one round
-    at a time.
-  - A stuck page load can run past its time limit. An other page's media
-    download once ran 342 s past a 20 s limit (step 6h); that cause is
-    gone (other pages no longer record media), the general one is not.
-- **Pages drawn after load.** Every load waits until the count of
-  elements that take focus has not changed for 2 s (at most 10 s;
-  step 23, 4.C 1.17.0), so a page drawn about a second after load is
-  read as drawn (round 3's applications, 0.7 to 1.1 s on replay). The
-  first load of each address costs 2 s more. When the page more than
-  doubled its elements after the walk began (or had no form field and
-  then had some), the tests that read the walk decide nothing (row WL,
-  step 22: 4.A, 4.C, 4.F, 5.A to 5.D, 5.F). A page still drawing itself
-  when the 10 s wait ends (its count changed in the wait's last 2 s) is
-  now caught: 4.A, 4.C, 4.F, 5.A to 5.C and 5.F cannot PASS or say DOES
-  NOT APPLY on it (guard WL, #134; fixture `walk/drawn-after-wait.html`,
-  controls drawn at 11 s: before, 4.A and 4.C PASS and 5.A to 5.F DOES
-  NOT APPLY). **Still open:** 5.D does not take the guard yet (#135 and
-  #137 hold its spec), nor 4.D, 4.E, 5.G and 5.H. A page whose count
-  does not change for its first 2 s and that draws only after the walk's
-  recount (at least 3 s after load, later on a long walk) ends the wait
-  early and is read as it stood: no guard sees it.
-- **Web components and frames** are read by every reader and decided
-  on the same rows (step 8). Not read: a closed shadow root, and a
-  frame the recording lacks (PASS and DOES NOT APPLY are held,
-  `frames_missing`). A frame's fields are read on the frame opened
-  alone and pictured in place on the page, with the page's words beside
-  the frame added to their nearby text (5.A 1.18.0, #137 step 37). For a
-  frame inside a frame, only the top page's words are added. 4.F's J1 on
-  a frame's pop-up order (round 2 p09) still reads the frame alone.
-- **Content that opens.** Menus, tabs, accordions and filters are opened
-  on a fresh load (`reveal.py`; guards RV and RC), and 4.C and 4.E walk
-  what opened (`opened.py`, step 6g), 4.D pictures it (4.D 1.13.0,
-  step 15; a menu that closes when focus leaves it gives no before
-  picture, so its items go to the judge), and 5.D fills the fields in it
-  (5.D 1.13.0, step 15). 4.A and 4.F read opened content since 4.A
-  1.21.0 and 4.F 1.16.0 (step 15, [#135](https://github.com/abbybowman/tobi508/issues/135)).
-  A form behind a plain button (no ARIA marker) is opened too since
-  #135 H-08 (4.A 1.22.0, 4.C 1.20.0, 4.D 1.14.0, 4.E 1.10.0, 4.F 1.17.0,
-  5.A 1.17.0, 5.B 1.15.0, 5.C 1.17.0, 5.D 1.14.0): guard CN's sweep finds
-  the button that shows it, and that button is opened as a menu is. Not
-  opened: a plain button that shows something other than a form field
-  (links, text), and one that is not a Tab stop (4.A's pointer scan finds
-  it; the other tests hold a PASS, guard RV). On a page with more than 40
-  things to press the sweep does not run, so a hidden form no menu showed
-  holds a PASS too. 5.F and 5.G do not read opened content: guard CN
-  keeps them at NEEDS REVIEW there, and an editable text area is not
-  read by any test.
-- **Guard CN matches hidden fields by their place in the page:** a page
-  that rebuilds its elements when a section opens can make a field that
-  was read look unread, so a test is NEEDS REVIEW when it need not be.
-  Abby accepted it on 2026-11-12 "until part D's shared reader gives
-  elements a stable identity". **⚑ Check:** part D (step 8) is built;
-  whether it gave elements a stable identity is not recorded.
-- **Fields hidden from everyone (guard CN; 5.A to 5.H).** Only a hidden
-  part of a form shown on load can be out of scope, and only when
-  nothing a careful tester does shows it (the reveal pass, every opener
-  pressed, a 15 s watch and a scroll, a choice and typing sweep, then
-  its buttons pressed with values typed). A field whose whole form is
-  hidden on load (a popup, a panel, a mobile copy) stays counted.
-  Accepted, each a rare wrong DOES NOT APPLY or PASS: a field shown only
-  by typing a particular value, by hovering, after more than 15 s, or by
-  leaving the page. The check adds about 17 s a page with hidden fields;
-  nothing is decided when the reveal pass did not run, left a trigger
-  unopened, or the page has more than 40 openers. Waiting: a mobile copy
-  out of scope, by a positive test (a form hidden at the tested window
-  and shown on load at a phone-width window). Abby, 2026-11-15.
-- **Dialogs that open on some loads only:** the walk confirms a trap on
-  a second load ([solutions](solutions/trap-seen-once.md)), but a
-  check's own replay can still meet such a dialog. A check that
-  verifies where focus arrived goes to NEEDS REVIEW; one that does not
-  may read the dialog. Not measured.
-- **Words in English only:** 4.B's timing words and 5.H's consequence
-  words. No match is PASS in 4.B and DOES NOT APPLY in 5.H, so a page in
-  another language can pass (M-03, E-09; step 16). 4.B matches "press
-  twice" but not "press Enter twice". Known over-match in
-  5.H and the "checked" words: "order" in "tab order" or "in order to".
-- **Browsers:** results are for the Chromium the report records.
-  Firefox needs its own focus reader (no CDP) and every fixture rerun;
-  not planned. CI runs headless Chromium; headed Chrome on Windows is
-  checked by hand.
-- **A recording freezes network responses, not randomness or time.**
-- **The test browser bypasses the page's Content-Security-Policy** so
-  that ANDI can run (`BYPASS_CSP`, on by default; the report records it).
+- **Results belong to one browser version.** Chrome changes behavior the tests read, so compare two runs only on the same version; every report records it. Firefox is not supported.
+- **TOBI tests a recording.** It freezes what the site sent, not randomness or time, and nothing typed or pressed reaches the live site.
+- **The page's Content-Security-Policy is bypassed** so that ANDI can run (`BYPASS_CSP`; the report records it).
+- **Script errors on the page are not reported.** A feature that is broken for visitors is tested as broken.
+
+**Could be wrong**
+
+| Tests | Result | When | Seen on |
+| --- | --- | --- | --- |
+| Any; tried on 4.C to 4.E, 5.A, 5.D and 5.F to 5.H | PASS or DOES NOT APPLY | The page looks finished, then draws a form or controls many seconds later (14 s on the page tried) | Test page |
+| 4.D, 4.E, 5.D, 5.G, 5.H | PASS or DOES NOT APPLY | The page is still drawing itself when TOBI's 10 s wait ends. The other keyboard and form tests catch this | None recorded |
+| 4.A, 4.C, 4.D, 4.E, 4.F | PASS | A plain button, with nothing in its code to say it opens something, shows links or text. TOBI does not look at what it shows: a keyboard trap there passed 4.C | Test page |
+| 5.A to 5.H | PASS or DOES NOT APPLY | A field appears only after typing a particular value, hovering, waiting more than 15 s or leaving the page (accepted as rare) | None recorded |
+| 4.C, 4.E, 4.F, 5.D | PASS or FAIL | A dialog opens on some loads only, and one check reads the dialog in place of the page | Round 1's "Was this page helpful?" popup, on an overloaded machine |
+
+**Left for a person**
+
+| Tests | When | What to check | Seen on |
+| --- | --- | --- | --- |
+| 4.A to 4.F, 5.D, 5.F to 5.H | The page loads code only when it is used, and the recording lacks it | The test, on the live page | Round 3's community pages |
+| 5.A to 5.D, 5.F to 5.H | A frame's address changes on every load (reCAPTCHA, a sign-in frame), so it is not in the recording | The fields inside the frame | Round 3's community pages |
+| 5.A to 5.H | A hidden form, such as a mobile copy or a popup, that TOBI could not show, or a page with more than 40 things to open | Whether anyone can reach the form; if so, test it | None recorded |
 
 ## 2.A to 2.D and 3.A: what plays, moves and flashes
 
-- **3.A on svs.gsfc.nasa.gov/5340 says NOT TESTED; the key says DOES NOT
-  APPLY** (#142, #151). A dialog's entrance (a 150 ms fade and slide)
-  moves lines of text past each other in the first 0.4 s, and the flash
-  analysis counts that as 7.5 flashes a second over 49,120 px. Before 3.A
-  1.5.0 the outcome changed from run to run (NOT TESTED, DOES NOT APPLY or
-  NEEDS REVIEW, Chrome 153 and 159 alike): DOES NOT APPLY whenever Chrome
-  sent the screen recording no frames during it (#151, f08: about one run
-  in three, with or without load). Since 1.5.0 the entrance is read as it
-  starts and measured frame by frame: NOT TESTED in 4 runs of 4 (gate
-  2026-12-11-151). Whether sliding text should count as flashing is open.
-- **The watch is 6.5 s.** What starts later is DOES NOT APPLY in 2.A,
-  2.B and 3.A (2.C says NEEDS REVIEW); a blink 2.5 times a second can be
-  missed; flashing below the first screen that is not an image is not
-  measured (N-02 to N-09, W-02, W-09; part J).
-- **2.B misses two kinds of motion:** text that blinks by `visibility`
-  is filed as updating, never as moving (N-03); and a pair of frames in
-  which more than half the screen changed is set aside as a page-wide
-  change, so motion that fills most of the screen is not seen (W-07).
-  Both give DOES NOT APPLY.
-- **2.C's scrolled watch scrolls to the first element only,** so a
-  counter that starts when the second of several elements scrolls into
-  view gives DOES NOT APPLY (N-07).
-- **Images** (2.B 1.5.0, 3.A 1.4.0): up to 300 per page are read, lazy
-  ones after a scroll. One the recording lacks, an animated one only the
-  scroll found, or one whose frames at the size shown exceed 100 MB
-  keeps 2.B and 3.A at NEEDS REVIEW (guard CN or 3.A's A3).
-- **2.C's clock check** (2.C 1.2.0, 2.D 1.3.0) clears a timer longer
-  than the watch only when one more load sets it again, runs the page's
-  clock past it and sees nothing change (five screenshots of the first
-  screen, the whole page's text, elements and image sources, a count of
-  every change, what is playing). A page with a canvas keeps the timer
-  as a sign; a timer longer than a day, or one that asks the server for
-  data, keeps the page NEEDS REVIEW. The screenshots are taken with CSS
-  transitions and finite animations finished, so a fade at load is not
-  read as the timer changing the screen (t-timer-fade). Infinite
-  animations are drawn at their start, so motion a timer starts by an
-  animation alone, changing no text, number or image, is not an update
-  (DOES NOT APPLY, t-timer-spin; TT p. 15 gives motion alone to 2.B). 2.B
-  does not see it either when it starts after its 6.5 s watch.
-- **A working mechanism** (a pause button, a key) is NEEDS REVIEW (E3),
-  never PASS, until ER 3's shortlist is built (6.A, 7.A, 7.E, 12.D,
-  13.A, 13.B, 13.C, 18.A). 2.C J1's wording when the mechanism is page
-  text naming a key.
-- **Real YouTube and Vimeo embeds** are NEEDS REVIEW in 2.A (A2), 2.B
-  (A1) and 3.A. 2.A: audio that does not play from the recording is
-  NEEDS REVIEW.
-- **3.A:** CSS background animated images are not decoded (only
-  `<img>`); H.264 video cannot be decoded in Chromium (NEEDS REVIEW).
-  Flashing only the screen recording can see (a CSS background animated
-  image, a canvas drawn off the page's timers) is missed when Chrome
-  sends the recording no frames during it, and gives DOES NOT APPLY
-  (#151); a recording that did not run at all is NEEDS REVIEW (A3). No
-  held-out pages with flashing exist. Optional: the IRIS cross-check
-  ([research](research/2026-11-03-3a-flashing.md), section 7).
+[#202](https://github.com/abbybowman/tobi508/issues/202) plans one longer watch, which would cover most of the first table.
+
+**Could be wrong**
+
+| Tests | Result | When | Seen on |
+| --- | --- | --- | --- |
+| 2.A, 2.B, 3.A | DOES NOT APPLY | Sound, motion or flashing starts more than 6.5 s after the page loads | Test page |
+| 2.B | DOES NOT APPLY | Text blinks by switching `visibility` on and off (2.C still catches it) | Test page |
+| 2.B | DOES NOT APPLY | Something blinks about 2.5 times a second | Test page |
+| 2.B | DOES NOT APPLY | Motion fills more than half of the screen | Test page |
+| 2.C | DOES NOT APPLY | A counter starts only when scrolled into view, and it is not the first one on the page | Test page |
+| 3.A | DOES NOT APPLY | Something below the first screen flashes, and it is not an image | Test page |
+| 3.A | DOES NOT APPLY | A CSS background image or a canvas flashes, and Chrome sends the screen recording no frames during it | Test page |
+| 3.A | NOT TESTED | A dialog slides in and its moving text is counted as flashing; the key says DOES NOT APPLY | Round 2's SVS 5340 |
+
+**Left for a person**
+
+| Tests | When | What to check | Seen on |
+| --- | --- | --- | --- |
+| 2.A to 2.C | The page has a pause button or key that works | That the control itself is accessible; TOBI never gives PASS here | None recorded |
+| 2.A, 2.B, 3.A | A YouTube or Vimeo video is embedded | Play it on the live page | Real embeds |
+| 3.A | A video is in H.264 format, which TOBI's browser cannot play | Watch the video for flashing | None recorded |
+| 2.B, 3.A | An image is missing from the recording, or never shown during the watch | Whether that image is animated | nasa.gov/careers |
+| 2.C, 2.D | A timer asks the server for data, runs longer than a day, or is on a page with a canvas | Watch the page for updates | Round 1's Spot the Station |
+| 2.C, 2.D | A large image is drawn late and looks like an update ([#213](https://github.com/abbybowman/tobi508/issues/213)) | Whether anything on the page updates by itself | nasa.gov/missions |
 
 ## 4.A to 4.F: keyboard and focus
 
-- **4.C, error states:** a form that sends to the server and gets a new
-  page back (its answer, perhaps with the error) is never walked: the
-  recording does not hold the answer, since the tool never sends a form
-  to the live site, so a trap there is not found; that page is tested as
-  a page of its own. An application that draws its results or error at
-  another address without loading a page is walked from there (step
-  35e, [#134](https://github.com/abbybowman/tobi508/issues/134)).
-- **Radio groups:** a group is one element that takes focus, since Tab
-  lands on one radio of it; the walk does not visit a group's radios
-  one by one (arrow keys are not walked), so how the others look on
-  focus is not read (step 6d). 4.A presses the arrow keys from the
-  group's stop and counts a radio as reached only when focus lands on it
-  (1.19.0, [#136](https://github.com/abbybowman/tobi508/issues/136));
-  it was asking whether "Last Month" in round 1's search filters "works
-  with a mouse but cannot be reached". At most `ARROW_MAX` (5) widgets
-  and radio groups a page are probed; past that, NEEDS REVIEW.
-  A group whose change makes the page leave is counted reached when one
-  ArrowDown and one ArrowUp each select another radio of it (1.20.0, Abby,
-  option 1): a page that blocks only the radio buttons between is passed.
-- **4.A:** a native button or link is executed only when it, or an
-  element round it below `body`, listens for keys (1.16.0, step 28,
-  [#136](https://github.com/abbybowman/tobi508/issues/136)): one whose
-  Enter is cancelled by a listener on `body` or `document` is not seen.
-  A key whose effect differs from the click's in a way the changed region
-  cannot tell (both change the same part of the page differently) passes
-  M8; a click that does nothing in a replay but something live leaves
-  the control at M8r (NEEDS REVIEW). The hedge check reads words, so an
-  answer that is sure but uses one ("likely") goes to a person.
-  Handlers delegated to an ancestor are not tied to the child they serve.
-  Content that opens is read since 1.21.0 (#135 step 15) on a load opened
-  as `reveal.py` opened it; only `reveal.py`'s triggers (at most 20) are
-  read, the onward Tabs stop at the page's stops + 3 (at most 200), and
-  at most 250 opened stops are hovered (`HOVER_OPENED_MAX`). When a
-  pop-up that opens by itself (a timed feedback slide-in) takes focus
-  during that walk, the trigger's content is not read and goes to a
-  person (1.23.0; 4.F 1.19.0 does the same for its order): the tool does
-  not close the pop-up and walk again, as a tester would. A key press
-  whose only change is a scroll and a positioned layer's style, or its
-  class set again unchanged, counts as no effect (1.21.0): a real effect
-  made only that way reads as none, which can only move a cell toward
-  FAIL. A key that changes text in the same part of the page as the click
-  passes M8 even when it does something else (fixture F49 was moved out
-  of that part to test the scroll rule). Frames and
-  listeners with no visible area, and listeners on the whole page, are not
-  sent to a person (1.17.0, step 32, [#136](https://github.com/abbybowman/tobi508/issues/136)): a mouse-only feature built only on a
-  `document` listener is not flagged. The hover scan reaches 160 stops
-  (`HOVER_MAX`, measured on the three rounds' pages; a longer page is NEEDS
-  REVIEW) and costs about 0.16 s a stop, more on a heavy page (round 2's
-  home page about 0.7 s). `CLICK_MAX` is not calibrated on real pages
-  (`EXECUTE_MAX` and `HOVER_MAX` are). A page whose frames show content
-  the tool cannot read is NEEDS REVIEW.
-  A title that rewords the element's name is not essential by the
-  judge's reading (1.18.0, [#136](https://github.com/abbybowman/tobi508/issues/136)):
-  that rests on the judge, not a match, so a judge that misreads "same
-  meaning" passes a title that adds something; runs 39 and 40 found none.
-  A link named by a feed or file format ("(RSS)") whose title spells it
-  out is not essential either (1.19.0, Abby 2026-11-22).
-- **4.C:** traps past the cap of 60 stops have no budget of their own.
-  A menu whose controls the Tab key does not reach, or that could not be
-  opened, is NEEDS REVIEW (as in 4.E and 5.D).
-- **4.D:** a change counts toward a PASS only when it is there with focus
-  and neither just before nor just after (1.11.0, step 27, [#135](https://github.com/abbybowman/tobi508/issues/135)).
-  Pictures cannot tell the next element's ring from an indicator two
-  neighbours share (a card that underlines its title for both its links),
-  so either goes to the judge, never straight to FAIL. A stop with no
-  before picture (past 5 replays a page, or out of time) goes to the judge
-  too; so do the items of a menu that closes when focus leaves it, and its
-  last item's off picture shows the page under the menu, so the judge is
-  often unsure there (NEEDS REVIEW). Where the page moves between 4.D's
-  measure and its pictures, the judge's marked box sits off the element
-  (round 2's SVS 14592) and it answers unsure. A
-  link whose only sign of focus is that its box moved is NEEDS REVIEW
-  unless it is shown only on focus (F-02, 4.D 1.8.0); if more than 1 in
-  5 of a round's 4.D stops end there, Abby's option B: take the two
-  pictures again once the page settles. The judge is often unsure on
-  small focus pictures, so many cells wait for a person.
-- **4.D and 4.E:** a control that blurs itself as it gets focus is FAIL
-  on a plain page and inside a web component, but inside a frame from
-  another site the walk never reaches it: NEEDS REVIEW (row WK). 4.C and
-  4.E count a menu's controls the Tab key reaches only after other stops
-  (the onward Tabs; 4.C 1.21.0, 4.E 1.11.0, #135); a menu whose controls
-  no Tab reaches (one that closes when focus leaves, one the arrow keys
-  enter), or that could not be opened, stays NEEDS REVIEW, and so does
-  4.C when the onward Tabs loop or stick.
-- **4.E:** an address change the page makes on its own soon after load
-  was read as caused by focus when it landed on an early key press
-  (round 3: 3 false FAILs). Step 23 moved all three (the walk now starts
-  after the app has drawn and changed its address), and 1.9.0 (step 24,
-  [#134](https://github.com/abbybowman/tobi508/issues/134)) makes the
-  control replay wait as long after load as the original step, so a
-  change that still lands on a key press is the page's own (M2, fixture
-  `4e/f20`). The page stays NEEDS REVIEW: the walk left it. On round 3's
-  community pages 4.E is NEEDS REVIEW for another reason: six dialogs
-  that open on focus, each "unsure" for the judge (M11), and the seventh
-  not confirmed before 4.E's 60 s ran out (17.5 and 22.3 s in the blind
-  run; assumed, not measured: each confirmation is now a fresh load and
-  draw wait to a late Tab, since the walk reaches all 76 and 91 elements).
-- **4.F:** the next-column exception (1.14.0, step 33c, [#136](https://github.com/abbybowman/tobi508/issues/136)) reads boxes:
-  columns that overlap or a footer laid out with floats that wrap may
-  still raise S3. A menu that opens with Enter but moves by arrow keys
-  only once focus is on its first item (not from the button) still raises
-  S6. J1 sees the first 60 stops and the ones the signals name, not the
-  rest of a long page (1.13.0). (Round 2's p02, p03 and p07,
-  unsure in one rerun and a false FAIL in the next, came from elements
-  placed out of line while the page scrolled, a sidebar that scrolls by
-  itself and a player's new id on each load: fixed in 4.F 1.11.0.) The judge is often
-  unsure, so many cells wait for a person. A tag cloud the judge called
-  "independent links" (round 3's forum page, p08, a false PASS in gate
-  2026-11-23-135e) now raises S7 (4.F 1.18.0): a group of at least 6 like
-  items with a quarter or more of its steps jumping back up the page, and the
-  rubric says such a group is not independent items. A scattered group of
-  5 or fewer, or one placed by a transform S3 cannot see, is not caught. Since 1.16.0 (#135 step 15) opened
-  content comes from the shared walk (every trigger `reveal.py` opens, not
-  the first six); S6 is raised when Tab reaches a menu only after other
-  stops (F85; round 3's SDE "All" menu, a FAIL against a Pass key, Abby's
-  option a), and not when no key reaches it (4.A's). A Tab loop's move back to its
-  start is no signal (1.15.0, #136), but only when the whole loop is in one
-  document; a loop that crosses a frame is read move by move.
+**Could be wrong**
+
+| Tests | Result | When | Seen on |
+| --- | --- | --- | --- |
+| 4.A | PASS | A button does nothing on Enter or Space, because code on the whole page (`body` or `document`) blocks the key | Test page |
+| 4.A | PASS | Something works only by mouse, its click is handled by code on the whole page, and it has no hand cursor | Test page |
+| 4.A | PASS | A key and a click change the same part of the page in different ways | Test page |
+| 4.A | PASS | In a radio group that leaves the page on change, only the buttons in the middle cannot be reached | None recorded |
+| 4.A | PASS | A tooltip adds something the element's name lacks, and the judge reads the two as the same | None recorded |
+| 4.A | FAIL | All a key press does is scroll the page or move a floating layer, which TOBI reads as nothing | None recorded |
+| 4.B | PASS | Timing instructions are not in English, or say "press Enter twice" ([#199](https://github.com/abbybowman/tobi508/issues/199)) | Test page |
+| 4.C | PASS | A form is sent to the server, and the page that comes back has a trap. Test that page as its own page | None recorded |
+| 4.D | FAIL | The OVERVIEW tab looks the same with and without focus; the key passes it ([#208](https://github.com/abbybowman/tobi508/issues/208)) | Round 2's SVS 5340 |
+| 4.F | FAIL | Tab reaches an open menu only after other stops. TOBI fails this on purpose; the key passed it | Round 3's SDE "All" menu |
+| 4.F | PASS | A group of 5 or fewer similar items is reached in a scattered order | None recorded |
+| 4.F | PASS | The order goes wrong after the first 60 stops in a way TOBI's own signals miss | None recorded |
+
+**Left for a person**
+
+| Tests | When | What to check | Seen on |
+| --- | --- | --- | --- |
+| 4.A, 4.B, 4.F | A keyboard trap stops the walk ([#198](https://github.com/abbybowman/tobi508/issues/198)) | Everything after the trap | Round 2's SVS 5340 |
+| 4.D, 4.E | A keyboard trap stops the walk ([#197](https://github.com/abbybowman/tobi508/issues/197)) | Everything after the trap | Round 2's SVS 5340 |
+| 4.C to 4.E | Tab does not reach what a menu opened, or the menu could not be opened | Open it and go through it by keyboard | Round 3's SDE "All" menu |
+| 4.A, 4.F | A popup that opens by itself takes focus while TOBI reads a menu | Close the popup, then go through the menu | Round 1's "Was this page helpful?" popup |
+| 4.A | A click does nothing in the recording but works on the live page | Try the control by mouse and by keyboard | None recorded |
+| 4.A | The page has more than 160 stops, or more than 5 radio groups and arrow-key widgets | The stops or groups TOBI did not try | None recorded |
+| 4.D | The focus mark is small, or the picture is of an element that moved | Tab to it and look | Round 2's SVS 14592 |
+| 4.D | The only sign of focus is that the element moved | Whether the move is easy to see | None recorded |
+| 4.D, 4.E | A control in another site's frame drops focus as soon as it gets it | Tab into the frame | None recorded |
+| 4.E | Many dialogs open on focus, and time runs out before each is confirmed | Whether each dialog is unexpected | Round 3's community pages |
+| 4.F | The judge is unsure whether the order still makes sense, often on long pages and in columns | Tab through the page | Rounds 1 to 3 |
 
 ## 5.A to 5.H: forms
 
-- **5.A to 5.C:** how often nearby text sends a field to J1 is not
-  measured on real pages. 5.C's J1 counts a control's own content (a
-  card button's date or time zone) as content, not a cue (5.C 1.18.0,
-  #137 step 35c); a name that leaves out content that is also the only
-  cue (a date shown inside a date picker's own button) is then complete.
-- **5.B:** icon-only buttons are left out (pass L has no picture of
-  buttons); a field whose only label is an icon button beside it is
-  judged by that picture, one whose only cue is its own button's words
-  by those words. A field 5.A could not decide makes 5.B NEEDS REVIEW
-  when no other field is judged (A2u, 1.10.0); beside other judged
-  fields it is not counted, so a PASS there is "in what 5.B judged". On a
-  page with no `<form>`, controls are grouped by the page's header, navigation regions and footer (step 35a, [#134](https://github.com/abbybowman/tobi508/issues/134)); in the
-  rest of the page every control is still one group, so a button there
-  joins every field there. A dropdown made of a menu button (SDE home's
-  "All" category, which the key judges) is never an item. The judge
-  is often unsure, so many cells wait for a person. A button with no
-  show/hide marker in its code is left out when a press
-  shows it only shows and hides content (5.B 1.17.0; round 2's 5144):
-  at most 6 buttons a page are pressed, `<input>` submit and reset
-  buttons never, and one not tried is judged by its words. A drop-down
-  whose only cue is a first option that is a prompt ("Choose a file
-  format") is unsure, so a person decides (5.A 1.19.0). A checkbox or radio
-  button the page's style hides is read from its shown label (5.A
-  1.18.0, #137 step 35d); a file field drawn as a button is not. J1's
-  `seen` saying an item is not in the picture holds the answer for a
-  person (M5): a word match on `seen`, so an answer that says so in other
-  words is not caught, and one that mentions something else not shown
-  ("no error message visible") is held too. 5.A's and 5.C's J1 have no
-  such check.
-- **5.D, results that could be wrong:**
+**Could be wrong**
 
-  | Result | When | Seen on |
-  | --- | --- | --- |
-  | PASS | Ticking an item removes it, the list fills up again, and focus lands on a different item | A page built to try it |
-  | PASS | Leaving a field skips over the next field | None recorded |
-  | PASS | Changing a field asks another website for something, the recording lacks the answer, and nothing shows | None recorded |
-  | PASS | A field sends the same request whether or not it was changed, and what the page does with the answer depends on the field | None recorded |
-  | FAIL | A field is drawn again somewhere else on the page, or hidden and replaced by a copy, and focus goes to the new one | None recorded |
+| Tests | Result | When | Seen on |
+| --- | --- | --- | --- |
+| 5.B | PASS | One field could not be decided, but the others passed. The PASS covers only the others | None recorded |
+| 5.B | PASS | A dropdown is made from a menu button; it is never judged | Round 3's SDE "All" menu |
+| 5.B | PASS or FAIL | A page has no `<form>`, so the fields and buttons in its main content are judged as one group | None recorded |
+| 5.A, 5.C | PASS | The judge says a field is not in its picture but still answers. Only 5.B holds such an answer | None recorded |
+| 5.A to 5.C | DOES NOT APPLY | The only fields are inside a closed web component, which TOBI cannot read | Test page |
+| 5.C | PASS | A control's name leaves out something only its own content shows, such as the date inside a date picker's button | None recorded |
+| 5.D | PASS | Ticking an item removes it, the list fills up again, and focus lands on a different item | Test page |
+| 5.D | PASS | Leaving a field skips over the next field | None recorded |
+| 5.D | PASS | Changing a field asks another website for something, the recording lacks the answer, and nothing shows | None recorded |
+| 5.D | PASS | A field sends the same request whether or not it was changed, and what the page does with the answer depends on the field | None recorded |
+| 5.D | FAIL | A field is drawn again somewhere else on the page, or hidden and replaced by a copy, and focus goes to the new one | None recorded |
+| 5.F | FAIL | The error is announced by a `role="alert"` added to the page together with its text. The spec says two different things about this | Test page |
+| 5.H | DOES NOT APPLY | A payment or other serious form is not in English ([#199](https://github.com/abbybowman/tobi508/issues/199)) | Test page |
+| 5.H | DOES NOT APPLY | A serious form is hidden inside a frame | None recorded |
 
-- **5.D, left for a person:**
+**Left for a person**
 
-  | When | What to check | Seen on |
-  | --- | --- | --- |
-  | Changing a field asks the page's own site for something the recording lacks (a filter, a results panel, usage tracking sent on a change) | Change it on the live page and see what happens | Round 1's Spot the Station, round 3's blog |
-  | The page redraws and focus is lost | Whether a keyboard user loses their place | Round 2's SVS home |
-  | A pop-up takes focus on every load, or TOBI cannot tell whether the field or the page opened it (a page timer that waits for a value is taken for the page's own) | Close it, fill in the field and see whether focus moves | Test pages |
-  | A field or option inside a menu or section that the Tab key did not reach there | Open it and fill it in by hand | Round 3's SDE "All" list |
-  | The page has more than 40 fields and the time limit is on | The fields after the first 40 | None recorded |
-
-- **5.F and 5.G:** the browser's own error messages are judged by their
-  words, as the browser the test ran in shows them (5.F 1.18.0, 5.G
-  1.13.0, #137): Chromium's are read; another browser or version can word
-  them otherwise, and only a run in it reads those. The browser shows one
-  field's message at a time, so only the first field in error of each
-  attempt gets one. A site search with filters beside its box is DOES NOT
-  APPLY only when the page marks the form as a search (round 3's blog
-  filters, posting to `/blog`, stay NEEDS REVIEW). Text
-  with no word (two letters in a row) is not a message (5.F 1.14.0, 5.G
-  1.12.0), so a one-character message in Chinese or Japanese is left
-  for a person. `time`, `datetime-local`, `month` and `week` fields are
-  left as loaded in attempt 2. Error handling done on the server cannot
-  be replayed from a recording: a form that is sent is NEEDS REVIEW, as
-  is a change that cannot be read as an error.
-- **5.A:** a picture drawn inside a field (its background, or an image
-  over its box) sends the field to J1 (5.A 1.18.0, #137 step 29); a
-  picture beside the field but outside its box is read as a nearby
-  picture, as before. A button that opens one field is not counted as its
-  label (no page has needed it yet; Abby, 2026-11-29).
-- **5.F and 5.G:** a form that is only a button is DOES NOT APPLY: it has
-  no field to fill in wrong (checked 2026-12-23, #137). 5.H reads such a
-  form and leaves one with a consequence word ("Delete my account") to J1
-  (M-02, fixture `delete-button-form`).
-- **5.H** reads hidden forms for applicability only (5.H 1.9.0): one
-  that J1 finds consequential and multi-step stays NEEDS REVIEW (it is
-  never submitted); a hidden field inside a frame is not read. Since
-  1.10.0 the page's own text is read with the hidden forms when pass E
-  takes no form.
+| Tests | When | What to check | Seen on |
+| --- | --- | --- | --- |
+| 5.A to 5.D | The page has an editable text area that is not a form field | Its label, and what typing in it does | None recorded |
+| 5.A, 5.B | A dropdown's only label is a first option such as "Choose a file format" | Whether the purpose is clear once something is chosen | Test page |
+| 5.D | Changing a field asks the page's own site for something the recording lacks (a filter, a results panel, usage tracking) | Change it on the live page and see what happens | Round 1's Spot the Station, round 3's blog |
+| 5.D | The page redraws and focus is lost | Whether a keyboard user loses their place | Round 2's SVS home |
+| 5.D | A popup takes focus on every load, or TOBI cannot tell whether the field or the page opened it | Close it, fill in the field and see whether focus moves | Test page |
+| 5.D | A field or option is inside a menu or section that the Tab key did not reach | Open it and fill it in by hand | Round 3's SDE "All" menu |
+| 5.D | The page has more than 40 fields and the time limit is on | The fields after the first 40 | None recorded |
+| 5.F, 5.G | The form is sent to its server, which does the checking | Send it with mistakes on the live site, if that is safe | None recorded |
+| 5.F, 5.G | A site search has filters, and its code does not mark it as a search | Whether any entry can be wrong | Round 3's blog |
+| 5.H | The word "order" appears in another sense, such as "tab order" | Whether the form does anything serious | Test page |
+| 5.H | A serious form with several steps is hidden when the page loads | Whether it can be checked before it is sent | None recorded |
 
 ## 9.A to 9.C: the same site's other pages
 
-- **Parts of a site** (9.A 1.10.0, 9.B 1.10.0, 9.C 1.13.0, #138): an
-  other page sharing fewer than 2 navigation components with the tested
-  page (a microsite against the main site) is left out, but only while a
-  page of the tested page's own part is given. With only such pages given,
-  they are compared as before (9.B: NEEDS REVIEW on one shared item). A
-  page whose whole menu was renamed may share too little and be left out,
-  so 9.C would not see the renaming; set low (2) to keep that rare.
+**Could be wrong**
 
-- **9.B** compares navigation outside the main content, and since 1.11.0
-  (#138) a navigation region or breadcrumb trail inside it; other links
-  inside `main` (a row of links in no region) are still left out as
-  content. With one matched component it says NEEDS REVIEW, where
-  there is no order to get wrong. Two lists whose comparison table
-  passes 6 million cells pair in order, not by alignment (1.7.0), so an
-  extra copy of a link could still read as a swap there (not seen on
-  any round's pages).
-- **9.C** compares less than the TT text covers (read, not run): links
-  pair by address only inside the header, menus, search and footer, and
-  otherwise by `id`, an equal name or a place outside the main content.
-  Since 1.14.0 (step 19b, [#138](https://github.com/abbybowman/tobi508/issues/138))
-  buttons and fields in the pages' own content also pair by their first
-  word and by their place, and the judge says whether they do the same
-  thing. Links in the content still pair only by `id` or an equal name
-  (they are prose and tags there), and no control pairs by its picture
-  (ANDI's read keeps no image address), so two content links or two icons
-  that do the same thing under different names can still go uncompared.
-  Pictures that are not controls are not compared (the PDF's how-to is
-  ANDI's focusable elements).
-- **9.A to 9.C and 19.A:** an other page that cannot be read in full, or
-  that is the tested page again, is left out and named, and the test
-  decides on the rest (step 26; Abby, 2026-11-20: one usable other page
-  is enough). With fewer pages, less is seen to repeat: 9.A's DOES NOT
-  APPLY rests on the pages that loaded. An other page that draws itself
-  after loading is read twice and left out when the reads share less than 90% of their texts (#134's
-  rerun: one read of round 3's community home page lacked part of its
-  header, and 9.A said DOES NOT APPLY on the forum where the key fails).
-  Two reads that agree but are both incomplete are not caught; 9.C's own
-  ANDI read of the other pages is not read twice. 9.B's region match and 9.C's
-  same-place pairing are not calibrated on real templates. A page with
-  more than 5,000 items is NEEDS REVIEW.
+| Tests | Result | When | Seen on |
+| --- | --- | --- | --- |
+| 9.A | DOES NOT APPLY | Some of the other pages could not be read, or were read twice with the same parts missing, so less is seen to repeat | None recorded |
+| 9.B | PASS | Links in the main content, outside any menu, are in a different order | None recorded |
+| 9.C | PASS | Links or icons in the pages' own content do the same thing under different names | Test page |
+| 9.C | PASS | A page's whole menu was renamed, so it looks like another part of the site and is left out | None recorded |
+| 9.C | PASS | Pictures that are not controls are named differently from page to page | None recorded |
+
+**Left for a person**
+
+| Tests | When | What to check | Seen on |
+| --- | --- | --- | --- |
+| 9.B | The pages share only one menu item, so there is no order to compare | The pages' menus, side by side | None recorded |
+| 9.C | Links with the same words, such as "Go to this page", lead to different places ([#172](https://github.com/abbybowman/tobi508/issues/172)) | Whether the names mislead | Round 2's SVS pages |
 
 ## 19.A: more than one way
 
-- **The site search depends on where the tool runs:** where the results
-  page cannot load its scripts, or the container cannot reach the site,
-  the search is "not verified" and 19.A stays NEEDS REVIEW where a
-  search that loaded would decide (round 2, steps 6h and 9b). A rerun
-  served from the freeze has no search at all. A page whose other pages
-  have closed menus the tool did not open, and a link to the page under
-  another address whose content changes on every load, are NEEDS REVIEW
-  too.
-- **Breadcrumbs** are a way of their own (19.A 1.18.0, Abby's keys):
-  a trail is found by its region's or list's name ("breadcrumb"), or its
-  list's class or id. A trail marked some other way (links with ">"
-  between them and no such name) counts as navigation or a content link,
-  so a page found only by the menus and such a trail stays one way.
-- **A blocked analytics tag** no longer holds the search (19.A 1.21.0):
-  a script that failed counts only when it could draw the results. On
-  science.data.nasa.gov `script.crazyegg.com/…/2090.js` fails in every
-  run: its Cloudflare answers the `HeadlessChrome` user agent with a 403
-  HTML page, which Chromium's ORB refuses (#138). A results page drawn
-  by a script from another host that loads `async` and still shows some
-  results is read as it stands.
-- **Applications** (19.A 1.21.0, row W10): when the tested page draws
-  itself by script after loading and fewer than two ways are found, 19.A
-  says NEEDS REVIEW, never FAIL: such sites often open their pages from
-  elements that are not links (round 3's forum opens each post from a
-  card with no address), so the tool cannot follow them.
-- **Content links on pages nobody names** are found only through the
-  site's own search (19.A 1.21.0: the pages a search lists, 5 a run). A
-  page linked only from a page the search does not list, and not given,
-  can still FAIL where a tester's web search finds the link.
+**Could be wrong**
 
-## Not limits: kept here until they have a home
+| Tests | Result | When | Seen on |
+| --- | --- | --- | --- |
+| 19.A | FAIL | The page is linked only from a page that nobody named and the site's search does not list | None recorded |
+| 19.A | FAIL | A breadcrumb trail is not marked as one in the code, so it is not counted as a second way | None recorded |
 
-- **Fixtures to write:** a late-refocus fixture for 4.C (refocus 600 ms
-  after blur, no DOM change) once the xfail in `tests/test_traverse.py`
-  is settled; rows no fixture triggers (9.A M2, M6 and the 8-candidate
-  cap; 9.B N1, N5; 9.C C2, C5; a page or ANDI that cannot be read; an
-  other page that redirects off the host). **⚑ Check:** "run 4.C's f19
-  (cross-origin frame), f24 (open shadow root) and f32 (two traps) for
-  4.D, and f32 for 4.F" was listed too; the grid of hard pages (step 7)
-  may cover the first two.
-- **A question for Abby:** a `role="alert"` added together with its
-  error text is not counted as a notice (5.F M7 FAIL), though 5.F's
-  Terms say "present before the attempt or added with the text".
+**Left for a person**
 
-## Removed on 2026-11-17
-
-- "A walk that stops at a trap, or runs out of time, can still PASS in
-  5.D, 5.F and 4.C (H-03, M-05, E-07)": the review marks all three fixed
-  (5.D in part B, 5.F to 5.H in step 6b, 4.C's E-07 in part A), and step
-  6d's coverage check holds the rest.
-- "19.A's site search on real .gov sites" as a calibration to-do: done
-  in steps 6h and 9b (the search runs where the site lets it; above).
+| Tests | When | What to check | Seen on |
+| --- | --- | --- | --- |
+| 19.A | The site's search did not load where TOBI runs, or the run uses a frozen copy | Search the live site for the page | Round 2 |
+| 19.A | A script draws the page, and fewer than two ways were found | Other ways to the page, such as cards that open it | Round 3's forum |
+| 19.A | The page has a second address, such as `index.html` | Whether links to either address count | Round 2's CILab |
