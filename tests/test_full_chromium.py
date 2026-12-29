@@ -5,12 +5,15 @@ in-process, unlike the Chrome people use."""
 from __future__ import annotations
 
 import json
+from urllib.parse import urlsplit
 
+import pytest
 from playwright.async_api import async_playwright
 
 from tobi508.browser import (
     FULL_CHROMIUM,
     launch_browser,
+    new_context,
     replay_browser_name,
     replay_in_full_chromium,
 )
@@ -18,6 +21,7 @@ from tobi508.capture import cross_site_frames, record, replay_context
 from tobi508.egress import EgressProxy
 from tobi508.models import TestId
 from tobi508.pipeline import run_tt_tests
+from tobi508.traverse import INIT_JS, Traversal
 
 from .conftest import noop_log
 
@@ -100,3 +104,52 @@ async def test_page_without_frames_stays_in_the_shell(settings, server):
         if e["step"] == "browser_launched"
     ]
     assert FULL_CHROMIUM not in kinds, kinds
+
+
+NESTED = {
+    # The top page, a frame from its own site, and in it one from another.
+    "outer.html": "<h1>Outer</h1><iframe id=mid width=500 height=300 "
+    "src='http://127.0.0.1:{port}/held/mid.html'></iframe>",
+    "mid.html": "<h1>Middle</h1><iframe id=deep width=300 height=150 "
+    "src='http://localhost:{port}/held/deep.html'></iframe>",
+    "deep.html": "<p><a href='#d1' id=d1>One</a></p><p><a href='#d2' id=d2>Two</a>",
+}
+
+
+@pytest.mark.parametrize("path", ["grid/frame-other.html", "held/outer.html"])
+async def test_focus_in_another_sites_frame_is_not_out(path, settings, server):
+    """#151: once focus has left the page and come back into another site's
+    frame, Chrome can say the top page has no focus while Tab moves through
+    the frame. Each such press is read as the control it is on, the same as
+    when the top page has focus, never as OUT."""
+    port = urlsplit(server.base).port
+
+    async def nested(route):
+        name = route.request.url.rsplit("/", 1)[1]
+        body = NESTED[name].replace("{port}", str(port))
+        await route.fulfill(content_type="text/html", body=body)
+
+    async with EgressProxy(settings) as proxy, async_playwright() as pw:
+        browser = await launch_browser(pw, settings, proxy, full_chromium=True)
+        ctx = await new_context(browser, settings)
+        await ctx.add_init_script(INIT_JS)
+        await ctx.route("**/held/*.html", nested)
+        page = await ctx.new_page()
+        await page.goto(f"{server.base}/{path}")
+        await page.wait_for_timeout(300)
+        t = Traversal(ctx, page, 50)
+        await t.start()
+        seen: dict[str, list] = {"top has focus": [], "it says it has none": []}
+        for _ in range(24):
+            step = await t.press("Tab")
+            in_frame = [
+                await f.evaluate("document.hasFocus()") for f in page.frames[1:]
+            ]
+            assert not (step.stop.kind == "OUT" and any(in_frame)), step.n
+            if step.stop.kind == "element":
+                where = "top has focus" if step.top_has_focus else "it says it has none"
+                seen[where].append(step.stop.model_dump())
+        await browser.close()
+    held = seen["it says it has none"]
+    assert held, "Chrome no longer does this: the test checks nothing"
+    assert all(stop in seen["top has focus"] for stop in held)
