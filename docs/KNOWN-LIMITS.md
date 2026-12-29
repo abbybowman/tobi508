@@ -349,61 +349,26 @@ re-testing): confirm and remove, or remove the mark.
   words is not caught, and one that mentions something else not shown
   ("no error message visible") is held too. 5.A's and 5.C's J1 have no
   such check.
-- **5.D:** a navigation sends the form when it is a POST or a GET to a
-  form's own address carrying one of its fields (5.D 1.15.0, #137); a
-  script that sends the fields somewhere else reads as navigation (the
-  outcome is the same). A jump forward past a field
-  after Tab-away is not detected. A field whose request the recording
-  lacks (a filter that asks the server for its list) is left for a
-  person (M16, 5.D 1.15.0, #137 step 35b): the replay cannot show what
-  the answer would have done, so round 3's blog filters are NEEDS
-  REVIEW, not PASS. Only same-host fetch and XHR requests count; one to
-  another host is not read. When nothing on the page changed, a request
-  the field also sends when it is left unchanged does not count (5.D
-  1.17.0, #137). Usage tracking on the page's own host still leaves the
-  field for a person when it is sent only on a change, or carries a time
-  or a random number. A page that sends the very same request either way,
-  and only then looks at the field to decide what to do with the answer,
-  is not caught. A results panel (a frame) that a
-  drop-down's choice loads is read as content; the recording rarely holds
-  that page, so the field is then left for a person (M16; round 1's
-  spot-the-station). "The same field drawn again" is a field of the same kind and
-  name in the same frame, with the field that was left gone from the
-  page. When other fields share that name (a quantity box in each row), its
-  place in the page tells them apart, so a redraw that moves the same
-  field elsewhere reads as a move. Focus on whatever field now stands in
-  the place of the one filled in reads as no move, whatever its name:
-  when ticking an item removes its row and focus goes to the next row's
-  field, only the change of content is judged, and a list that fills up
-  again can then PASS (in a list that only gets shorter, a later field
-  is no longer reached and the page does not PASS). A page that only hides the old field reads as a move to another
-  field. Focus lost to the page
-  after a redraw is left for a person when J2 says content only (M17;
-  round 2's SVS filters). `FIELD_MAX` (40) and
-  `FIELD_SECONDS` (1.1 s) are not calibrated on real pages. Fields
-  inside a menu or section that opens are filled (pass FO, 5.D 1.13.0,
-  #135); what 4.C's walk did not reach there still leaves it NEEDS
-  REVIEW (guard RC), options of a custom drop-down too (round 3's SDE
-  "All" list, Abby 2026-11-23). A field the Tab key reaches in opened
-  content only past the content's end is not filled. Round 3 has no
-  field inside opened content, so pass FO is shown on fixtures only
-  (f25 to f28).
-  Focus the page moves by itself (a pop-up on a timer, round 1's
-  Artemis III) is told from the field's by who made the `focus()` call
-  (5.D 1.16.0, #167; `cause.py`). A fill the page interrupts is done once
-  more on a fresh load; a pop-up that opens on every load leaves the
-  field NEEDS REVIEW (M18), and a pop-up shown on one load in ten seldom
-  hits the refill too. What cannot be traced is "not known": code that
-  resumes after `await`, a poll (an interval, or a timer that re-arms
-  itself), a page event that fires after typing began, server replies
-  and frames. Into a new pop-up or panel that is NEEDS REVIEW (M19);
-  elsewhere today's rows read it, so a FAIL is kept. A page timer set
-  at load that reacts to typing through a value the field's handler set,
-  without reading the field and without re-arming itself before typing
-  began (a poll whose first tick falls inside the fill), would read as
-  the page's own: assumed rare, not seen on any round. Focus that moves
-  with no call (an element removed, `autofocus`) is not known. 4.E's
-  dialogs that open on focus do not use `cause.py` yet.
+- **5.D, results that could be wrong:**
+
+  | Result | When | Seen on |
+  | --- | --- | --- |
+  | PASS | Ticking an item removes it, the list fills up again, and focus lands on a different item | A page built to try it |
+  | PASS | Leaving a field skips over the next field | None recorded |
+  | PASS | Changing a field asks another website for something, the recording lacks the answer, and nothing shows | None recorded |
+  | PASS | A field sends the same request whether or not it was changed, and what the page does with the answer depends on the field | None recorded |
+  | FAIL | A field is drawn again somewhere else on the page, or hidden and replaced by a copy, and focus goes to the new one | None recorded |
+
+- **5.D, left for a person:**
+
+  | When | What to check | Seen on |
+  | --- | --- | --- |
+  | Changing a field asks the page's own site for something the recording lacks (a filter, a results panel, usage tracking sent on a change) | Change it on the live page and see what happens | Round 1's Spot the Station, round 3's blog |
+  | The page redraws and focus is lost | Whether a keyboard user loses their place | Round 2's SVS home |
+  | A pop-up takes focus on every load, or TOBI cannot tell whether the field or the page opened it (a page timer that waits for a value is taken for the page's own) | Close it, fill in the field and see whether focus moves | Test pages |
+  | A field or option inside a menu or section that the Tab key did not reach there | Open it and fill it in by hand | Round 3's SDE "All" list |
+  | The page has more than 40 fields and the time limit is on | The fields after the first 40 | None recorded |
+
 - **5.F and 5.G:** the browser's own error messages are judged by their
   words, as the browser the test ran in shows them (5.F 1.18.0, 5.G
   1.13.0, #137): Chromium's are read; another browser or version can word
