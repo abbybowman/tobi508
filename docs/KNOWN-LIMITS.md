@@ -252,13 +252,8 @@ re-testing): confirm and remove, or remove the mark.
   A link named by a feed or file format ("(RSS)") whose title spells it
   out is not essential either (1.19.0, Abby 2026-11-22).
 - **4.C:** traps past the cap of 60 stops have no budget of their own.
-  A page whose controls a frame from another site holds can leave the
-  walk short of its press limit on a slow machine (the grid's
-  `frame-other` page in CI, twice: once more on #137's pull request,
-  2026-11-29, passing alone locally; 12 runs under load ended normally):
-  NEEDS REVIEW, not wrong. A menu whose controls the Tab key does not
-  reach, or that could not be opened, is NEEDS REVIEW (as in 4.E and
-  5.D).
+  A menu whose controls the Tab key does not reach, or that could not be
+  opened, is NEEDS REVIEW (as in 4.E and 5.D).
 - **4.D:** a change counts toward a PASS only when it is there with focus
   and neither just before nor just after (1.11.0, step 27, [#135](https://github.com/abbybowman/tobi508/issues/135)).
   Pictures cannot tell the next element's ring from an indicator two

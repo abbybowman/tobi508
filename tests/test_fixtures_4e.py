@@ -8,8 +8,10 @@ import re
 
 import pytest
 
+from tobi508.browser import new_context
 from tobi508.checks import t4e
 from tobi508.models import Outcome, TestId
+from tobi508.traverse import INIT_JS, open_session
 
 from .conftest import FIXTURES
 from .harness import instance_rows, run_check
@@ -249,6 +251,47 @@ async def test_focus_pulled_back_by_the_element_left_is_not_an_instance(
     )
     got = await run_check(settings, f"{act_server}/{case['path']}", TestId.T4E)
     assert got["finding"].outcome is Outcome.PASS, got["finding"].rationale
+
+
+async def test_a_move_between_the_address_and_the_counter_is_read_once(
+    browser, settings, server
+):
+    """#151: the page moves by itself after a press's address is saved and
+    before the navigation counter is read. The counter reports it on that
+    press; the next press's address is the same move, not a second one."""
+
+    class MoveInTheGap:
+        name = "move-in-the-gap"
+
+        async def on_step(self, t, step):
+            if step.n == 2:
+                await t.page.goto(f"{server.base}/4e/f02-other.html")
+
+    async def new_page():
+        ctx = await new_context(browser, settings)
+        await ctx.add_init_script(INIT_JS)
+        page = await ctx.new_page()
+        await page.goto(f"{server.base}/no_trap.html")
+        return ctx, page
+
+    s = await open_session(new_page, 50, hooks=[MoveInTheGap(), t4e.ContextHook("P1")])
+    try:
+        steps = [await s.traversal.press("Tab") for _ in range(3)]
+        # The gap: the counter saw the move on press 2, the address on press 3.
+        assert steps[1].top_url == s.start_url != steps[2].top_url
+        assert [(x.extras.get(t4e.HOOK) or {}).get("navigations") for x in steps] == [
+            None,
+            1,
+            None,
+        ]
+        prev, kinds = None, []
+        for step in steps:
+            sig, _ = t4e.classify(step, prev, s.start_url, s.start_pages)
+            kinds.append(sig.kind if sig else None)
+            prev = step
+        assert kinds == [None, "navigation", None]
+    finally:
+        await s.close()
 
 
 def test_content_only_is_not_taken_for_a_dialog_over_most_of_the_window():

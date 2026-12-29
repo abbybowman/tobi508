@@ -612,6 +612,21 @@ async def dom_inventory(page: Page) -> Inventory:
     return inv
 
 
+_OWN_DOCUMENT_FN = "function () { return this.ownerDocument === document; }"
+
+
+@dataclass
+class _Held:
+    """A frame that holds focus, and where it sits in the page."""
+
+    session: CDPSession
+    ctx: int
+    frame_id: str
+    chain: list[str] = field(default_factory=list)
+    x: float = 0.0
+    y: float = 0.0
+
+
 class FocusReader:
     """Reads the focused element through CDP, one instance per page load."""
 
@@ -619,6 +634,8 @@ class FocusReader:
         self.context, self.page = context, page
         self._top: CDPSession | None = None
         self._worlds: dict[str, tuple[CDPSession, int]] = {}
+        # Frames that run in their own process -> their session (else None).
+        self._own: dict[Any, CDPSession | None] = {}
 
     async def _session_for(self, frame_id: str) -> tuple[CDPSession, int]:
         if frame_id in self._worlds:
@@ -823,8 +840,95 @@ class FocusReader:
             return await self._read()
         except Exception:
             self._worlds.clear()
+            self._own.clear()
             self._top = None
             return await self._read()
+
+    async def _own_sessions(self) -> list[CDPSession]:
+        """Sessions of the frames that run in a process of their own (another
+        site's, in full Chromium and Chrome), parents before children. Other
+        frames have none: Playwright refuses, and that is remembered too."""
+        for f in self.page.frames[1:]:
+            if f not in self._own:
+                try:
+                    self._own[f] = await self.context.new_cdp_session(f)
+                except Exception:
+                    self._own[f] = None
+        return [s for f in self.page.frames[1:] if (s := self._own.get(f))]
+
+    async def _frame_with_focus(self) -> _Held | None:
+        """The frame of another process that holds focus while the top page
+        says it has none and its active element is BODY (#151: after focus has
+        left the page once, Chrome can leave the top page like that while Tab
+        moves through the frame's controls). None: focus is not in a frame."""
+        for session in reversed(await self._own_sessions()):  # deepest first
+            try:
+                tree = await session.send("Page.getFrameTree")
+                frame_id = tree["frameTree"]["frame"]["id"]
+                _, ctx = await self._session_for(frame_id)
+                if not await self.call_in(
+                    session, ctx, "function () { return document.hasFocus(); }"
+                ):
+                    continue
+            except Exception:
+                continue  # the frame went away, or cannot be read
+            return await self._place(session, ctx, frame_id)
+        return None
+
+    async def _place(self, session: CDPSession, ctx: int, frame_id: str) -> _Held:
+        """Where a frame sits in the page: its chain of frame elements from
+        the top and its offset, as a read from the top down gives them."""
+        held = _Held(session, ctx, frame_id)
+        top = await self._top_frame_id()
+        child = frame_id
+        while child != top:
+            parent, info = await self._owner(child)
+            held.chain.insert(0, info["css"])
+            held.x += info["x"]
+            held.y += info["y"]
+            child = parent
+        return held
+
+    async def _owner(self, frame_id: str) -> tuple[str, dict[str, Any]]:
+        """(parent frame ID, description) of the element that holds a frame."""
+        for session in [self._top, *await self._own_sessions()]:
+            try:
+                node = await session.send("DOM.getFrameOwner", {"frameId": frame_id})
+                tree = (await session.send("Page.getFrameTree"))["frameTree"]
+            except Exception:
+                continue  # another process's document holds it
+            todo = [tree]
+            while todo:
+                t = todo.pop()
+                todo += t.get("childFrames", [])
+                try:
+                    _, ctx = await self._session_for(t["frame"]["id"])
+                    obj = await session.send(
+                        "DOM.resolveNode",
+                        {
+                            "backendNodeId": node["backendNodeId"],
+                            "executionContextId": ctx,
+                        },
+                    )
+                    oid = obj["object"]["objectId"]
+                    # A node also resolves in the world of another frame of
+                    # the same process: ask whether it is in this document.
+                    got = []
+                    for fn in (_OWN_DOCUMENT_FN, _DESCRIBE_FN):
+                        res = await session.send(
+                            "Runtime.callFunctionOn",
+                            {
+                                "objectId": oid,
+                                "functionDeclaration": fn,
+                                "returnByValue": True,
+                            },
+                        )
+                        got.append(res["result"].get("value"))
+                    if got[0] is True:
+                        return t["frame"]["id"], got[1]
+                except Exception:
+                    continue  # not this frame's document
+        raise LookupError(f"no element holds frame {frame_id}")
 
     async def _read(self) -> tuple[Stop, bool]:
         frame_id = await self._top_frame_id()
@@ -939,7 +1043,18 @@ class FocusReader:
                 continue
             if info["isBody"]:
                 if not chain and not has_focus:
-                    return Stop(kind="OUT", key="OUT"), has_focus
+                    # The top page alone does not say focus left (4.C Terms:
+                    # OUT is focus in the browser's controls).
+                    held = await self._frame_with_focus()
+                    if held is None:
+                        return Stop(kind="OUT", key="OUT"), has_focus
+                    session, ctx, frame_id = held.session, held.ctx, held.frame_id
+                    chain, offset_x, offset_y = held.chain, held.x, held.y
+                    res = await session.send(
+                        "Runtime.evaluate",
+                        {"expression": "document.activeElement", "contextId": ctx},
+                    )
+                    continue
                 return Stop(kind="BODY", key="BODY", frame_chain=chain), has_focus
             return await self._element(
                 session, ctx, node, info, chain, offset_x, offset_y, frame_id, obj
