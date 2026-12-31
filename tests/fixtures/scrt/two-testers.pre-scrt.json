@@ -1,5 +1,7 @@
 {
  "format": "pre-scrt/0.2",
+ "disclaimer": "This file includes results that are not a certified Trusted Tester's.",
+ "certified": false,
  "Product": {
   "P_Name": "Example form",
   "P_Location": "https://example.gov/form"

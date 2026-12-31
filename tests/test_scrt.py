@@ -160,6 +160,18 @@ def test_malformed_pre_scrt_files_are_refused_plainly(bad):
         scrt.parse(json.dumps(bad))
 
 
+def _scrt_with_blanks() -> str:
+    left = {"TesterComment": "Could not reach the links"}, {"ImageSrc": "data:x"}, {}
+    ids = ("4.A", "4.B", "4.C")
+    rows = [{"TestID": t, "TestResult": "", **k} for t, k in zip(ids, left)]
+    return json.dumps([{"Tester": {"T_fstnm": "Sam"}, "Criteria": rows}])
+
+
+def test_a_blank_scrt_row_the_tester_left_something_on_is_not_finished():
+    rows = scrt.parse(_scrt_with_blanks()).Criteria
+    assert [r.TestedBy for r in rows] == ["tester", "tester", None]
+
+
 @pytest.mark.parametrize(
     "people, row, message",
     [

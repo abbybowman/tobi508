@@ -390,7 +390,7 @@
     var cmp = state.compare && state.compare.doc;
     var p = doc.product, t = doc.tester;
 
-    add(out, el("h2", null, "Report: " + (pre ? "pre-SCRT file (agent-assisted)" : "SCRT file (a person's record)")));
+    add(out, el("h2", null, "Report: " + (pre ? "pre-SCRT file (a working record)" : "SCRT file (a person's record)")));
     add(out, el("p", { class: "intro" }, "Loaded from ", el("strong", null, state.primary.name),
       ". Page or product location: ", orEmpty(clean(p.P_Location))));
 
@@ -644,7 +644,7 @@
       state[slot] = { name: file.name, doc: doc };
       showError("");
       document.getElementById("clear-compare").hidden = !state.compare;
-      var kind = doc.kind === "pre" ? "a pre-SCRT file (agent-assisted record)" : "an SCRT file (a person's record)";
+      var kind = doc.kind === "pre" ? "a pre-SCRT file (a working record)" : "an SCRT file (a person's record)";
       showStatus((slot === "primary" ? "Report file" : "Compare file") + " loaded: \"" + file.name + "\" is " + kind +
         " with " + doc.rows.length + " rows." + (slot === "compare" && !state.primary ? " Choose a report file to see it." : ""));
       renderReport();

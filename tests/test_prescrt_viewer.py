@@ -282,6 +282,21 @@ async def test_viewer_converts_a_file_tagged_before_0_2():
     assert errors == []
 
 
+async def test_viewer_tells_a_scrt_files_two_blanks_apart(tmp_path):
+    file = tmp_path / "blank.json"
+    rows = [
+        {"TestID": "4.A", "TestResult": "", "TesterComment": "Could not reach it"},
+        {"TestID": "4.C", "TestResult": ""},
+    ]
+    file.write_text(json.dumps([{"Criteria": rows}]))
+    async with async_playwright() as pw:
+        browser, page, _, _ = await _open(pw)
+        await page.set_input_files("#primary-file", str(file))
+        shown = await page.locator("#results td.c-result").all_text_contents()
+        assert shown == ["Not finished: a person needs to complete it", "Not started"]
+        await browser.close()
+
+
 async def test_viewer_refuses_what_tobi_refuses(tmp_path):
     sam = {"C_Key": "sam", "C_Type": "Person"}
     row = {"TestID": "4.C", "TestResult": "Pass"}

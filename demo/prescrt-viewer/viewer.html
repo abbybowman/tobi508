@@ -1037,7 +1037,8 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
   <h1>TOBI demo viewer: SCRT and pre-SCRT files</h1>
   <p class="intro">This page is TOBI's demonstration viewer, built from the "View Report" page of
     DHS's SCRT (MIT licence). It is not DHS's tool, and it only displays files: it does not
-    edit or save them. A pre-SCRT file is an agent-assisted record written by TOBI. An SCRT file
+    edit or save them. A pre-SCRT file is a working
+    record that people and tools, such as TOBI, add to. An SCRT file
     is the record a person saves in SCRT.</p>
 
   <h2>Tool tips</h2>
@@ -1475,7 +1476,7 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
     var cmp = state.compare && state.compare.doc;
     var p = doc.product, t = doc.tester;
 
-    add(out, el("h2", null, "Report: " + (pre ? "pre-SCRT file (agent-assisted)" : "SCRT file (a person's record)")));
+    add(out, el("h2", null, "Report: " + (pre ? "pre-SCRT file (a working record)" : "SCRT file (a person's record)")));
     add(out, el("p", { class: "intro" }, "Loaded from ", el("strong", null, state.primary.name),
       ". Page or product location: ", orEmpty(clean(p.P_Location))));
 
@@ -1729,7 +1730,7 @@ ul.plain, .fields ul, .tree ul { padding-left: 1.4em; background: transparent; m
       state[slot] = { name: file.name, doc: doc };
       showError("");
       document.getElementById("clear-compare").hidden = !state.compare;
-      var kind = doc.kind === "pre" ? "a pre-SCRT file (agent-assisted record)" : "an SCRT file (a person's record)";
+      var kind = doc.kind === "pre" ? "a pre-SCRT file (a working record)" : "an SCRT file (a person's record)";
       showStatus((slot === "primary" ? "Report file" : "Compare file") + " loaded: \"" + file.name + "\" is " + kind +
         " with " + doc.rows.length + " rows." + (slot === "compare" && !state.primary ? " Choose a report file to see it." : ""));
       renderReport();
