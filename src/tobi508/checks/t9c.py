@@ -54,6 +54,30 @@ MARK_JS = (
     + """
   const r = units(cap);
   const out = [];
+  // SCRATCH: what the code says the control does, apart from its name.
+  const cut = (s) => (s || '').replace(/\\s+/g, ' ').trim().slice(0, 300);
+  const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const iconOf = (el) => {
+    const im = el.tagName === 'IMG' || el.type === 'image' ? el : el.querySelector('img');
+    if (im && im.getAttribute('src') && !im.getAttribute('src').startsWith('data:')) return 'img ' + im.src.split(/[?#]/)[0];
+    const u = el.querySelector('svg use'); if (u) return 'use ' + (u.getAttribute('href') || u.getAttribute('xlink:href') || '');
+    const ds = Array.from(el.querySelectorAll('svg path')).map((p) => p.getAttribute('d') || '').join('|');
+    if (ds) return 'svg ' + hash(ds);
+    const i = Array.from(el.querySelectorAll('i, span')).find((x) => !x.textContent.trim() && /(^|\\s)(fa|bi|icon|glyphicon|material)/.test(x.className));
+    return i ? 'font ' + String(i.className).trim() : '';
+  };
+  const act = (el) => {
+    const a = (n) => cut(el.getAttribute(n)), f = el.form || null, type = (el.type || '').toLowerCase();
+    const isBtn = el.tagName === 'BUTTON' || (el.tagName === 'INPUT' && ['submit', 'image', 'button', 'reset'].includes(type));
+    let form = '';
+    if (f) { try { form = (f.method || 'get') + ' ' + (f.getAttribute('action') ? new URL(f.getAttribute('action'), document.baseURI).href.split(/[?#]/)[0].replace(/\\/$/, '') : '(this page)'); } catch (e) { form = ''; } }
+    return { raw: a('href'), download: el.hasAttribute('download'), type: isBtn || el.tagName === 'INPUT' ? type : '',
+      form, submits: isBtn && !!f && (type === 'submit' || type === 'image'),
+      fields: f ? Array.from(f.elements).filter((x) => x.name && !['hidden', 'submit', 'button'].includes(x.type)).map((x) => x.name).slice(0, 12) : [],
+      field: isBtn ? '' : (el.name || ''), autocomplete: a('autocomplete'),
+      controls: a('aria-controls') || a('popovertarget') || a('commandfor') || a('data-bs-target') || a('data-target'),
+      popup: a('aria-haspopup'), expands: el.hasAttribute('aria-expanded'), code: a('onclick'), icon: iconOf(el) };
+  };
   // The marked elements, for Chrome's names where ANDI reads nothing.
   window.__a11yMarked = [];
   r.units.forEach((u, k) => {
@@ -62,7 +86,7 @@ MARK_JS = (
     window.__a11yMarked.push(r.els[k]);
     out.push({ mark: String(out.length), css: u.css, role: u.role, href: u.dest, id: u.id,
                region_role: u.region_role, regions: u.regions, name: u.name,
-               shadow: J.where(r.els[k]) === 'shadow' });
+               shadow: J.where(r.els[k]) === 'shadow', act: act(r.els[k]) });
   });
   return { comps: out, url: location.href, truncated: r.truncated };
 }"""
@@ -82,6 +106,7 @@ class Comp(BaseModel):
     # Inside a web component: its name and description are Chrome's
     # accessibility tree's, not ANDI's (ANDI reads nothing there).
     shadow: bool = False
+    act: dict[str, Any] = Field(default_factory=dict)  # SCRATCH: see act() above
 
 
 class AndiPage(BaseModel):
@@ -149,6 +174,7 @@ async def andi_page(n: int, new_page, third_party) -> AndiPage:
                 region_role=c["region_role"],
                 regions=c["regions"],
                 shadow=bool(c.get("shadow")),
+                act=c.get("act") or {},
             )
             for k, c in enumerate(got["comps"])
         ]
