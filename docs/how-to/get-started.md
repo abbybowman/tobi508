@@ -1,18 +1,17 @@
 # Get started
 
-You can use TOBI with or without an AI agent:
+You can use TOBI with or without a large language model (LLM):
 
-- **Without an AI agent:** run a command to test a page yourself. TOBI's own
-  rules decide the results, and anything they can't decide is left for a
-  person. No AI is involved unless you choose to set up a model.
-- **With an AI agent:** connect TOBI to an agent, such as Claude Code, and ask
+- **Without an LLM:** run a command to test a page yourself. TOBI's own rules
+  decide the results, and anything they can't decide is left for a person.
+- **With an LLM agent:** connect TOBI to an agent, such as Claude Code, and ask
   the agent to test pages for you.
 
 You don't need Keycloak or a TOBI account for any of the options on this page.
 
 | What you want to do | What you need |
 | --- | --- |
-| [Test a page without an AI agent](#test-a-page-without-an-ai-agent) | git, uv, and Chrome or Chromium |
+| [Test a page without an LLM](#test-a-page-without-an-llm) | git, uv, and Chrome or Chromium |
 | [Use Claude Code with TOBI on your computer](#connect-to-tobi-on-your-computer) | git, uv, Chrome or Chromium, and Claude Code |
 | [Use Claude Code with TOBI in Docker](#run-tobi-in-docker), without downloading the code | Docker or Podman, and Claude Code |
 | [Use Claude Code with TOBI on a remote server](#run-tobi-on-a-remote-server), to try it there before you deploy it | Docker or Podman on a Linux server, and Claude Code |
@@ -25,8 +24,8 @@ report them as certified.
 
 ## Install TOBI
 
-Follow these steps to test pages without an AI agent, or to connect Claude
-Code to TOBI on your computer. They work on Windows, macOS and Linux. If you
+Follow these steps to test pages without an LLM, or to connect Claude Code
+to TOBI on your computer. They work on Windows, macOS and Linux. If you
 plan to use Docker, skip this section.
 
 1. Install [git](https://git-scm.com/downloads) and
@@ -60,10 +59,10 @@ plan to use Docker, skip this section.
    HEADLESS=true
    ```
 
-## Test a page without an AI agent
+## Test a page without an LLM
 
-You run TOBI from the command line. You don't need an AI agent, an AI account
-or an API key, and TOBI doesn't send the page to an AI service.
+You run TOBI from the command line. You don't need an agent, an LLM account
+or an API key, and TOBI doesn't send the page to an LLM.
 
 [Install TOBI](#install-tobi), then run this command in the `tobi508` folder:
 
@@ -118,10 +117,10 @@ uv run tobi508 test https://www.section508.gov/ --other-pages https://www.sectio
 ```
 
 Some tests need human judgment. TOBI marks these NEEDS REVIEW so that a
-person can decide. If you would rather have an AI model answer them, you can
-[set one up](#optional-have-an-ai-model-answer-judgment-questions).
+person can decide. If you would rather have an LLM answer them, you can
+[set one up](#optional-have-an-llm-answer-judgment-questions).
 
-## Use TOBI with an AI agent
+## Use TOBI with an LLM agent
 
 These steps use Claude Code. Choose one of the three ways to connect it, then
 [check that it works](#check-that-it-works).
@@ -248,10 +247,10 @@ Test 4.C should come back as NEEDS REVIEW. The page has three links that
 keep the keyboard in a loop, and TOBI asks whether the page tells people how
 to get out.
 
-## Optional: have an AI model answer judgment questions
+## Optional: have an LLM answer judgment questions
 
-Some tests need judgment, such as whether a label makes sense. Without an AI
-agent, TOBI leaves these questions for a person. With Claude Code, Claude
+Some tests need judgment, such as whether a label makes sense. Without an
+LLM, TOBI leaves these questions for a person. With Claude Code, Claude
 answers them.
 
 You can instead give TOBI its own model, which then answers them in both

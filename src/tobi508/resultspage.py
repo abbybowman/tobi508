@@ -36,7 +36,7 @@ from starlette.responses import FileResponse, Response
 from starlette.routing import Route
 
 from tobi508.config import REPO_ROOT, Settings
-from tobi508.models import NOT_CERTIFIED_DISCLAIMER, Outcome, Report
+from tobi508.models import Outcome, Report
 from tobi508.resources.runs import RUN_ID, run_file
 from tobi508.runview import (
     GROUPS,
@@ -145,7 +145,6 @@ def _page(title: str, *body: object, status: int = 200) -> Response:
         h(
             "body",
             h("a", "Skip to main content", href="#main", class_="skip skiplink"),
-            h("header", h("p", NOT_CERTIFIED_DISCLAIMER), class_="banner warn"),
             h(
                 "nav",
                 h("a", "TOBI results on this computer", href="/"),

@@ -12,7 +12,6 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-from tobi508.models import NOT_CERTIFIED_DISCLAIMER
 from tobi508.runview import QUESTIONS_LABEL, Picture, Place, RunView, Test
 
 NAME = "results.md"
@@ -85,8 +84,6 @@ def _test(t: Test, word: str) -> list[str]:
 def markdown(v: RunView) -> str:
     out = [
         f"# Results for {esc(v.address)}",
-        "",
-        f"> **{NOT_CERTIFIED_DISCLAIMER}**",
         "",
     ]
     out += [f"- **{k}:** {esc(x)}" for k, x in v.facts]

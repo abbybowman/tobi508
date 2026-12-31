@@ -31,7 +31,7 @@ lock.
 - **Certification:** you are a DHS-certified Trusted Tester with SCRT.
 - **The repository:** a fork of this repository, cloned, with the setup in
   the [README](../../README.md#use-it) done (`uv sync --group dev`, Chrome).
-- **An AI agent** to answer the tool's questions, for example Claude Code.
+- **An LLM agent** to answer the tool's questions, for example Claude Code.
 - **Time:** your usual testing time, plus about 10-30 minutes of machine
   time per page.
 

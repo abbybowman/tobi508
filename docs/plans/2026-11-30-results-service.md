@@ -275,7 +275,7 @@ has only what TOBI gives (Decided, Abby 2026-11-30):
   once, the same for everyone, no model call per failure. It lives in the
   checks' message tables (as 5.G's sentences do), not in the specs, since
   it decides no outcome.
-- **With it, a prompt to copy** into the person's own AI assistant, which
+- **With it, a prompt to copy** into the person's own LLM assistant, which
   can read their code: a fixed template, the same for any model, holding
   the finding, the place on the page, the advice and the links, and asking
   for the fix and how to check it (rerun TOBI). The finding quotes text

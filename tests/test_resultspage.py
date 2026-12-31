@@ -165,7 +165,7 @@ def test_lists_every_run_newest_first(settings, web):
 def test_a_run_shows_results_explanations_pictures_and_what_to_check(settings, web):
     make_run(settings)
     text = web.get(f"/runs/{RUN}").text
-    assert "NOT a certified" in text
+    assert "ertified" not in text
     # What failed comes first, then what needs a person.
     heads = ["Failed (1)", "Needs a person (2)", "Passed (1)", "Does not apply (1)"]
     order = [text.index(x) for x in heads]
@@ -226,7 +226,7 @@ def test_markdown_says_what_the_page_says(settings, capsys, monkeypatch):
     make_run(settings)
     (settings.runs_dir / "20261231T140000Z-abc125").mkdir()  # not finished
     text = _markdown(settings, capsys, monkeypatch)
-    assert "NOT a certified" in text
+    assert "ertified" not in text
     assert text.index("## Failed (1)") < text.index("## Needs a person (2)")
     assert "| 4.D | Focus visible | Needs a person |" in text
     assert "![1 of 2: With keyboard focus](evidence/shots/a-on.png)" in text

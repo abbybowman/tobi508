@@ -1,8 +1,6 @@
 
 /* ---- The results page (resultspage.py): what SCRT's and the viewer's do not cover ---- */
 body { margin: 0; overflow-wrap: anywhere; }
-/* Not sticky here: it would cover what has keyboard focus. */
-.banner { position: static; }
 .brandbar a, .brandbar a:visited, .brandbar a:hover { color: #fff; font-weight: bold; }
 .brandbar a:focus { color: rgb(0, 51, 102); }
 .brandbar a:focus-visible { outline-color: #fff !important; }

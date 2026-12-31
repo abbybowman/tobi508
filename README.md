@@ -11,7 +11,7 @@ TOBI (`tobi508` in code) is an MCP server that runs the [DHS Trusted Tester](htt
 
 ## How TOBI works
 
-![How TOBI tests a page. Solid lines are built; dashed are planned. A developer's AI agent asks the TOBI MCP server to test a page. The server records the page once in real Chrome and runs every check on the recording; walks it with the keyboard, fills in forms, watches for motion and compares pages; and its rules, one spec per Trusted Tester test citing the DHS PDF, decide PASS, FAIL, DOES NOT APPLY or NEEDS REVIEW. A PASS or DOES NOT APPLY is held back to NEEDS REVIEW when a test did not read everything. When a rule needs a judgment it asks an open question, which the server judge, a pinned model given evidence, pictures and a rubric, answers yes, no or unsure; unsure goes to a person (planned: a signed-in review page). Results go into a draft pre-SCRT report and back to the agent, which explains them.](docs/diagrams/tobi-flow.png)
+![How TOBI tests a page. Solid lines are built; dashed are planned. A developer's LLM agent asks the TOBI MCP server to test a page. The server records the page once in real Chrome and runs every check on the recording; walks it with the keyboard, fills in forms, watches for motion and compares pages; and its rules, one spec per Trusted Tester test citing the DHS PDF, decide PASS, FAIL, DOES NOT APPLY or NEEDS REVIEW. A PASS or DOES NOT APPLY is held back to NEEDS REVIEW when a test did not read everything. When a rule needs a judgment it asks an open question, which the server judge, a pinned model given evidence, pictures and a rubric, answers yes, no or unsure; unsure goes to a person (planned: a signed-in review page). Results go into a draft pre-SCRT report and back to the agent, which explains them.](docs/diagrams/tobi-flow.png)
 
 - **Rules decide every outcome.** Each test has one rules spec in [specs/rules/](specs/rules/), every row citing the Trusted Tester PDF page it rests on. Every report records each spec's version.
 - **One recording per page.** Key presses and form entries go to the recording, never the live site, and every check sees the same page.
@@ -123,7 +123,7 @@ cp .env.example .env && uv sync
 claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
 ```
 
-You can also [test a page without an AI agent](docs/how-to/get-started.md#test-a-page-without-an-ai-agent). No AI is involved: anything TOBI's rules can't decide is left for a person. Run the first command above, then test the page and open the results in your browser:
+You can also [test a page without an LLM](docs/how-to/get-started.md#test-a-page-without-an-llm): anything TOBI's rules can't decide is left for a person. Run the first command above, then test the page and open the results in your browser:
 
 ```bash
 uv run tobi508 test https://www.section508.gov/
