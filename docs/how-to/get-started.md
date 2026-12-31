@@ -1,192 +1,293 @@
 # Get started
 
-Test a page yourself from the command line, or connect an AI agent (Claude
-Code here) that tests pages for you. Neither needs Keycloak or any sign-in.
-Sign-in (`AUTH=oidc`) is only for a server other people reach over the
-network: [deploy-on-vast.md](deploy-on-vast.md).
+You can use TOBI in two ways: test pages yourself from the command line, or
+connect it to an AI agent, such as Claude Code, and ask the agent to test
+pages for you. You don't need Keycloak or an account for any of the options
+on this page.
 
-| Way | You need | Use it when |
-| --- | --- | --- |
-| [No AI: the command line](#no-ai-test-a-page-from-the-command-line) | uv, git, Chrome or Chromium | You have no AI agent, or don't want one |
-| [1. From a clone, over stdio](#1-from-a-clone-over-stdio) | uv, git, Chrome or Chromium | You work on the code, or want a visible browser |
-| [2. The image, over stdio](#2-the-image-over-stdio) | Docker or Podman | You only want to use it |
-| [3. The image over HTTP, no sign-in](#3-the-image-over-http-no-sign-in) | Docker or Podman on Linux | Trying the server on a remote host (a VAST dev environment) before it is hosted |
+| What you want to do | What you need |
+| --- | --- |
+| [Test a page from the command line](#test-a-page-from-the-command-line) | git, uv, and Chrome or Chromium |
+| [Connect Claude Code to TOBI on your computer](#connect-claude-code-to-tobi-on-your-computer) | git, uv, Chrome or Chromium, and Claude Code |
+| [Run TOBI in Docker](#run-tobi-in-docker), without downloading the code | Docker or Podman, and Claude Code |
+| [Run TOBI on a remote server](#run-tobi-on-a-remote-server), to try it there before you deploy it | Docker or Podman on a Linux server, and Claude Code |
 
-Results are agent-assisted findings, never a certified Trusted Tester
-result.
+To set up a server that other people sign in to, see
+[deploy-on-vast.md](deploy-on-vast.md).
 
-## No AI: test a page from the command line
+TOBI's results are not certified Trusted Tester results, and you must not
+report them as certified.
 
-Works on Windows, macOS and Linux. Install
-[uv](https://docs.astral.sh/uv/getting-started/installation/), then:
+## Install TOBI
+
+Follow these steps to use the command line, or to connect Claude Code to
+TOBI on your computer. They work on Windows, macOS and Linux. If you plan to
+use Docker, skip this section.
+
+1. Install [git](https://git-scm.com/downloads) and
+   [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. Download TOBI and install what it needs:
+
+   ```bash
+   git clone https://github.com/abbybowman/tobi508.git
+   cd tobi508
+   cp .env.example .env
+   uv sync
+   ```
+
+3. Choose a browser. TOBI uses Google Chrome by default, and opens a window
+   you can watch. If you have Chrome installed, you're done.
+
+   If you don't have Chrome, or your computer has no display (for example, a
+   server or WSL), install Chromium:
+
+   ```bash
+   uv run playwright install chromium
+   ```
+
+   On Linux, add `--with-deps` to also install the system libraries Chromium
+   needs. This uses `sudo`.
+
+   Then change these two settings in the `.env` file:
+
+   ```bash
+   BROWSER_CHANNEL=chromium
+   HEADLESS=true
+   ```
+
+## Test a page from the command line
+
+You don't need an AI agent for this. [Install TOBI](#install-tobi), then run
+this command in the `tobi508` folder:
 
 ```bash
-git clone https://github.com/abbybowman/tobi508.git
-cd tobi508
-cp .env.example .env
-uv sync
+uv run tobi508 test https://www.section508.gov/
 ```
 
-The browser. `.env` starts with installed Google Chrome, in a window
-(`BROWSER_CHANNEL=chrome`, `HEADLESS=false`). With no Chrome, or no
-display (a server, WSL, a container), use Playwright's Chromium instead:
+A run usually takes several minutes. TOBI shows its progress as it works. To
+stop it, press Ctrl+C.
 
-```bash
-uv run playwright install chromium   # Linux: add --with-deps for its system libraries (uses sudo)
-```
-
-and set `BROWSER_CHANNEL=chromium` and `HEADLESS=true` in `.env`.
-
-Test a page (`.gov` and `.mil` addresses by default):
-
-```bash
-uv run tobi508 test https://www.section508.gov/ --other-pages https://www.section508.gov/test/ https://www.section508.gov/create/
-```
-
-It runs the same tests, with the same rules, as the agent's tool. Expect
-minutes, not seconds: it says what it is doing as it goes, and Ctrl+C stops
-it. It ends with a short summary. To read the results in a browser, with
-each test's explanation, its screenshots and what a person needs to check:
+When the run finishes, TOBI prints a short summary. To read the full results in
+your browser, run this command and open the address it prints:
 
 ```bash
 uv run tobi508 results
 ```
 
-Open the address it prints. Only your computer can reach it, and it changes
-nothing. A later run deletes results older than 24 hours, so download the
-files you want to keep from the run's page: the pre-SCRT file, which opens
-in the [viewer](../../demo/prescrt-viewer/README.md), and the full record.
+The page explains each result, shows screenshots, and lists what a person
+needs to check. Only your computer can open it.
 
-To get the newest run as a Markdown file instead, for example to paste into
-an issue:
+TOBI deletes results older than 24 hours when you start a new run. To keep a
+run, download these files from its page:
+
+- **Pre-SCRT file:** the results in the same rows as DHS's SCRT report. You
+  can open it in the [pre-SCRT viewer](../../demo/prescrt-viewer/README.md).
+- **Full record:** everything TOBI found, and the versions it used.
+
+To save the newest results as a Markdown file instead, run:
 
 ```bash
 uv run tobi508 results --format markdown
 ```
 
-It is written to the run's folder, beside its screenshots; `--run ID` picks
-another run. Copy the whole folder to keep it.
+TOBI saves the file in the run's folder, next to the screenshots it links to.
+To keep both, copy the whole folder. To choose an older run, add `--run` and
+the run's ID.
 
-Options for `tobi508 test`:
+### Options for testing a page
 
-- `--other-pages`: 2 to 4 other pages of the same site. Tests 9.A, 9.B and
-  9.C compare the page with them; without any, a person needs to check those
-  three.
-- `--tests 4.C 5.A`: only these tests.
-- `--no-time-limit`: test very large pages and media files in full.
+You can add these options to `tobi508 test`:
 
-Questions that need judgment stay NEEDS REVIEW for a person. If `.env` has
-a model set up (`JUDGE_BASE_URL` and `JUDGE_API_KEY`), it answers them.
+- `--other-pages` compares the page with 2 to 4 other pages on the same site.
+  Tests 9.A, 9.B and 9.C need these pages. If you leave this out, a person
+  has to do those three tests.
+- `--tests` runs only the tests you list, for example `--tests 4.C 5.A`.
+- `--no-time-limit` lets TOBI finish testing very large pages and media files.
 
-## 1. From a clone, over stdio
+For example, this command compares the page with two others:
 
-Set up the clone and the browser as [above](#no-ai-test-a-page-from-the-command-line).
+```bash
+uv run tobi508 test https://www.section508.gov/ --other-pages https://www.section508.gov/test/ https://www.section508.gov/create/
+```
 
-Connect Claude Code (use the clone's full path):
+Some tests need human judgment. TOBI marks these NEEDS REVIEW so that a
+person can decide. You can also
+[have an AI model answer them](#have-an-ai-model-answer-judgment-questions).
+
+## Connect Claude Code to TOBI on your computer
+
+[Install TOBI](#install-tobi), then run this command. Replace
+`/full/path/to/tobi508` with the location of your `tobi508` folder:
 
 ```bash
 claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
 ```
 
-or the same in a project's `.mcp.json`:
+Or add TOBI to your project's `.mcp.json` file:
 
 ```json
 {"mcpServers": {"tobi508": {"command": "uv", "args": ["--directory", "/full/path/to/tobi508", "run", "tobi508"]}}}
 ```
 
-## 2. The image, over stdio
+Next, [check that the connection works](#check-that-claude-code-can-use-tobi).
 
-No clone and no Python: the image has the server, Chromium (headless) and
-everything they need. The first pull downloads about 1.2 GB (2.8 GB on
-disk), mostly Chromium and its libraries.
+## Run TOBI in Docker
+
+The Docker image includes TOBI and its browser, so you don't need to install
+anything else. The download is about 1.2 GB and takes up 2.8 GB on disk.
 
 ```bash
 docker pull ghcr.io/abbybowman/tobi508:latest
 claude mcp add tobi508 -- docker run -i --rm -e MCP_TRANSPORT=stdio ghcr.io/abbybowman/tobi508:latest
 ```
 
-Podman works the same (`podman` for `docker`). `-e MCP_TRANSPORT=stdio`
-is what matters: without it the image starts the hosted server, which
-stops with `MCP_HOST must be one of 127.0.0.1, ::1 without sign-in: set
-AUTH=oidc ...`. That message means "you started hosted mode", not "you
-need Keycloak".
+If you use Podman, replace `docker` with `podman`.
 
-Run folders live inside the container and go when it stops; the agent
-saves reports through MCP (`report_uri`) before then. Add more settings
-with more `-e` flags (for example `-e ALLOWED_DOMAINS='[".gov",".mil",".edu"]'`).
+Keep `-e MCP_TRANSPORT=stdio` in the command. It lets Claude Code start TOBI
+and talk to it directly. Without it, TOBI tries to start as a shared server
+and stops with an error that begins `MCP_HOST must be one of`.
 
-## 3. The image over HTTP, no sign-in
-
-The same server over HTTP, as it will be hosted, without sign-in. Without
-sign-in it only listens on loopback (127.0.0.1), by design: it drives a
-real browser, so it is never open on the network unauthenticated. So run
-it on the host's network and reach it through that host's loopback.
-
-On the host (Linux; `--network host` shares the host's loopback):
+To change other settings, add more `-e` options before the image name
+(`ghcr.io/...`). For example, this one also allows `.edu` pages:
 
 ```bash
-docker run -d --name tobi --network host -e MCP_HOST=127.0.0.1 ghcr.io/abbybowman/tobi508:latest
-curl http://127.0.0.1:8000/health          # {"status":"healthy","service":"tobi508"}
+-e ALLOWED_DOMAINS='[".gov",".mil",".edu"]'
 ```
 
-If the host is remote (a VAST dev environment), forward the port from your
-own machine, then connect Claude Code there:
+TOBI saves results inside the container, and Docker deletes them when the
+container stops. Ask Claude to save any reports you want to keep before you
+close it.
 
-```bash
-ssh -L 8000:127.0.0.1:8000 <you>-dev       # keep this open
-claude mcp add --transport http tobi508 http://127.0.0.1:8000/mcp
-```
+Next, [check that the connection works](#check-that-claude-code-can-use-tobi).
 
-`-p 8000:8000` does not work here: the server listens on the container's
-own loopback, which a published port cannot reach. Stop it with
-`docker rm -f tobi`.
+## Run TOBI on a remote server
 
-Open questions are answered by the server's own judge whenever it has a
-model: set `JUDGE_BASE_URL` and `JUDGE_API_KEY` (a Messages API gateway
-such as Luna; `JUDGE_MODEL` for its model name) in `.env`, or with the
-image in a file passed with `--env-file`
-([deploy-on-vast.md, section 2](deploy-on-vast.md#open-questions-the-judge)).
-Without them, your agent answers them.
+Use this option to try TOBI on a remote Linux server, such as a VAST dev
+environment, before you deploy it for other people.
 
-## Check it works
+This setup has no sign-in, so TOBI accepts connections only from the server
+it runs on. You connect from your own computer through an SSH tunnel.
 
-With an agent: restart Claude Code, run `/mcp` and check `tobi508` is connected, then ask:
+1. On the server, start TOBI and check that it is running:
 
-> Run TT test 4.C on https://www.section508.gov/
+   ```bash
+   docker run -d --name tobi --network host -e MCP_HOST=127.0.0.1 ghcr.io/abbybowman/tobi508:latest
+   curl http://127.0.0.1:8000/health
+   ```
 
-You get a result for 4.C (keyboard trap) in a minute or two, often with
-one open question that Claude answers. Pages must be on the allowlist
-(`ALLOWED_DOMAINS`, default `.gov` and `.mil`); any other address is
-refused. When you ask for every test, Claude first asks you for a few
-other pages of the same site (9.A-9.C compare the page with them); say you
-have none and the other tests still run.
+   The second command should print
+   `{"status":"healthy","service":"tobi508"}`.
 
-No internet from where the server runs? Test a page that ships with it,
-with `DEV_MODE=true` (local files; never for real audits). In the image add
-`-e DEV_MODE=true` and ask for
-`file:///app/tests/fixtures/4c/f06-script-loop.html`; from a clone, set it
-in `.env` and use that file's full path in your clone. 4.C comes back
-NEEDS REVIEW with an open question (are there instructions to get out of
-three looping links?).
+   Use `--network host` as shown. Docker's usual `-p 8000:8000` option does
+   not work here, because TOBI accepts connections only from inside its own
+   network.
 
-## When it doesn't work
+2. On your own computer, open the tunnel, and keep this window open. Replace
+   `<you>-dev` with the name of your server:
 
-| You see | Why | Do |
+   ```bash
+   ssh -L 8000:127.0.0.1:8000 <you>-dev
+   ```
+
+3. In another window on your own computer, connect Claude Code:
+
+   ```bash
+   claude mcp add --transport http tobi508 http://127.0.0.1:8000/mcp
+   ```
+
+4. [Check that the connection works](#check-that-claude-code-can-use-tobi).
+
+To stop TOBI, run `docker rm -f tobi` on the server.
+
+## Check that Claude Code can use TOBI
+
+1. Restart Claude Code.
+2. Type `/mcp` and check that `tobi508` is connected.
+3. Ask Claude:
+
+   > Run TT test 4.C on https://www.section508.gov/
+
+You should get a result for test 4.C (No keyboard trap) in a minute or two.
+TOBI may ask a question about what it found, which Claude answers.
+
+If you ask for every test, Claude first asks you for a few other pages from
+the same site. Tests 9.A, 9.B and 9.C compare the page with them. If you
+don't have any, say so, and TOBI runs the other tests.
+
+TOBI tests only `.gov` and `.mil` pages unless you change the
+`ALLOWED_DOMAINS` setting.
+
+### If TOBI can't reach the internet
+
+You can test a sample page that comes with TOBI. First, turn on `DEV_MODE`,
+which lets TOBI open files on your computer. Use it only to try TOBI out, not
+for real testing.
+
+- **If you installed TOBI on your computer:** set `DEV_MODE=true` in the
+  `.env` file. Then ask Claude to test
+  `file:///full/path/to/tobi508/tests/fixtures/4c/f06-script-loop.html`,
+  using the location of your `tobi508` folder.
+- **If you use Docker:** add `-e DEV_MODE=true` to the `docker run` command,
+  before the image name.
+  Then ask Claude to test
+  `file:///app/tests/fixtures/4c/f06-script-loop.html`.
+
+Test 4.C should come back as NEEDS REVIEW. The page has three links that
+keep the keyboard in a loop, and TOBI asks whether the page tells people how
+to get out.
+
+## Have an AI model answer judgment questions
+
+Some tests need judgment, such as whether a label makes sense. If you use
+Claude Code, Claude answers these questions. If you use the command line,
+TOBI leaves them for a person.
+
+You can instead give TOBI its own model, which then answers them in both
+cases. When the model is unsure, the question still goes to a person.
+
+You need access to a service that supports the Anthropic Messages API, such
+as Luna. Add these settings to your `.env` file. With Docker, put them in a
+file and add `--env-file` and the file's name to the `docker run` command,
+before the image name.
+
+- `JUDGE_BASE_URL`: the address of the service, without `/v1`
+- `JUDGE_API_KEY`: your key
+- `JUDGE_MODEL`: the service's name for the model, if it differs from TOBI's
+  default
+
+For details, see
+[the deployment guide](deploy-on-vast.md#open-questions-the-judge).
+
+## Troubleshooting
+
+| Problem | Cause | What to do |
 | --- | --- | --- |
-| `MCP_HOST must be one of 127.0.0.1, ::1 without sign-in` | The image's default command: hosted mode | Way 2 (`-e MCP_TRANSPORT=stdio`) or way 3 (`-e MCP_HOST=127.0.0.1 --network host`) |
-| `AUTH=oidc: ... must be set` | `AUTH=oidc` is set without its Keycloak settings | Unset `AUTH` unless you are deploying: [deploy-on-vast.md](deploy-on-vast.md) |
-| Chrome not found, or the browser fails to launch | No installed Chrome, or no display | `BROWSER_CHANNEL=chromium`, `HEADLESS=true`, `uv run playwright install chromium` |
-| `421 Misdirected Request` over HTTP | The Host header is not a loopback name | Connect to `http://127.0.0.1:8000/mcp` through the tunnel, not the host's name |
-| "not allowed" for a URL | The allowlist | Test a `.gov`/`.mil` page, or add the domain to `ALLOWED_DOMAINS` |
-| `/mcp` shows tobi508 failed | The command did not start | Run the same command in a terminal and read its error |
+| `MCP_HOST must be one of 127.0.0.1, ::1 without sign-in` | The Docker image tried to start as a shared server. You don't need Keycloak to fix this. | Add `-e MCP_TRANSPORT=stdio` to [run it on your computer](#run-tobi-in-docker), or `--network host -e MCP_HOST=127.0.0.1` to [run it on a remote server](#run-tobi-on-a-remote-server) |
+| `AUTH=oidc: ... must be set` | Sign-in is turned on, but its settings are missing | Remove the `AUTH` setting, unless you are [deploying TOBI for other people](deploy-on-vast.md) |
+| Chrome isn't found, or the browser doesn't start | Chrome isn't installed, or the computer has no display | [Install Chromium](#install-tobi) and change the two browser settings |
+| `421 Misdirected Request` | You connected with the server's name | Connect to `http://127.0.0.1:8000/mcp` through the [SSH tunnel](#run-tobi-on-a-remote-server) |
+| TOBI says a URL is "not allowed" | The page isn't on a domain TOBI may test | Test a `.gov` or `.mil` page, or add the domain to `ALLOWED_DOMAINS` |
+| `/mcp` shows that `tobi508` failed | TOBI didn't start | Run the command you gave `claude mcp add` in a terminal, and read the error |
 
-**How we know.** 2026-11-16, Linux container: way 1 (Chromium, headless)
-and way 2 (`ghcr.io/abbybowman/tobi508:latest`, Docker 29.9.2) each ran 4.C
-on the fixture above through an MCP client over stdio; way 3 answered
-`/health`, ran the same test over HTTP, refused a foreign Host header
-(421), and the default command printed the `MCP_HOST` message. Not yet
-checked: the Claude Code commands themselves, Windows and macOS, Podman,
-and the ssh tunnel from a VAST dev environment. 2026-12-31, Linux
-container, headless Chromium: `tobi508 test` on the fixture above gave the
-MCP tool's outcomes (`tests/test_cli.py`). Not yet
-checked: the command on a live site, and either command on Windows or macOS.
+## What we have tested
+
+On 2026-11-16, in a Linux container, we ran test 4.C on the sample page three
+ways: installed from the code with Chromium, in Docker 29.9.2, and over HTTP
+as on a remote server. All three worked. We also confirmed that TOBI
+refuses connections that use another host name (error 421), and that the
+Docker image shows the `MCP_HOST` error when started without the settings
+above.
+
+On 2026-12-31, in a Linux container with Chromium, `tobi508 test` gave the
+same results on the sample page as the MCP tool (`tests/test_cli.py`).
+
+On 2026-11-17, we ran TOBI with Podman in a VAST dev environment, and used it from
+Claude Code on a laptop through the SSH tunnel. Test 4.C passed on
+https://www.section508.gov/ ([details](deploy-on-vast.md)).
+
+We have not yet tested:
+
+- the `claude mcp add` commands that start TOBI on your computer, from the
+  code or with Docker
+- Windows or macOS
+- `tobi508 test` on a live site

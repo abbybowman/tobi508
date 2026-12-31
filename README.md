@@ -114,24 +114,23 @@ Time limits, per-test budgets, measured timings and running several pages at onc
 
 ## Use it
 
-**[Get started](docs/how-to/get-started.md)** covers Windows, macOS and Linux. No sign-in is needed to run it yourself. The short version, from a clone with [uv](https://docs.astral.sh/uv/) and Google Chrome:
+**[Get started](docs/how-to/get-started.md)** has step-by-step instructions for Windows, macOS, Linux and Docker. You don't need to sign in to run TOBI yourself.
 
-**With no AI agent:** test a page, then read the results in a browser. Questions that need judgment are left for you.
-
-```bash
-cp .env.example .env && uv sync
-uv run tobi508 test https://www.section508.gov/
-uv run tobi508 results
-```
-
-**With an agent** (Claude Code here):
+If you have [uv](https://docs.astral.sh/uv/) and Google Chrome, download this repository and run these commands in its folder to connect TOBI to Claude Code:
 
 ```bash
 cp .env.example .env && uv sync
 claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
 ```
 
-Or with only Docker:
+To [test a page from the command line](docs/how-to/get-started.md#test-a-page-from-the-command-line) without an AI agent, run the first command above, then test the page and open the results in your browser:
+
+```bash
+uv run tobi508 test https://www.section508.gov/
+uv run tobi508 results
+```
+
+To use TOBI with Claude Code and Docker, without downloading the repository:
 
 ```bash
 claude mcp add tobi508 -- docker run -i --rm -e MCP_TRANSPORT=stdio ghcr.io/abbybowman/tobi508:latest
