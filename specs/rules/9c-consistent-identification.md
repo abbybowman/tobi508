@@ -16,14 +16,14 @@ The tool gives each page one 9.C outcome: PASS, FAIL, DOES NOT APPLY or NEEDS RE
 
 **Terms.** *Other pages*, *unit*, *region* and the site read: [9a-bypass.md](9a-bypass.md). *ANDI read*: one fresh load per page with ANDI injected (`andi.inject_andi`, focusable elements module, its default), each focusable element marked first and then read with `andi.andi_output` (name, description). Inside a web component ANDI analyses nothing (ANDI 29.2.2 has no shadow-root code; checked 2026-11-14), so there each component's name and description are Chrome's own, from its accessibility tree (the tree a screen reader reads), as in 5.C.
 
-*Function*: what a component does, never from what its name says. Components are matched in this order, the clearest evidence first; one that finds no match goes on to the next step:
+*Function*: what a component does, never from what its name says. Components are matched in this order; one that finds no match goes on to the next step, except next, previous and jump links, whose function step 1 settles:
 
-1. *Form and field*: for a submit button, its form's method, action and field names; for a field, its `name` (without one, its `id`) and its form's method and action.
-2. *Address*: a link's destination, resolved against its page, so "Home" on the home page itself has that address. Not a link that goes nowhere (`#`, `javascript:`, empty), nor one that opens a menu (`aria-haspopup`, `aria-expanded`), whose address is often a dummy. A download link's function is downloading that address. Not a next or previous link (step 3): page 3's "next" and page 5's "previous" both go to page 4 and do different things (Understanding 3.2.4, Example 4).
-3. *Relative to its page* (the address changes, the action does not):
+1. *Relative to its page* (the address changes, the action does not). First, so that an address does not mislead: page 3's "next" and page 5's "previous" both go to page 4 and do different things (Understanding 3.2.4, Example 4).
    - *Next page* / *previous page*: a link marked `rel="next"` or `rel="prev"`; or whose address is its page's own but for one number, one higher or lower; or one of exactly two links of the same build whose addresses are alike but for one number, two apart (the page between them is this one).
    - *Jump*: a link to a place on its own page, by where it lands, not by the id: the top of the page, the main content (the `main` landmark, or its start), or otherwise that id.
    - *Open its own item*: links of the same build in the page's own content, two or more on a page, that go to different addresses under one and the same name ("Go to this page" on each card). On the other page, the links of that build. This looks only at whether one page repeats a single name, not at its words.
+2. *Form and field*: for a submit button, its form's method, action and field names; for a field, its `name` (without one, its `id`) and its form's method and action.
+3. *Address*: a link's destination, resolved against its page, so "Home" on the home page itself has that address. Not a link that goes nowhere (`#`, `javascript:`, empty), nor one that opens a menu (`aria-haspopup`, `aria-expanded`), whose address is often a dummy. A download link's function is downloading that address.
 4. *Result*: for any other component, and a lone link (below), what happens when it is clicked (section 2): it copies this page's own address, copies other text, prints, opens an address, sends a form, or shows some content (the text that appears, or, for one already open, the text of what it controls).
 
 When none of these says, the function is *unclear*. An `id`, a script's text or an icon does not say what a component does (nasa.gov: one menu id, `basic-nav-section-one`, opens "Artemis" on one page and "Featured Careers" on another). A checkbox's, radio button's or option's name is a value ("Mars (499)"), not a function: it is not compared (fixture `content-filters-not-paired`).
@@ -40,7 +40,7 @@ A *match* is the components with one function in one area on the tested page, an
 
 *A lone link that may do one job on both pages*: a link in the content, outside running text, the only one of its build on each page, whose address and name both differ, and which steps 1 to 3 do not match ("Next story" / "Keep reading"). It is clicked: a script may do something other than follow the address. When the click only asks for the address, its function is unclear: an address does not say that a page is the next one.
 
-With a page that *shares almost nothing* with the tested page (kinship, [9a-bypass.md](9a-bypass.md) Terms; another template), only steps 1 and 2, and next, previous and jump links in step 3, match, and nothing is clicked or left for a person.
+With a page that *shares almost nothing* with the tested page (kinship, [9a-bypass.md](9a-bypass.md) Terms; another template), only next, previous and jump links in step 1, and steps 2 and 3, match, and nothing is clicked or left for a person.
 Names and descriptions *agree* when they are equal after collapsing spaces and ignoring case. A description that only repeats its own component's name counts as no description: it tells the user nothing the name does not (round 2: links whose `title` repeats the name on one page and is missing on the other; the keys pass). A description that says anything else is compared as it is.
 
 ## 1. Applicability

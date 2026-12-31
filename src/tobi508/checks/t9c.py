@@ -44,6 +44,7 @@ from tobi508.site import (
 )
 from tobi508.walk import KeyboardWalk
 
+SCRATCH_CLICK = False  # tests of t9c_functions only; no run sets it
 J1_MAX = 12  # J1 questions per run (spec 3b G3)
 
 # Mark every control unit before ANDI wraps the page (labels.py: ANDI's
@@ -66,6 +67,30 @@ MARK_JS = (
     const i = Array.from(el.querySelectorAll('i, span')).find((x) => !x.textContent.trim() && /(^|\\s)(fa|bi|icon|glyphicon|material)/.test(x.className));
     return i ? 'font ' + String(i.className).trim() : '';
   };
+  const sig = (e) => e.tagName.toLowerCase() + '.' + Array.from(e.classList).sort().join('.');
+  const buildOf = (el) => { const o = []; for (let e = el; e && e !== document.body && o.length < 3; e = e.parentElement) o.push(sig(e)); return o.join(' < ').slice(0, 400); };
+  // The nearest paragraph, item or cell holds other text of its own.
+  const inText = (el) => {
+    const BLOCK = 'p, li, dd, dt, td, th, blockquote, figcaption';
+    const b = el.closest(BLOCK); if (!b) return false;
+    const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n = 0;
+    while (w.nextNode()) { const p = w.currentNode.parentElement; if (p.closest(BLOCK) === b && !p.closest('a, button, script, style')) n += w.currentNode.data.trim().length; }
+    return n >= 10;
+  };
+  // Where a link to a place on its own page lands: top, main, or that id.
+  const lands = (el) => {
+    const h = el.getAttribute('href') || ''; if (el.tagName !== 'A' || !el.hash || h === '#') return '';
+    if (el.href.split('#')[0] !== location.href.split('#')[0]) return '';
+    let id = el.hash.slice(1); try { id = decodeURIComponent(id); } catch (e) {}
+    const t = document.getElementById(id) || document.getElementsByName(id)[0];
+    if (!t) return id.toLowerCase() === 'top' ? 'top' : 'id ' + id;
+    const m = document.querySelector('main, [role=main]');
+    if (m && (t === m || (t.contains(m) && t !== document.body && !t.querySelector('header, nav')))) return 'main';
+    if (m && m.contains(t)) { const r = document.createRange(); r.setStart(m, 0); r.setEnd(t, 0); if (!r.toString().trim()) return 'main'; }
+    if (t === document.body) return 'top';
+    const r = document.createRange(); r.setStart(document.body, 0); r.setEnd(t, 0);
+    return r.toString().trim() ? 'id ' + id : 'top';
+  };
   const act = (el) => {
     const a = (n) => cut(el.getAttribute(n)), f = el.form || null, type = (el.type || '').toLowerCase();
     const isBtn = el.tagName === 'BUTTON' || (el.tagName === 'INPUT' && ['submit', 'image', 'button', 'reset'].includes(type));
@@ -76,7 +101,7 @@ MARK_JS = (
       fields: f ? Array.from(f.elements).filter((x) => x.name && !['hidden', 'submit', 'button'].includes(x.type)).map((x) => x.name).slice(0, 12) : [],
       field: isBtn ? '' : (el.name || ''), autocomplete: a('autocomplete'),
       controls: a('aria-controls') || a('popovertarget') || a('commandfor') || a('data-bs-target') || a('data-target'),
-      popup: a('aria-haspopup'), expands: el.hasAttribute('aria-expanded'), code: a('onclick'), icon: iconOf(el) };
+      rel: a('rel'), build: buildOf(el), in_text: inText(el), lands: lands(el), popup: a('aria-haspopup'), expands: el.hasAttribute('aria-expanded'), code: a('onclick'), icon: iconOf(el) };
   };
   // The marked elements, for Chrome's names where ANDI reads nothing.
   window.__a11yMarked = [];
@@ -423,6 +448,11 @@ async def collect(ctx: RunContext, walk: KeyboardWalk | None) -> State9C:
         st.pairs += make_pairs(
             st.pages[0], other, not st.kinship.almost_nothing(other.n)
         )
+    if SCRATCH_CLICK:
+        from tobi508.checks import t9c_functions
+
+        opens = {0: ctx.new_page} | {p.n: p.new_page for p in ctx.pages}
+        await t9c_functions.click_unclear(st, opens, ctx.quiet_ms)
     return st
 
 
