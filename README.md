@@ -123,7 +123,7 @@ cp .env.example .env && uv sync
 claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
 ```
 
-To [test a page from the command line](docs/how-to/get-started.md#test-a-page-from-the-command-line) without an AI agent, run the first command above, then test the page and open the results in your browser:
+You can also [test a page without an AI agent](docs/how-to/get-started.md#test-a-page-without-an-ai-agent). No AI is involved: anything TOBI's rules can't decide is left for a person. Run the first command above, then test the page and open the results in your browser:
 
 ```bash
 uv run tobi508 test https://www.section508.gov/

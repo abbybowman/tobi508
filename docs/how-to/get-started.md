@@ -1,16 +1,21 @@
 # Get started
 
-You can use TOBI in two ways: test pages yourself from the command line, or
-connect it to an AI agent, such as Claude Code, and ask the agent to test
-pages for you. You don't need Keycloak or an account for any of the options
-on this page.
+You can use TOBI with or without an AI agent:
+
+- **Without an AI agent:** run a command to test a page yourself. TOBI's own
+  rules decide the results, and anything they can't decide is left for a
+  person. No AI is involved unless you choose to set up a model.
+- **With an AI agent:** connect TOBI to an agent, such as Claude Code, and ask
+  the agent to test pages for you.
+
+You don't need Keycloak or a TOBI account for any of the options on this page.
 
 | What you want to do | What you need |
 | --- | --- |
-| [Test a page from the command line](#test-a-page-from-the-command-line) | git, uv, and Chrome or Chromium |
-| [Connect Claude Code to TOBI on your computer](#connect-claude-code-to-tobi-on-your-computer) | git, uv, Chrome or Chromium, and Claude Code |
-| [Run TOBI in Docker](#run-tobi-in-docker), without downloading the code | Docker or Podman, and Claude Code |
-| [Run TOBI on a remote server](#run-tobi-on-a-remote-server), to try it there before you deploy it | Docker or Podman on a Linux server, and Claude Code |
+| [Test a page without an AI agent](#test-a-page-without-an-ai-agent) | git, uv, and Chrome or Chromium |
+| [Use Claude Code with TOBI on your computer](#connect-to-tobi-on-your-computer) | git, uv, Chrome or Chromium, and Claude Code |
+| [Use Claude Code with TOBI in Docker](#run-tobi-in-docker), without downloading the code | Docker or Podman, and Claude Code |
+| [Use Claude Code with TOBI on a remote server](#run-tobi-on-a-remote-server), to try it there before you deploy it | Docker or Podman on a Linux server, and Claude Code |
 
 To set up a server that other people sign in to, see
 [deploy-on-vast.md](deploy-on-vast.md).
@@ -20,9 +25,9 @@ report them as certified.
 
 ## Install TOBI
 
-Follow these steps to use the command line, or to connect Claude Code to
-TOBI on your computer. They work on Windows, macOS and Linux. If you plan to
-use Docker, skip this section.
+Follow these steps to test pages without an AI agent, or to connect Claude
+Code to TOBI on your computer. They work on Windows, macOS and Linux. If you
+plan to use Docker, skip this section.
 
 1. Install [git](https://git-scm.com/downloads) and
    [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -55,10 +60,12 @@ use Docker, skip this section.
    HEADLESS=true
    ```
 
-## Test a page from the command line
+## Test a page without an AI agent
 
-You don't need an AI agent for this. [Install TOBI](#install-tobi), then run
-this command in the `tobi508` folder:
+You run TOBI from the command line. You don't need an AI agent, an AI account
+or an API key, and TOBI doesn't send the page to an AI service.
+
+[Install TOBI](#install-tobi), then run this command in the `tobi508` folder:
 
 ```bash
 uv run tobi508 test https://www.section508.gov/
@@ -111,10 +118,15 @@ uv run tobi508 test https://www.section508.gov/ --other-pages https://www.sectio
 ```
 
 Some tests need human judgment. TOBI marks these NEEDS REVIEW so that a
-person can decide. You can also
-[have an AI model answer them](#have-an-ai-model-answer-judgment-questions).
+person can decide. If you would rather have an AI model answer them, you can
+[set one up](#optional-have-an-ai-model-answer-judgment-questions).
 
-## Connect Claude Code to TOBI on your computer
+## Use TOBI with an AI agent
+
+These steps use Claude Code. Choose one of the three ways to connect it, then
+[check that it works](#check-that-it-works).
+
+### Connect to TOBI on your computer
 
 [Install TOBI](#install-tobi), then run this command. Replace
 `/full/path/to/tobi508` with the location of your `tobi508` folder:
@@ -129,9 +141,9 @@ Or add TOBI to your project's `.mcp.json` file:
 {"mcpServers": {"tobi508": {"command": "uv", "args": ["--directory", "/full/path/to/tobi508", "run", "tobi508"]}}}
 ```
 
-Next, [check that the connection works](#check-that-claude-code-can-use-tobi).
+Next, [check that it works](#check-that-it-works).
 
-## Run TOBI in Docker
+### Run TOBI in Docker
 
 The Docker image includes TOBI and its browser, so you don't need to install
 anything else. The download is about 1.2 GB and takes up 2.8 GB on disk.
@@ -158,9 +170,9 @@ TOBI saves results inside the container, and Docker deletes them when the
 container stops. Ask Claude to save any reports you want to keep before you
 close it.
 
-Next, [check that the connection works](#check-that-claude-code-can-use-tobi).
+Next, [check that it works](#check-that-it-works).
 
-## Run TOBI on a remote server
+### Run TOBI on a remote server
 
 Use this option to try TOBI on a remote Linux server, such as a VAST dev
 environment, before you deploy it for other people.
@@ -195,11 +207,11 @@ it runs on. You connect from your own computer through an SSH tunnel.
    claude mcp add --transport http tobi508 http://127.0.0.1:8000/mcp
    ```
 
-4. [Check that the connection works](#check-that-claude-code-can-use-tobi).
+4. [Check that it works](#check-that-it-works).
 
 To stop TOBI, run `docker rm -f tobi` on the server.
 
-## Check that Claude Code can use TOBI
+### Check that it works
 
 1. Restart Claude Code.
 2. Type `/mcp` and check that `tobi508` is connected.
@@ -217,7 +229,7 @@ don't have any, say so, and TOBI runs the other tests.
 TOBI tests only `.gov` and `.mil` pages unless you change the
 `ALLOWED_DOMAINS` setting.
 
-### If TOBI can't reach the internet
+#### If TOBI can't reach the internet
 
 You can test a sample page that comes with TOBI. First, turn on `DEV_MODE`,
 which lets TOBI open files on your computer. Use it only to try TOBI out, not
@@ -236,14 +248,16 @@ Test 4.C should come back as NEEDS REVIEW. The page has three links that
 keep the keyboard in a loop, and TOBI asks whether the page tells people how
 to get out.
 
-## Have an AI model answer judgment questions
+## Optional: have an AI model answer judgment questions
 
-Some tests need judgment, such as whether a label makes sense. If you use
-Claude Code, Claude answers these questions. If you use the command line,
-TOBI leaves them for a person.
+Some tests need judgment, such as whether a label makes sense. Without an AI
+agent, TOBI leaves these questions for a person. With Claude Code, Claude
+answers them.
 
 You can instead give TOBI its own model, which then answers them in both
-cases. When the model is unsure, the question still goes to a person.
+cases. TOBI sends the model the evidence for each question, including text
+and screenshots from the page. When the model is unsure, the question still
+goes to a person.
 
 You need access to a service that supports the Anthropic Messages API, such
 as Luna. Add these settings to your `.env` file. With Docker, put them in a
