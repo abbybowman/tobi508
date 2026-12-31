@@ -57,6 +57,18 @@ nothing. A later run deletes results older than 24 hours, so download the
 files you want to keep from the run's page: the pre-SCRT file, which opens
 in the [viewer](../../demo/prescrt-viewer/README.md), and the full record.
 
+To get the newest run as a Markdown file instead, for example to paste into
+an issue:
+
+```bash
+uv run tobi508 results --format markdown
+```
+
+It is written to the run's folder, beside its screenshots; `--run ID` picks
+another run. Copy the whole folder to keep it.
+
+Options for `tobi508 test`:
+
 - `--other-pages`: 2 to 4 other pages of the same site. Tests 9.A, 9.B and
   9.C compare the page with them; without any, a person needs to check those
   three.

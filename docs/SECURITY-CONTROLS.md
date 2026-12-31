@@ -124,6 +124,9 @@ until the items under "Before a hosted deployment" are done.
   and GIF pictures, `report.json` and `pre-scrt.json`, confined to the run's
   folder (`tests/test_resultspage.py`). It has no sign-in: while it runs,
   another user signed in to the same computer can open it.
+  `--format markdown` writes the same content to `results.md` in the run's
+  folder, with page text escaped so that it cannot become a link, a picture,
+  HTML or a GitHub mention.
 - **No secrets in the repository.** Keys (for example the agent eval's
   model API keys) go in environment variables or `.env`, which git ignores.
 

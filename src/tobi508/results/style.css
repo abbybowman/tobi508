@@ -1,48 +1,30 @@
-:root { color-scheme: light dark; --bg:#fff; --fg:#1b1b1b; --mut:#565c65;
-  --line:#c6cace; --link:#005ea2; --fail:#b50909; --review:#8a5a00;
-  --pass:#216e1f; --code:#f0f0f0; }
-@media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --mut:#b0b4b8;
-  --line:#555; --link:#73b3e7; --fail:#f5907a; --review:#e5b85c; --pass:#70e17b;
-  --code:#262626; } }
-* { box-sizing:border-box; }
-body { margin:0 auto; max-width:70rem; padding:0 1rem 3rem; background:var(--bg);
-  color:var(--fg); font:1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-  overflow-wrap:anywhere; }
-a { color:var(--link); }
-a:focus-visible, summary:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
-main:focus { outline:none; }
-.skip { position:absolute; left:-999rem; }
-.skip:focus { left:1rem; top:.5rem; background:var(--bg); padding:.5rem; }
-header { border-bottom:1px solid var(--line); }
-.warn { border-left:.3rem solid var(--review); padding-left:.75rem; }
-h1 { font-size:1.6rem; line-height:1.25; }
-h2 { margin-top:2.5rem; font-size:1.35rem; }
-h3 { margin:0 0 .25rem; font-size:1.1rem; }
-h4 { margin:1rem 0 .25rem; font-size:1rem; }
-p, ul, ol { margin:.5rem 0; max-width:48rem; }
-.note { color:var(--mut); }
-.scroll { overflow-x:auto; }
-table { border-collapse:collapse; width:100%; }
-caption { text-align:left; color:var(--mut); padding:.5rem 0; }
-th, td { border-bottom:1px solid var(--line); padding:.5rem .75rem .5rem 0;
-  text-align:left; vertical-align:top; overflow-wrap:normal; }
-tbody th { font-weight:400; min-width:14rem; overflow-wrap:anywhere; }
-dl { display:grid; grid-template-columns:max-content 1fr; gap:.25rem 1rem; }
-dt { color:var(--mut); }
-dd { margin:0; }
-.counts { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; list-style:none; padding:0;
-  font-size:1.1rem; }
-.test { border-left:.3rem solid var(--line); padding:.25rem 0 .25rem 1rem;
-  margin:1.5rem 0; }
-.fail { border-color:var(--fail); }
-.review { border-color:var(--review); }
-.pass { border-color:var(--pass); }
-details { margin:.5rem 0; }
-summary { cursor:pointer; color:var(--link); padding:.15rem 0; }
-code { background:var(--code); padding:.1rem .3rem; }
-.figures { display:flex; flex-wrap:wrap; gap:1rem; margin:.5rem 0 1rem; }
-figure { margin:0; max-width:20rem; }
-figure a { display:block; width:fit-content; }
-figure img { max-width:100%; max-height:16rem; border:1px solid var(--line); display:block; }
-figcaption { color:var(--mut); font-size:.9rem; }
-@media (max-width:40rem) { dl { grid-template-columns:1fr; } dd { margin-bottom:.5rem; } }
+
+/* ---- The results page (resultspage.py): what SCRT's and the viewer's do not cover ---- */
+body { margin: 0; overflow-wrap: anywhere; }
+/* Not sticky here: it would cover what has keyboard focus. */
+.banner { position: static; }
+.brandbar a, .brandbar a:visited, .brandbar a:hover { color: #fff; font-weight: bold; }
+.brandbar a:focus { color: rgb(0, 51, 102); }
+.brandbar a:focus-visible { outline-color: #fff !important; }
+main { max-width: 75em; }
+main p { padding: 0; margin: .5em 0; max-width: 50em; }
+main h1 { font-size: 1.6em; }
+main h2 { margin-top: 1.8em; }
+main li { max-width: 48em; }
+/* SCRT draws a link in a list as a menu item: black, no underline. */
+main li a { display: inline-block; padding: 0; color: rgb(0, 51, 102); text-decoration: underline; }
+.note { border: 1px solid #7a5500; }
+.tablewrap { max-height: none; }
+#results caption { text-align: left; padding: .3em 0; }
+#results .c-cond { max-width: none; }
+.test { border-top: 1px solid #696969; padding: .8em 0; }
+.test h3 { margin: 0 0 .4em; }
+.test h4 { margin: .8em 0 .2em; }
+.audit { font-size: 100%; }
+.audit summary { width: fit-content; }
+code { background: #f1f1f1; padding: .1em .3em; }
+.figures { display: flex; flex-wrap: wrap; gap: 1em; margin: .5em 0 1em; }
+figure { margin: 0; max-width: 20em; }
+figure img { max-width: 100%; max-height: 16em; border: 1px solid #696969; display: block; }
+figcaption { color: #444; font-size: 90%; }
+@media (max-width: 40em) { .fields { grid-template-columns: 1fr; } }

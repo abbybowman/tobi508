@@ -3,17 +3,20 @@ says to a person with no agent, and a hostile page's text stays text."""
 
 from __future__ import annotations
 
+import re
 import socket
 import threading
 import time
+from html import escape
 from pathlib import Path
 
 import pytest
 import uvicorn
+from markdown_it import MarkdownIt
 from playwright.async_api import async_playwright
 from starlette.testclient import TestClient
 
-from tobi508 import cli, config, resultspage
+from tobi508 import cli, config, resultspage, runmarkdown, runview
 from tobi508.models import (
     Answer,
     ChoiceAnswer,
@@ -106,7 +109,8 @@ def make_run(settings, run_id: str = RUN, text: str = "", **kw) -> Path:
                 "5.A",
                 Outcome.FAIL,
                 summary="The search field has no label. " + text,
-                instances=[Instance(plain=f"Field {n}. {text}") for n in range(10)],
+                instances=[Instance(plain=f"Field {n}. {text}") for n in range(10)]
+                + [Instance(outcome=Outcome.NEEDS_REVIEW, plain="a field to check")],
             ),
             _finding("9.A", Outcome.NEEDS_REVIEW, summary="Run with other_pages."),
         ],
@@ -171,11 +175,11 @@ def test_a_run_shows_results_explanations_pictures_and_what_to_check(settings, w
     assert "Button one shows a faint ring." in text
     assert f'src="/runs/{RUN}/evidence/shots/a-on.png"' in text
     assert "1 of 2: With keyboard focus" in text
-    assert "2 more places like these" in text  # 8 shown, all 10 there
+    assert "2 more like these" in text  # 8 shown, all 10 there
     assert "Field 9." in text
     assert "1 place that passed or did not apply" in text
     # Both kinds of question a person settles, and their own picture.
-    assert "2 questions to settle" in text
+    assert "Questions to settle, as written for a model (2)" in text
     assert (
         "First question" in text and "The model was unsure: </strong>Too dark" in text
     )
@@ -185,6 +189,87 @@ def test_a_run_shows_results_explanations_pictures_and_what_to_check(settings, w
     assert "other_pages" not in text and "tobi_" not in text
     # Only this run's pictures, never an address from the report.
     assert "bad.svg" not in text and "evil.example" not in text
+
+
+def test_results_are_words_not_only_color(settings, web):
+    make_run(settings)
+    text = web.get(f"/runs/{RUN}").text
+    for tag in ("fail", "needs", "pass", "dna"):
+        assert re.search(rf'<span class="res res-{tag}">[A-Z][a-z ]+</span>', text)
+    # SCRT's order in the table, whatever the result.
+    ids = re.findall(r'<th scope="row" class="c-id">([^<]+)</th>', text)
+    assert ids == ["2.A", "4.C", "4.D", "5.A", "9.A"]
+
+
+def test_a_place_still_to_check_is_not_listed_as_failed(settings, web):
+    d = make_run(settings)
+    r = runview.load(d)
+    v = runview.view(r, d, settings.run_ttl_hours)
+    [failed] = v.groups[0].tests
+    where, check = failed.places
+    assert (where.title, len(where.first), len(where.more)) == ("Where it failed", 8, 2)
+    assert check.title == "What to check"
+    assert [p.text for p in check.first] == ["A field to check"]
+
+
+def _markdown(settings, capsys, monkeypatch, *argv) -> str:
+    monkeypatch.setattr(config, "settings", settings)
+    with pytest.raises(SystemExit) as e:
+        cli.main(["results", "--format", "markdown", *argv])
+    assert e.value.code == 0
+    path = settings.runs_dir / RUN / "results.md"
+    assert str(path) in capsys.readouterr().out
+    return path.read_text("utf-8")
+
+
+def test_markdown_says_what_the_page_says(settings, capsys, monkeypatch):
+    make_run(settings)
+    (settings.runs_dir / "20261231T140000Z-abc125").mkdir()  # not finished
+    text = _markdown(settings, capsys, monkeypatch)
+    assert "NOT a certified" in text
+    assert text.index("## Failed (1)") < text.index("## Needs a person (2)")
+    assert "| 4.D | Focus visible | Needs a person |" in text
+    assert "![1 of 2: With keyboard focus](evidence/shots/a-on.png)" in text
+    assert "Button one shows a faint ring." in text and "Field 9." in text
+    assert "**The model was unsure:** Too dark." in text
+    assert "`--tests 5.D --no-time-limit`" in text and "other_pages" not in text
+
+
+def test_markdown_shows_a_hostile_pages_text_as_text(settings, capsys, monkeypatch):
+    evil = EVIL + (
+        " ![p](https://evil.example/p.png) [link](javascript:alert(1)) `code` "
+        "https://evil.example/ www.evil.example <https://evil.example/> @octocat "
+        r"&lt;b&gt; | cell \[x](https://evil.example)"
+    )
+    make_run(settings, text=evil)
+    text = _markdown(settings, capsys, monkeypatch, "--run", RUN)
+    tokens = MarkdownIt("commonmark", {"html": True}).enable("table").parse(text)
+    inline = [c for t in tokens for c in (t.children or [])]
+    links = {c.attrs["href"] for c in inline if c.type == "link_open"}
+    assert links and all(u.startswith("https://www.w3.org/WAI/") for u in links)
+    pictures = {c.attrs["src"] for c in inline if c.type == "image"}
+    assert pictures == {f"evidence/shots/{n}.png" for n in ("a-on", "a-off", "q")}
+    raw = {c.content for c in inline + tokens if "html" in c.type}
+    assert raw == {"<!-- -->"}  # after each @, so that GitHub notifies no one
+    assert "@octocat" not in text and "https://evil" not in text
+    assert "www.evil" not in text
+    shown = "".join(c.content for c in inline if c.type.startswith("text"))
+    assert "<script>window.pwned=2</script>" in shown
+
+
+@pytest.mark.parametrize("start", ["# h", "- x", "+ x", "1. x", "2) x", "> q", "==="])
+def test_markdown_text_cannot_start_a_block(start):
+    html = MarkdownIt("commonmark").render("- " + runmarkdown.esc(start))
+    assert html == f"<ul>\n<li>{escape(start)}</li>\n</ul>\n"
+
+
+def test_markdown_for_a_run_that_is_not_there(settings, monkeypatch, capsys):
+    monkeypatch.setattr(config, "settings", settings)
+    for argv in ([], ["--run", "nope"], ["--run", ".."]):
+        with pytest.raises(SystemExit) as e:
+            cli.main(["results", "--format", "markdown", *argv])
+        assert e.value.code == 1
+        assert "No finished run" in capsys.readouterr().err
 
 
 def test_serves_only_pictures_and_the_two_files(settings, web):

@@ -26,6 +26,7 @@ import sys
 import textwrap
 from pathlib import Path
 
+from tobi508.config import Settings
 from tobi508.models import (
     NOT_CERTIFIED_DISCLAIMER,
     REVIEW_HEAD,
@@ -126,8 +127,21 @@ def _parser() -> argparse.ArgumentParser:
     r = sub.add_parser(
         "results",
         help="show the results of runs in a browser",
-        description="Serve a read-only page of the runs kept on this computer. "
-        "Only this computer can open it.",
+        description="Show the runs kept on this computer. By default, serve a "
+        "read-only page that only this computer can open. With --format markdown, "
+        "write one run's results as a Markdown file instead.",
+    )
+    r.add_argument(
+        "--format",
+        choices=("html", "markdown"),
+        default="html",
+        help="html: the page in a browser (default). markdown: a results.md "
+        "file in the run's folder, beside its screenshots",
+    )
+    r.add_argument(
+        "--run",
+        metavar="ID",
+        help="with --format markdown: which run (default: the newest finished one)",
     )
     r.add_argument(
         "--port",
@@ -268,6 +282,27 @@ def run_test(args: argparse.Namespace) -> int:
     return 0
 
 
+def write_markdown(s: Settings, run_id: str | None) -> int:
+    """Write a run's results.md: the run asked for, or the newest finished."""
+    from tobi508 import resultspage, runmarkdown, runview
+
+    for d in resultspage.runs(s):
+        if run_id is not None and d.name != run_id:
+            continue
+        r = runview.load(d)
+        if isinstance(r, str):
+            if run_id is None:
+                continue
+            print(f"{run_id}: {r}.", file=sys.stderr)
+            return 1
+        v = runview.view(r, d, s.run_ttl_hours)
+        print(f"Wrote {runmarkdown.write(v, d)}")
+        print("Its screenshots are files in that folder: to keep it, copy the folder.")
+        return 0
+    print(f"No finished run{f' {run_id}' if run_id else ''} here.", file=sys.stderr)
+    return 1
+
+
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
@@ -283,6 +318,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "results":
         from tobi508 import config, resultspage
 
+        if args.format == "markdown":
+            raise SystemExit(write_markdown(config.settings, args.run))
         raise SystemExit(resultspage.serve(config.settings, args.port))
     raise SystemExit(run_test(args))
 

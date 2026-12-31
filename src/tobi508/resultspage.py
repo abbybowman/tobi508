@@ -2,8 +2,9 @@
 
 For a person with no agent: the list of runs, and for each run every test's
 result, its explanation, its screenshots and what a person needs to check.
-It shows what report.json says; no outcome is decided here, and nothing can
-be changed from it.
+What it says comes from runview.py; this module only draws it, in the style of
+DHS's SCRT (its stylesheet, as the pre-SCRT viewer uses it), and serves it.
+Nothing can be changed from it.
 
 It is an app of its own, never part of the MCP server, so a hosted server
 does not have it. How it is kept safe (docs/SECURITY-CONTROLS.md):
@@ -24,7 +25,6 @@ import re
 import socket
 from collections import Counter
 from collections.abc import Iterable
-from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -35,31 +35,35 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, Response
 from starlette.routing import Route
 
-from tobi508 import catalog
-from tobi508.config import Settings
-from tobi508.explain import (
-    BRIEF_PLACES,
-    QUIET,
-    place_text,
-    summary_text,
-    tool_coverage,
+from tobi508.config import REPO_ROOT, Settings
+from tobi508.models import NOT_CERTIFIED_DISCLAIMER, Outcome, Report
+from tobi508.resources.runs import RUN_ID, run_file
+from tobi508.runview import (
+    GROUPS,
+    IMAGES,
+    QUESTIONS_LABEL,
+    Group,
+    Picture,
+    Place,
+    Question,
+    RunView,
+    Test,
+    address,
+    load,
+    view,
+    when,
 )
-from tobi508.models import (
-    NOT_CERTIFIED_DISCLAIMER,
-    Finding,
-    Instance,
-    OpenQuestion,
-    Outcome,
-    Report,
-    unsure_by_server,
-)
-from tobi508.person import command, for_person, printable
-from tobi508.resources.runs import RUN_ID, SCHEME, run_file
-from tobi508.runlog import expires_at
 
 HOST = "127.0.0.1"
 PORT = 8508
-CSS = Path(__file__).resolve().parent / "results" / "style.css"
+# SCRT's stylesheet and the viewer's additions to it, as they are, so this
+# page and the viewer look alike; then what only this page needs.
+HERE = Path(__file__).resolve().parent
+STYLES = (
+    REPO_ROOT / "third_party" / "scrt" / "CSS" / "acrt_styles.css",
+    REPO_ROOT / "demo" / "prescrt-viewer" / "src" / "viewer.css",
+    HERE / "results" / "style.css",
+)
 CSP = (
     "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; "
     "form-action 'none'; frame-ancestors 'none'"
@@ -72,24 +76,26 @@ HEADERS = {
     "Cross-Origin-Resource-Policy": "same-origin",
     "Content-Security-Policy": CSP,
 }
-# Pictures a page may show. Not SVG, which can hold script.
-IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif"}
 DOWNLOADS = ("pre-scrt.json", "report.json")
-
-# Each outcome's words, in the order a person reads them.
-SECTIONS = (
-    (Outcome.FAIL, "Failed", "fail"),
-    (Outcome.NEEDS_REVIEW, "Needs a person", "review"),
-    (Outcome.PASS, "Passed", "pass"),
-    (Outcome.DNA, "Does not apply", "dna"),
-    (Outcome.NOT_TESTED, "Not tested", "nt"),
+FILES = (
+    (
+        "pre-scrt.json",
+        "Pre-SCRT file",
+        "the rows of DHS's SCRT report; opens in TOBI's viewer",
+    ),
+    (
+        "report.json",
+        "Full record",
+        "everything TOBI found, and the versions it used",
+    ),
 )
-# What 4.D's pictures show, by the end of their file names.
-CAPTIONS = {
-    "-on": "With keyboard focus",
-    "-on-marked": "With keyboard focus, element outlined",
-    "-off": "Without keyboard focus",
-    "-diff": "What changed",
+# The viewer's class for each result's tag. The tag's words carry the result.
+TAGS = {
+    Outcome.FAIL: "res-fail",
+    Outcome.NEEDS_REVIEW: "res-needs",
+    Outcome.PASS: "res-pass",
+    Outcome.DNA: "res-dna",
+    Outcome.NOT_TESTED: "res-nt",
 }
 
 
@@ -138,11 +144,13 @@ def _page(title: str, *body: object, status: int = 200) -> Response:
         ),
         h(
             "body",
-            h("a", "Skip to the results", href="#main", class_="skip"),
+            h("a", "Skip to main content", href="#main", class_="skip skiplink"),
+            h("header", h("p", NOT_CERTIFIED_DISCLAIMER), class_="banner warn"),
             h(
-                "header",
-                h("p", h("a", "TOBI results on this computer", href="/")),
-                h("p", NOT_CERTIFIED_DISCLAIMER, class_="warn"),
+                "nav",
+                h("a", "TOBI results on this computer", href="/"),
+                class_="brandbar",
+                aria_label="TOBI",
             ),
             h("main", *body, id="main", tabindex="-1"),
         ),
@@ -165,25 +173,29 @@ def _not_found() -> Response:
     )
 
 
-def _when(t: datetime) -> str:
-    return t.astimezone().strftime("%Y-%m-%d %H:%M")
-
-
 # ── Runs ─────────────────────────────────────────────────────────────────────
 
 
-def _load(run_dir: Path) -> Report | str:
-    """The run's report, or why there is none to show."""
-    path = run_dir / "report.json"
-    if not path.is_file():
-        return "Still running, or stopped before it finished"
-    try:
-        return Report.model_validate_json(path.read_text("utf-8"))
-    except (OSError, ValueError):
-        return "Its report cannot be read by this version of TOBI"
+def _table(head: list[str], rows: list[Html], caption: str | None = None) -> Html:
+    """A table in the viewer's style. It scrolls sideways by itself in a
+    narrow window, so it can take focus."""
+    return h(
+        "div",
+        h(
+            "table",
+            h("caption", caption) if caption else None,
+            h("thead", h("tr", [h("th", c, scope="col") for c in head])),
+            h("tbody", rows),
+            id="results",
+        ),
+        class_="tablewrap",
+        tabindex="0",
+        role="region",
+        aria_label="Table of results",
+    )
 
 
-def _runs(s: Settings) -> list[Path]:
+def runs(s: Settings) -> list[Path]:
     """Run folders, newest first (a run id starts with its UTC time)."""
     if not s.runs_dir.is_dir():
         return []
@@ -191,26 +203,22 @@ def _runs(s: Settings) -> list[Path]:
     return sorted(found, key=lambda d: d.name, reverse=True)
 
 
-def _address(r: Report) -> str:
-    return printable(r.final_url or r.target)
-
-
 def _runs_page(s: Settings) -> Response:
     rows = []
-    for d in _runs(s):
-        r = _load(d)
+    for d in runs(s):
+        r = load(d)
         link = f"/runs/{d.name}"
         if isinstance(r, str):
-            cells = [h("td", r, colspan=len(SECTIONS))]
+            cells = [h("td", r, colspan=5)]
             rows.append(h("tr", h("th", d.name, scope="row"), cells))
             continue
         n = Counter(f.outcome for f in r.findings)
         rows.append(
             h(
                 "tr",
-                h("th", h("a", _address(r), href=link), scope="row"),
-                h("td", _when(r.started_at)),
-                [h("td", n[o]) for o, _, _ in SECTIONS[:4]],
+                h("th", h("a", address(r), href=link), scope="row"),
+                h("td", when(r.started_at)),
+                [h("td", n[o]) for o, _ in GROUPS[:4]],
             )
         )
     title = "Tested pages"
@@ -225,16 +233,9 @@ def _runs_page(s: Settings) -> Response:
                 ", then reload this page.",
             ),
         )
-    head = ["Page", "Tested", *(name for _, name, _ in SECTIONS[:4])]
-    table = h(
-        "table",
-        h("caption", "Newest first. The numbers count tests."),
-        h("thead", h("tr", [h("th", c, scope="col") for c in head])),
-        h("tbody", rows),
-    )
-    return _page(
-        title, h("h1", title), h("div", table, class_="scroll"), _expiry_note(s)
-    )
+    head = ["Page", "Tested", *(name for _, name in GROUPS[:4])]
+    table = _table(head, rows, "Newest first. The numbers count tests.")
+    return _page(title, h("h1", title), table, _expiry_note(s))
 
 
 def _expiry_note(s: Settings) -> Html:
@@ -249,228 +250,136 @@ def _expiry_note(s: Settings) -> Html:
 # ── One run ──────────────────────────────────────────────────────────────────
 
 
-def _pictures(run_id: str, refs: Iterable[str]) -> list[str]:
-    """The pictures among evidence paths (relative to the run, or run://
-    links to this same run), once each, in order."""
-    mine = f"{SCHEME}{run_id}/"
-    out: dict[str, None] = {}
-    for ref in refs:
-        path = ref.removeprefix(mine)
-        if "://" not in path and Path(path).suffix.lower() in IMAGES:
-            out[path] = None
-    return list(out)
-
-
-def _figures(run_id: str, paths: list[str]) -> Html | None:
-    if not paths:
+def _figures(run_id: str, pictures: list[Picture]) -> Html | None:
+    if not pictures:
         return None
     figures = []
-    for n, path in enumerate(paths, 1):
-        stem = Path(path).stem
-        end = max((e for e in CAPTIONS if stem.endswith(e)), key=len, default="")
-        caption = CAPTIONS.get(end, "Screenshot")
-        if len(paths) > 1:
-            caption = f"{n} of {len(paths)}: {caption}"
-        src = f"/runs/{run_id}/{quote(path)}"
-        figures.append(
-            h(
-                "figure",
-                h(
-                    "a",
-                    # The caption beside it names the picture; what it shows
-                    # is in the text before it.
-                    h("img", src=src, alt=caption, loading="lazy"),
-                    href=src,
-                ),
-                h("figcaption", caption),
-            )
-        )
+    for p in pictures:
+        src = f"/runs/{run_id}/{quote(p.path)}"
+        # The caption names the picture; what it shows is in the text before.
+        img = h("img", src=src, alt=p.caption, loading="lazy")
+        figures.append(h("figure", h("a", img, href=src), h("figcaption", p.caption)))
     return h("div", figures, class_="figures")
 
 
-def _place(run_id: str, i: Instance) -> Html:
-    return h(
-        "li",
-        for_person(place_text(i)),
-        _figures(run_id, _pictures(run_id, i.evidence_refs)),
-    )
+def _places(run_id: str, places: list[Place]) -> Html:
+    items = [h("li", p.text, _figures(run_id, p.pictures)) for p in places]
+    return h("ul", items, class_="plain")
 
 
-def _places(run_id: str, f: Finding) -> list[Html]:
-    loud = [i for i in f.instances if i.outcome not in QUIET]
-    quiet = [i for i in f.instances if i.outcome in QUIET]
-    if f.outcome in QUIET:
-        loud, quiet = [], f.instances
-    out = []
-    if loud:
-        failed = f.outcome is Outcome.FAIL
-        out.append(h("h4", "Where it failed" if failed else "What to check"))
-        out.append(h("ul", [_place(run_id, i) for i in loud[:BRIEF_PLACES]]))
-    if more := loud[BRIEF_PLACES:]:
-        out.append(_more(run_id, f"{len(more)} more places like these", more))
-    if quiet:
-        noun = "place" if len(quiet) == 1 else "places"
-        label = f"{len(quiet)} {noun} that passed or did not apply"
-        out.append(_more(run_id, label, quiet))
-    return out
+def _more(label: str, *body: object) -> Html:
+    return h("details", h("summary", label), *body, class_="audit")
 
 
-def _more(run_id: str, label: str, places: list[Instance]) -> Html:
-    return h(
-        "details",
-        h("summary", label),
-        h("ul", [_place(run_id, i) for i in places]),
-    )
-
-
-def _questions(r: Report, f: Finding) -> list[Html]:
-    """What is still to be judged: questions nobody answered, and those the
-    judge model was unsure about, with its reasons."""
-    waiting: list[tuple[OpenQuestion, str]] = [
-        (q, "") for q in r.open_questions if q.test_id == f.test_id
-    ]
-    unsure = set(unsure_by_server(r))
-    for a in r.answers:
-        if a.question.question_id in unsure and a.question.test_id == f.test_id:
-            why = (a.answer.choice.reasons if a.answer.choice else "") or (
-                a.answer.rationale
-            )
-            waiting.append((a.question, why))
-    if not waiting:
-        return []
-    shown = {p for i in f.instances for p in _pictures(r.run_id, i.evidence_refs)}
-    items = []
-    for q, why in waiting:
-        extra = [p for p in _pictures(r.run_id, q.evidence_paths) if p not in shown]
-        items.append(
-            h(
-                "li",
-                h("p", printable(q.question)),
-                h("p", h("strong", "How to decide: "), printable(q.rubric)),
-                h("p", h("strong", "The model was unsure: "), printable(why))
-                if why
-                else None,
-                _figures(r.run_id, extra),
-            )
+def _questions(run_id: str, questions: list[Question]) -> Html:
+    items = [
+        h(
+            "li",
+            h("p", q.text),
+            h("p", h("strong", "How to decide: "), q.rubric),
+            h("p", h("strong", "The model was unsure: "), q.unsure)
+            if q.unsure
+            else None,
+            _figures(run_id, q.pictures),
         )
-    n = len(waiting)
-    label = f"{n} question{'s' if n != 1 else ''} to settle, as written for a model"
-    return [h("details", h("summary", label), h("ol", items))]
-
-
-def _about(test_id: str) -> Html:
-    links = [
-        h("li", h("a", f"W3C: understanding {_topic(url)}", href=url))
-        for url in catalog.understanding_urls(test_id)
+        for q in questions
     ]
-    return h(
-        "details",
-        h("summary", "About this test"),
-        h("p", h("strong", "Trusted Tester condition: "), _condition(test_id)),
-        h("p", h("strong", "What TOBI does: "), tool_coverage(test_id)),
-        h("ul", links) if links else None,
-    )
+    return _more(QUESTIONS_LABEL.format(n=len(items)), h("ol", items))
 
 
-def _topic(url: str) -> str:
-    """'.../Understanding/headings-and-labels.html' -> 'headings and labels'."""
-    return Path(urlsplit(url).path).stem.replace("-", " ")
+def _tag(g: Group) -> Html:
+    return h("span", g.word, class_=f"res {TAGS[g.outcome]}")
 
 
-def _condition(test_id: str) -> str:
-    return catalog.tests()[test_id]["condition"]
-
-
-def _finding(r: Report, f: Finding, word: str, css: str) -> Html:
+def _test(run_id: str, g: Group, t: Test) -> Html:
+    links = [
+        h("li", h("a", f"W3C: understanding {name}", href=url)) for name, url in t.links
+    ]
     return h(
         "section",
-        h("h3", catalog.display_name(f.test_id.value)),
-        h("p", h("strong", f"{word}. "), for_person(summary_text(f))),
-        h("p", for_person(f.partly_checked) + ".") if f.partly_checked else None,
-        _places(r.run_id, f),
-        _questions(r, f),
-        _about(f.test_id.value),
-        class_=f"test {css}",
+        h("h3", t.name, id=f"t{t.id}"),
+        h("p", _tag(g), " ", t.summary),
+        h("p", t.partly) if t.partly else None,
+        [
+            (
+                h("h4", p.title),
+                _places(run_id, p.first),
+                _more(f"{len(p.more)} more like these", _places(run_id, p.more))
+                if p.more
+                else None,
+            )
+            for p in t.places
+        ],
+        _more(t.quiet_label, _places(run_id, t.quiet)) if t.quiet else None,
+        _questions(run_id, t.questions) if t.questions else None,
+        _more(
+            "About this test",
+            h("p", h("strong", "What TOBI does: "), t.coverage),
+            h("ul", links, class_="plain") if links else None,
+        ),
+        class_="test",
     )
+
+
+def _index(v: RunView) -> Html:
+    """Every test in SCRT's order and columns, linked to its detail below."""
+    rows = [
+        h(
+            "tr",
+            h("th", t.id, scope="row", class_="c-id"),
+            h("td", h("a", t.short_name, href=f"#t{t.id}"), class_="c-name"),
+            h("td", t.condition, class_="c-cond"),
+            h("td", _tag(g), class_="c-result"),
+        )
+        for t, g in v.in_order()
+    ]
+    return _table(["Test ID", "Test Name", "Test Condition", "Test Result"], rows)
 
 
 def _run_page(s: Settings, run_id: str) -> Response:
     run_dir = s.runs_dir / run_id
     if not RUN_ID.match(run_id) or not run_dir.is_dir():
         return _not_found()
-    r = _load(run_dir)
+    r = load(run_dir)
     if isinstance(r, str):
         return _page(run_id, h("h1", run_id), h("p", r + "."))
-    address = _address(r)
-    scheme = urlsplit(address).scheme
+    v = view(r, run_dir, s.run_ttl_hours)
+    title = f"Results for {v.address}"
     facts = [
-        (
-            "Page",
-            h("a", address, href=address) if scheme in ("http", "https") else address,
-        ),
-        ("Tested", _when(r.started_at)),
-        (
-            "Compared with",
-            ", ".join(printable(p.url) for p in r.other_pages) or "No other pages",
-        ),
-        ("Browser", f"{r.versions.browser_channel} {r.versions.browser or ''}".strip()),
-        ("Run", run_id),
-        (
-            "Kept until",
-            f"{_when(expires_at(run_dir, s.run_ttl_hours))}; a later run deletes it",
-        ),
+        (h("dt", k), h("dd", h("a", x, href=x) if x == v.link else x))
+        for k, x in v.facts
     ]
-    present = [
-        (o, word, css, [f for f in r.findings if f.outcome is o])
-        for o, word, css in SECTIONS
+    files = [
+        h("li", h("a", name, href=f"/runs/{run_id}/{file}"), f": {what}")
+        for file, name, what in FILES
     ]
-    present = [p for p in present if p[3]]
-    calls = [c for c in (command(c) for c in r.follow_up_calls) if c]
     return _page(
-        f"Results for {address}",
-        h("h1", f"Results for {address}"),
-        h("dl", [(h("dt", k), h("dd", v)) for k, v in facts]),
-        h(
-            "ul",
-            [
-                h("li", h("a", f"{word}: {len(fs)}", href=f"#{css}"))
-                for _, word, css, fs in present
-            ],
-            class_="counts",
-        ),
-        h("p", "Download to keep:"),
-        h(
-            "ul",
-            h(
-                "li",
-                h("a", "pre-SCRT file", href=f"/runs/{run_id}/pre-scrt.json"),
-                ": the rows of DHS's SCRT report; opens in TOBI's viewer",
-            ),
-            h(
-                "li",
-                h("a", "Full record", href=f"/runs/{run_id}/report.json"),
-                ": everything TOBI found, and the versions it used",
-            ),
-        ),
+        title,
+        h("h1", title),
+        h("dl", facts, class_="fields"),
+        h("h2", "Download to keep"),
+        h("ul", files, class_="plain"),
         [
             h("h2", "Problems during the run"),
-            h("ul", [h("li", for_person(e)) for e in r.errors]),
+            h("ul", [h("li", e) for e in v.errors], class_="plain"),
         ]
-        if r.errors
+        if v.errors
         else None,
         [
             h("h2", "To finish more tests"),
             h("p", "Test the page again with these options:"),
-            h("ul", [h("li", h("code", c)) for c in calls]),
+            h("ul", [h("li", h("code", c)) for c in v.again], class_="plain"),
         ]
-        if calls
+        if v.again
         else None,
+        h("h2", "Test Results"),
+        _index(v),
         [
             (
-                h("h2", f"{word} ({len(fs)})", id=css),
-                [_finding(r, f, word, css) for f in fs],
+                h("h2", f"{g.word} ({len(g.tests)})"),
+                [_test(run_id, g, t) for t in g.tests],
             )
-            for _, word, css, fs in present
+            for g in v.groups
         ],
     )
 
@@ -481,7 +390,7 @@ def _run_page(s: Settings, run_id: str) -> Response:
 def _download_name(run_dir: Path, name: str) -> str:
     """'www.nasa.gov-missions.report.json': the page's address, so that saved
     files can be told apart."""
-    r = _load(run_dir)
+    r = load(run_dir)
     stem = run_dir.name
     if isinstance(r, Report):
         p = urlsplit(r.final_url or r.target)
@@ -514,7 +423,7 @@ def _file(s: Settings, run_id: str, path: str) -> Response:
 def build(s: Settings) -> Starlette:
     # Plain functions: Starlette runs them in a thread, so a large report
     # does not hold up the rest of a page's pictures.
-    def runs(request: Request) -> Response:
+    def listing(request: Request) -> Response:
         return _runs_page(s)
 
     def run(request: Request) -> Response:
@@ -524,11 +433,12 @@ def build(s: Settings) -> Starlette:
         return _file(s, request.path_params["run_id"], request.path_params["path"])
 
     def style(request: Request) -> Response:
-        return FileResponse(CSS, media_type="text/css", headers=HEADERS)
+        text = "\n".join(p.read_text("utf-8") for p in STYLES)
+        return Response(text, media_type="text/css", headers=HEADERS)
 
     return Starlette(
         routes=[
-            Route("/", runs),
+            Route("/", listing),
             Route("/style.css", style),
             Route("/runs/{run_id}", run),
             Route("/runs/{run_id}/{path:path}", file),
