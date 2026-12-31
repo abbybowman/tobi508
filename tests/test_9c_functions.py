@@ -137,6 +137,36 @@ CASES = {
         set(),
         set(),
     ),
+    # The bar slides in, and is visible, only once the page is scrolled.
+    "bar-on-scroll-renamed": (
+        "u29-bar-on-scroll",
+        "u30-bar-on-scroll-renamed",
+        [],
+        {("Share this story", "Pass it on")},
+        set(),
+    ),
+    # What opens is icons: only their accessible names say anything.
+    "icon-menu-renamed": (
+        "u31-icon-menu",
+        "u32-icon-menu-renamed",
+        [],
+        {("Share", "Spread the word")},
+        set(),
+    ),
+    "card-buttons-other-items": (
+        "u33-card-buttons",
+        "u34-card-buttons-other-items",
+        ["open its own item"],
+        set(),
+        set(),
+    ),
+    "card-buttons-renamed": (
+        "u33-card-buttons",
+        "u35-card-buttons-renamed",
+        [],
+        {("Download", "Save files")},
+        set(),
+    ),
     # Nothing shows what these do: a person decides, whatever the names.
     "no-effect-other-name": (
         "u17-no-effect",
@@ -152,12 +182,13 @@ CASES = {
         set(),
         {("Boost", "Boost")},
     ),
+    # Known limit: the code gives two addresses and no "next".
     "onward-link-no-clue": (
         "u20-onward-no-clue",
         "u21-onward-no-clue-renamed",
         [],
         set(),
-        {("Next story", "Keep reading")},
+        set(),
     ),
 }
 

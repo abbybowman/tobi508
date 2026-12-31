@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict
+from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urljoin
@@ -123,7 +124,16 @@ TEXT_JS = """(css) => { const out = [];
   for (const r of roots) { if (!r) continue; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) { const p = w.currentNode.parentElement, s = w.currentNode.data.replace(/\\s+/g, ' ').trim();
       if (s && p && !p.closest('script, style, noscript') && p.checkVisibility({ visibilityProperty: true, opacityProperty: true })) out.push(s.slice(0, 80)); } }
+  // An icon link or button says what it is only in its accessible name.
+  const byId = (e) => (e.getAttribute('aria-labelledby') || '').split(/\\s+/).map((i) => (document.getElementById(i) || {}).textContent || '').join(' ').trim();
+  for (const r of roots) { if (!r) continue; for (const e of r.querySelectorAll('a[href], button, [role=button], [role=link]')) {
+    if (e === window.__own || e.innerText.trim() || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const img = e.querySelector('img[alt]'), svg = e.querySelector('svg > title');
+    const n = (byId(e) || e.getAttribute('aria-label') || (img && img.alt) || (svg && svg.textContent) || e.title || '').replace(/\\s+/g, ' ').trim();
+    if (n) out.push((n.slice(0, 80) + (e.host ? ' (' + (e.host + e.pathname).slice(0, 80) + ')' : ''))); } }
   return out.slice(0, 5000); }"""  # noqa: E501
+ON_SCREEN_JS = """(e) => { const r = e.getBoundingClientRect(); return e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }"""  # noqa: E501
+SCREENS_MAX = 12  # screens scrolled in search of a control
 
 
 def needs_click(c: Comp, page: AndiPage) -> bool:
@@ -162,7 +172,14 @@ async def click(
         page, went = s.page, []
         at = page.locator(c.css).first
         await page.evaluate(HOOK_JS)
-        await at.scroll_into_view_if_needed(timeout=2000)
+        await at.evaluate("(e) => { window.__own = e; }")
+        with suppress(TimeoutError):
+            await at.scroll_into_view_if_needed(timeout=2000)
+        for _ in range(SCREENS_MAX):
+            if await at.evaluate(ON_SCREEN_JS):
+                break
+            await page.evaluate("scrollBy(0, innerHeight)")
+            await page.wait_for_timeout(150)
         if fill:
             await page.evaluate(FIELDS_JS, SAMPLE)
         before = Counter(await page.evaluate(TEXT_JS, ""))
@@ -180,7 +197,7 @@ async def click(
             try:
                 await at.click(timeout=2500)
             except TimeoutError:
-                # Off the screen until the page is scrolled: by keyboard.
+                # Still out of the mouse's reach: by keyboard.
                 await at.focus(timeout=1000)
                 await page.keyboard.press("Enter")
 
@@ -236,8 +253,6 @@ async def click_page(
 async def click_unclear(st: State9C, opens: dict[int, Any], quiet_ms: int) -> None:
     for p in st.pages:
         todo = [c for c in p.comps if needs_click(c, p)]
-        for o in st.pages[1:] if p.n == 0 else st.pages[:1]:
-            todo += [c for pair in lone(p, o) for c in pair[:1] if c not in todo]
         await click_page(p, opens[p.n], quiet_ms, todo)
 
 
@@ -249,8 +264,6 @@ def result(c: Comp, page: AndiPage) -> tuple[str, list[str]]:
     if r.get("went"):
         method, url = r["went"]
         to = norm_href(url)
-        if to == address(c, page.url):
-            return "", []  # a lone link that only follows its address
         move = _step(norm_href(page.url), to)
         if move in (1, -1):
             return ("next page" if move == 1 else "previous page"), []
@@ -300,7 +313,6 @@ class Compared:
     unclear: tuple[list[Comp], list[Comp]] = field(default_factory=lambda: ([], []))
     # Matched nothing though the function is known (for the counts only).
     known_left: tuple[list[Comp], list[Comp]] = field(default_factory=lambda: ([], []))
-    lone: list[tuple[Comp, Comp]] = field(default_factory=list)
 
 
 def _names(fn: str, where: str, xs, ys, key=said) -> list[Match]:
@@ -338,23 +350,6 @@ def _one_name(cs: list[Comp], page: AndiPage) -> bool:
         and len({_norm(c.andi_name) for c in cs}) == 1
         and bool(_norm(cs[0].andi_name))
     )
-
-
-def lone(p: AndiPage, o: AndiPage) -> list[tuple[Comp, Comp]]:
-    """The only link of its build on each page, another address and name."""
-    rp, ro = relative(p), relative(o)
-    gp = _builds([c for c in p.comps if c.andi_name and c.k not in rp], p)
-    go = _builds([c for c in o.comps if c.andi_name and c.k not in ro], o)
-    there = {address(c, o.url) for c in o.comps}
-    here = {address(c, p.url) for c in p.comps}
-    return [
-        (gp[b][0], go[b][0])
-        for b in gp.keys() & go.keys()
-        if len(gp[b]) == len(go[b]) == 1
-        and address(gp[b][0], p.url) not in there
-        and address(go[b][0], o.url) not in here
-        and said(gp[b][0])[0] != said(go[b][0])[0]
-    ]
 
 
 def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
@@ -433,15 +428,31 @@ def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
         return f
 
     step(by_click(main), by_click(other))
-    pairs = [
-        (x, y)
-        for x, y in lone(main, other)
-        if x.k not in done_a
-        and y.k not in done_b
-        and not result(x, main)[0]
-        and not result(y, other)[0]
-    ]
-    out.lone = pairs
+    # The card rule for buttons: one name repeated on a page, one build, and a
+    # click that does the same kind of thing on both pages.
+    kind = lambda c, p: re.split("[: ]", result(c, p)[0])[0]  # noqa: E731
+    ga, gb = defaultdict(list), defaultdict(list)
+    for src, page, dst, done in (
+        (a, main, ga, done_a),
+        (b, other, gb, done_b),
+    ):
+        for c in src:
+            if c.k not in done and area(c) == "content" and result(c, page)[0]:
+                dst[(c.act.get("build"), c.role, kind(c, page))].append(c)
+    for k in ga.keys() & gb.keys():
+        if any(
+            len(cs) >= 2 and len({_norm(c.andi_name) for c in cs} - {""}) == 1
+            for cs in (ga[k], gb[k])
+        ):
+            out.matches += _names(
+                "open its own item",
+                "content",
+                ga[k],
+                gb[k],
+                lambda c: _norm(c.andi_name),
+            )
+            done_a.update(c.k for c in ga[k])
+            done_b.update(c.k for c in gb[k])
     for i, (cs, page, done) in enumerate(((a, main, done_a), (b, other, done_b))):
         for c in cs:
             if c.k in done or c.role in FIELD_ROLES:
@@ -498,7 +509,6 @@ def decide(st: State9C) -> Decision:
                     [c for c in uy if c.role == role],
                 )
             )
-        d.person += [(other.n, [x], [y]) for x, y in got.lone]
     if d.failed:
         d.outcome = "FAIL"
     elif d.ask_names or d.ask_shown or d.person or any(p.truncated for p in st.pages):
