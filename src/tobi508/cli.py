@@ -25,7 +25,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from tobi508.models import NOT_CERTIFIED_DISCLAIMER, Outcome, RunResult, TestId
+from tobi508.models import Outcome, RunResult, TestId
 from tobi508.person import command, for_person, printable
 
 WIDTH = 78
@@ -72,15 +72,14 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="tobi508",
         description="TOBI runs parts of the DHS Trusted Tester 5.1.3 web tests "
-        "in a real browser. With no command it starts the MCP server. "
-        + NOT_CERTIFIED_DISCLAIMER,
+        "in a real browser. With no command it starts the MCP server.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     t = sub.add_parser(
         "test",
-        help="test one web page; no AI agent needed",
+        help="test one web page; no LLM needed",
         description="Test one web page. Prints a short summary and saves the full "
-        "results. " + NOT_CERTIFIED_DISCLAIMER,
+        "results.",
         epilog="Exit status: 0 when the page was tested, whatever the results; "
         "1 when it was not; 130 when stopped with Ctrl+C.",
     )
@@ -131,7 +130,6 @@ def summary(result: RunResult, run_dir: Path) -> str:
     lines = [
         "",
         f"Results for {printable(result.final_url or result.target)}",
-        _wrap(NOT_CERTIFIED_DISCLAIMER, ""),
     ]
     for outcome, heading in HEADINGS:
         found = [f for f in result.findings if f.outcome is outcome]

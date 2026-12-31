@@ -1,4 +1,4 @@
-"""TOBI's results in words for a person with no AI agent (#182).
+"""TOBI's results in words for a person with no LLM agent (#182).
 
 A finding's summary is written once, for the calling agent to relay, so it
 names tool inputs (`other_pages`, `no_time_limit=true`) and tools. Someone

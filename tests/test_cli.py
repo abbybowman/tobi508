@@ -73,7 +73,8 @@ def test_same_outcomes_as_the_mcp_tool(server, capsys):
     ] == "NEEDS_REVIEW"
 
     shown = capsys.readouterr()
-    assert "NOT a certified" in shown.out and str(run) in shown.out
+    assert "ertified" not in shown.out and str(run) in shown.out
+    assert "NOT a certified" in (run / "report.json").read_text("utf-8")
     assert "No keyboard trap (WCAG 2.1.2 No Keyboard Trap; TT 4.C)" in shown.out
     assert "tobi_" not in shown.out and "other_pages" not in shown.out
     assert "add --other-pages" in shown.err and "Part 1 of 3" in shown.err
