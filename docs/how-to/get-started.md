@@ -1,12 +1,13 @@
 # Get started
 
-TOBI is an MCP server. Your agent (Claude Code here) starts it, or connects
-to it, and calls its tools. There are three ways to run it; none of them
-needs Keycloak or any sign-in. Sign-in (`AUTH=oidc`) is only for a server
-other people reach over the network: [deploy-on-vast.md](deploy-on-vast.md).
+Test a page yourself from the command line, or connect an AI agent (Claude
+Code here) that tests pages for you. Neither needs Keycloak or any sign-in.
+Sign-in (`AUTH=oidc`) is only for a server other people reach over the
+network: [deploy-on-vast.md](deploy-on-vast.md).
 
 | Way | You need | Use it when |
 | --- | --- | --- |
+| [No AI: the command line](#no-ai-test-a-page-from-the-command-line) | uv, git, Chrome or Chromium | You have no AI agent, or don't want one |
 | [1. From a clone, over stdio](#1-from-a-clone-over-stdio) | uv, git, Chrome or Chromium | You work on the code, or want a visible browser |
 | [2. The image, over stdio](#2-the-image-over-stdio) | Docker or Podman | You only want to use it |
 | [3. The image over HTTP, no sign-in](#3-the-image-over-http-no-sign-in) | Docker or Podman on Linux | Trying the server on a remote host (a VAST dev environment) before it is hosted |
@@ -14,7 +15,7 @@ other people reach over the network: [deploy-on-vast.md](deploy-on-vast.md).
 Results are agent-assisted findings, never a certified Trusted Tester
 result.
 
-## 1. From a clone, over stdio
+## No AI: test a page from the command line
 
 Works on Windows, macOS and Linux. Install
 [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
@@ -36,6 +37,39 @@ uv run playwright install chromium   # Linux: add --with-deps for its system lib
 
 and set `BROWSER_CHANNEL=chromium` and `HEADLESS=true` in `.env`.
 
+Test a page (`.gov` and `.mil` addresses by default):
+
+```bash
+uv run tobi508 test https://www.section508.gov/ --other-pages https://www.section508.gov/test/ https://www.section508.gov/create/
+```
+
+It runs the same tests, with the same rules, as the agent's tool. Expect
+minutes, not seconds: it says what it is doing as it goes, and Ctrl+C stops
+it. It ends with a short summary. To read the results in a browser, with
+each test's explanation, its screenshots and what a person needs to check:
+
+```bash
+uv run tobi508 results
+```
+
+Open the address it prints. Only your computer can reach it, and it changes
+nothing. A later run deletes results older than 24 hours, so download the
+files you want to keep from the run's page: the pre-SCRT file, which opens
+in the [viewer](../../demo/prescrt-viewer/README.md), and the full record.
+
+- `--other-pages`: 2 to 4 other pages of the same site. Tests 9.A, 9.B and
+  9.C compare the page with them; without any, a person needs to check those
+  three.
+- `--tests 4.C 5.A`: only these tests.
+- `--no-time-limit`: test very large pages and media files in full.
+
+Questions that need judgment stay NEEDS REVIEW for a person. If `.env` has
+a model set up (`JUDGE_BASE_URL` and `JUDGE_API_KEY`), it answers them.
+
+## 1. From a clone, over stdio
+
+Set up the clone and the browser as [above](#no-ai-test-a-page-from-the-command-line).
+
 Connect Claude Code (use the clone's full path):
 
 ```bash
@@ -47,32 +81,6 @@ or the same in a project's `.mcp.json`:
 ```json
 {"mcpServers": {"tobi508": {"command": "uv", "args": ["--directory", "/full/path/to/tobi508", "run", "tobi508"]}}}
 ```
-
-### Test a page with no agent
-
-From the same clone, with the browser set up as above and nothing to
-connect:
-
-```bash
-uv run tobi508 test https://www.section508.gov/ --other-pages https://www.section508.gov/test/ https://www.section508.gov/create/
-```
-
-It runs the same tests, with the same rules, as the agent's tool. Expect
-minutes, not seconds: it says what it is doing as it goes, and Ctrl+C stops
-it. It ends with a short summary and where the results are saved
-(`runs/<run id>/`): `pre-scrt.json`, which opens in the
-[viewer](../../demo/prescrt-viewer/README.md), and `report.json`, the full
-record. A later run deletes results older than 24 hours, so copy what you
-want to keep.
-
-- `--other-pages`: 2 to 4 other pages of the same site. Tests 9.A, 9.B and
-  9.C compare the page with them; without any, a person needs to check those
-  three.
-- `--tests 4.C 5.A`: only these tests.
-- `--no-time-limit`: test very large pages and media files in full.
-
-Questions that need judgment stay NEEDS REVIEW for a person, unless this
-machine has a judge model set up ([below](#3-the-image-over-http-no-sign-in)).
 
 ## 2. The image, over stdio
 
@@ -130,7 +138,7 @@ Without them, your agent answers them.
 
 ## Check it works
 
-Restart Claude Code, run `/mcp` and check `tobi508` is connected, then ask:
+With an agent: restart Claude Code, run `/mcp` and check `tobi508` is connected, then ask:
 
 > Run TT test 4.C on https://www.section508.gov/
 
@@ -169,4 +177,4 @@ checked: the Claude Code commands themselves, Windows and macOS, Podman,
 and the ssh tunnel from a VAST dev environment. 2026-12-31, Linux
 container, headless Chromium: `tobi508 test` on the fixture above gave the
 MCP tool's outcomes (`tests/test_cli.py`). Not yet
-checked: the command on a live site, on Windows or on macOS.
+checked: the command on a live site, and either command on Windows or macOS.

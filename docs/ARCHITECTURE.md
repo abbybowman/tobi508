@@ -39,7 +39,7 @@ A map of the code for a first-time reader, and the rules for code that loads pag
 | Area | Files |
 | --- | --- |
 | MCP surface | `app.py` (server), `tools/` (one file per tool), `resources/`, `prompts/`, `routes.py` (HTTP-only routes) |
-| Command line | `cli.py` (`tobi508` starts the server; `tobi508 test <url>` runs the same pipeline with no agent), `person.py` (a result's wording for a person instead of an agent) |
+| Command line | `cli.py` (`tobi508` starts the server; `tobi508 test <url>` runs the same pipeline with no agent; `tobi508 results`), `resultspage.py` (the local, read-only results page, an app of its own), `person.py` (a result's wording for a person instead of an agent) |
 | Inputs, outputs, settings | `models.py`, `config.py` |
 | Browser and safety | `browser.py`, `policy.py`, `egress.py`, `capture.py`, `redact.py`, `access.py` (hosted sign-in) |
 | Evidence collectors | `walk.py`, `traverse.py`, `observe.py`, `reveal.py`, `count.py`, `motion.py` (pass T, the watch; its page script in `motion_init.js`), `motion_models.py` (what pass T records), `motion_media.py` (sound and animated images decoded from the recording), `motion_pictures.py` (crops and states of moving regions), `mechanism.py`, `flash.py`, `flashcap.py`, `forms.py`, `cause.py` (who moved focus: the page by itself or the action; 5.D), `labels.py`, `andi.py`, `site.py`, `hidden.py`, `jslib.py` |

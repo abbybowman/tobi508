@@ -115,6 +115,15 @@ until the items under "Before a hosted deployment" are done.
   and as a header, with `frame-ancestors 'none'`) blocks every request,
   so it cannot reach `/mcp`, `/live` or anywhere else
   (`tests/test_prescrt_viewer.py`).
+- **The results page** (`tobi508 results`, `resultspage.py`, 2026-12-31)
+  is a read-only app of its own, never a route of the MCP server. It
+  listens on 127.0.0.1 only, refuses a Host header that is not this
+  computer's (DNS rebinding), answers only GET, and does not start with
+  `AUTH=oidc`. Its pages have no script and a Content-Security-Policy that
+  allows none; every value is escaped. Of a run it serves only its PNG, JPEG
+  and GIF pictures, `report.json` and `pre-scrt.json`, confined to the run's
+  folder (`tests/test_resultspage.py`). It has no sign-in: while it runs,
+  another user signed in to the same computer can open it.
 - **No secrets in the repository.** Keys (for example the agent eval's
   model API keys) go in environment variables or `.env`, which git ignores.
 

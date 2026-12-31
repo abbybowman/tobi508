@@ -114,17 +114,21 @@ Time limits, per-test budgets, measured timings and running several pages at onc
 
 ## Use it
 
-**[Get started](docs/how-to/get-started.md)** covers Windows, macOS and Linux, from a clone or from the container image, and connecting Claude Code. No sign-in is needed to run it yourself. The short version, from a clone with [uv](https://docs.astral.sh/uv/) and Google Chrome:
+**[Get started](docs/how-to/get-started.md)** covers Windows, macOS and Linux. No sign-in is needed to run it yourself. The short version, from a clone with [uv](https://docs.astral.sh/uv/) and Google Chrome:
+
+**With no AI agent:** test a page, then read the results in a browser. Questions that need judgment are left for you.
+
+```bash
+cp .env.example .env && uv sync
+uv run tobi508 test https://www.section508.gov/
+uv run tobi508 results
+```
+
+**With an agent** (Claude Code here):
 
 ```bash
 cp .env.example .env && uv sync
 claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
-```
-
-Or with no agent at all, test a page from the command line ([how](docs/how-to/get-started.md#test-a-page-with-no-agent)):
-
-```bash
-uv run tobi508 test https://www.section508.gov/
 ```
 
 Or with only Docker:

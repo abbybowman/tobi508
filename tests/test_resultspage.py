@@ -1,0 +1,306 @@
+"""The local results page (resultspage.py, #184): it shows what a run's report
+says to a person with no agent, and a hostile page's text stays text."""
+
+from __future__ import annotations
+
+import socket
+import threading
+import time
+from pathlib import Path
+
+import pytest
+import uvicorn
+from playwright.async_api import async_playwright
+from starlette.testclient import TestClient
+
+from tobi508 import cli, config, resultspage
+from tobi508.models import (
+    Answer,
+    ChoiceAnswer,
+    Finding,
+    Instance,
+    OpenQuestion,
+    OtherPage,
+    Outcome,
+    RecordedAnswer,
+    Report,
+    TestId,
+    utcnow,
+)
+from tobi508.versions import collect_versions
+
+RUN = "20261231T120000Z-abc123"
+EVIL = (
+    '"\'><img src=x onerror="window.pwned=1"><script>window.pwned=2</script>'
+    '<a href="javascript:window.pwned=3">x</a><style>*{display:none}</style>\u202e'
+)
+PIXEL = bytes.fromhex(
+    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
+    "0000000d49444154789c6360606060f80f0001040100b1d8e5140000000049454e44ae426082"
+)
+
+
+def _finding(test: str, outcome: Outcome, **kw) -> Finding:
+    tid = TestId(test)
+    return Finding(test_id=tid, test_name=tid.tt_name, outcome=outcome, **kw)
+
+
+def _question(qid: str, text: str) -> OpenQuestion:
+    return OpenQuestion(
+        question_id=qid,
+        test_id=TestId("4.D"),
+        kind="choice",
+        choices=["yes", "no", "unsure"],
+        instance="i1",
+        question=text,
+        rubric="Rubric " + text,
+        input={},
+        evidence_paths=[f"run://{RUN}/evidence/shots/q.png", f"run://{RUN}/x.json"],
+    )
+
+
+def make_run(settings, run_id: str = RUN, text: str = "", **kw) -> Path:
+    """A finished run whose page-derived text all carries `text`."""
+    d = settings.runs_dir / run_id
+    shots = d / "evidence" / "shots"
+    shots.mkdir(parents=True)
+    for name in ("a-on.png", "a-off.png", "q.png"):
+        (shots / name).write_bytes(PIXEL)
+    (shots / "bad.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+    (d / "evidence" / "4d.json").write_text("{}")
+    unsure = _question("4.D-i2-J1", "Second question " + text)
+    report = Report(
+        run_id=run_id,
+        target="https://www.example.gov/a?b=1",
+        final_url="https://www.example.gov/missions/" + text,
+        other_pages=[
+            OtherPage(n=1, url="https://www.example.gov/" + text, har="p1.zip")
+        ],
+        started_at=utcnow(),
+        finished_at=utcnow(),
+        versions=collect_versions(settings, None),
+        findings=[
+            _finding("2.A", Outcome.DNA, summary="No sound."),
+            _finding("4.C", Outcome.PASS, summary="Focus moves on. " + text),
+            _finding(
+                "4.D",
+                Outcome.NEEDS_REVIEW,
+                summary="Two buttons need a look. " + text,
+                partly_checked="Partly checked: 1 place(s) still need a person",
+                instances=[
+                    Instance(
+                        outcome=Outcome.NEEDS_REVIEW,
+                        plain="Button one shows a faint ring. " + text,
+                        evidence_refs=[
+                            "evidence/4d.json",
+                            "evidence/shots/a-on.png",
+                            "evidence/shots/a-off.png",
+                            "evidence/shots/bad.svg",
+                            "https://evil.example/" + text + ".png",
+                        ],
+                    ),
+                    Instance(outcome=Outcome.PASS, plain="Button two is clear."),
+                ],
+            ),
+            _finding(
+                "5.A",
+                Outcome.FAIL,
+                summary="The search field has no label. " + text,
+                instances=[Instance(plain=f"Field {n}. {text}") for n in range(10)],
+            ),
+            _finding("9.A", Outcome.NEEDS_REVIEW, summary="Run with other_pages."),
+        ],
+        open_questions=[_question("4.D-i1-J1", "First question " + text)],
+        answers=[
+            RecordedAnswer(
+                question=unsure,
+                answer=Answer(
+                    question_id=unsure.question_id,
+                    answered_by="server:model",
+                    rationale="See reasons.",
+                    choice=ChoiceAnswer(choice="unsure", reasons="Too dark. " + text),
+                ),
+                recorded_at=utcnow(),
+            )
+        ],
+        follow_up_calls=[{"tests": ["5.D"], "no_time_limit": True, "url": text}],
+        errors=["2.B: ran out of its time " + text],
+        evidence_dir="evidence",
+        **kw,
+    )
+    (d / "report.json").write_text(report.model_dump_json(), encoding="utf-8")
+    (d / "pre-scrt.json").write_text("{}")
+    return d
+
+
+@pytest.fixture
+def web(settings):
+    return TestClient(resultspage.build(settings), base_url="http://127.0.0.1")
+
+
+def test_no_runs_says_how_to_make_one(web):
+    r = web.get("/")
+    assert r.status_code == 200 and "tobi508 test https://" in r.text
+
+
+def test_lists_every_run_newest_first(settings, web):
+    make_run(settings)
+    make_run(settings, "20261231T130000Z-abc124")
+    (settings.runs_dir / "20261231T140000Z-abc125").mkdir()
+    old = settings.runs_dir / "20261231T110000Z-abc126"
+    old.mkdir()
+    (old / "report.json").write_text('{"not": "a report"}')
+    text = web.get("/").text
+    order = [text.index(x) for x in ("T140000Z", "T130000Z", "T120000Z", "T110000Z")]
+    assert order == sorted(order)
+    assert "Still running, or stopped before it finished" in text
+    assert "cannot be read by this version" in text
+    assert web.get("/runs/" + old.name).status_code == 200
+
+
+def test_a_run_shows_results_explanations_pictures_and_what_to_check(settings, web):
+    make_run(settings)
+    text = web.get(f"/runs/{RUN}").text
+    assert "NOT a certified" in text
+    # What failed comes first, then what needs a person.
+    heads = ["Failed (1)", "Needs a person (2)", "Passed (1)", "Does not apply (1)"]
+    order = [text.index(x) for x in heads]
+    assert order == sorted(order)
+    assert "Focus visible (WCAG 2.4.7 Focus Visible; TT 4.D)" in text
+    assert "The search field has no label." in text
+    assert "Button one shows a faint ring." in text
+    assert f'src="/runs/{RUN}/evidence/shots/a-on.png"' in text
+    assert "1 of 2: With keyboard focus" in text
+    assert "2 more places like these" in text  # 8 shown, all 10 there
+    assert "Field 9." in text
+    assert "1 place that passed or did not apply" in text
+    # Both kinds of question a person settles, and their own picture.
+    assert "2 questions to settle" in text
+    assert (
+        "First question" in text and "The model was unsure: </strong>Too dark" in text
+    )
+    assert "/evidence/shots/q.png" in text
+    # The command's words, not the agent's.
+    assert "--tests 5.D --no-time-limit" in text and "--other-pages" in text
+    assert "other_pages" not in text and "tobi_" not in text
+    # Only this run's pictures, never an address from the report.
+    assert "bad.svg" not in text and "evil.example" not in text
+
+
+def test_serves_only_pictures_and_the_two_files(settings, web):
+    d = make_run(settings)
+    pic = web.get(f"/runs/{RUN}/evidence/shots/a-on.png")
+    assert pic.status_code == 200 and pic.headers["content-type"] == "image/png"
+    for name in ("report.json", "pre-scrt.json"):
+        r = web.get(f"/runs/{RUN}/{name}")
+        assert r.content == (d / name).read_bytes()
+        assert r.headers["content-disposition"] == (
+            f'attachment; filename="www.example.gov-missions.{name}"'
+        )
+    (settings.runs_dir.parent / "outside.png").write_bytes(PIXEL)
+    for path in (
+        "evidence/4d.json",
+        "evidence/shots/bad.svg",
+        "steps.jsonl",
+        "evidence/report.json",
+        "..%2f..%2foutside.png",
+        "%2fetc%2fpasswd",
+        "evidence/shots/none.png",
+    ):
+        assert web.get(f"/runs/{RUN}/{path}").status_code == 404, path
+    for run in ("nope", "a%2fb", "x" * 65, ".hidden"):
+        assert web.get(f"/runs/{run}").status_code == 404, run
+        assert web.get(f"/runs/{run}/report.json").status_code == 404, run
+
+
+def test_every_answer_has_the_policy_and_only_get_is_answered(settings, web):
+    make_run(settings)
+    paths = ["/", f"/runs/{RUN}", "/style.css", "/runs/none"]
+    paths += [f"/runs/{RUN}/{p}" for p in ("report.json", "evidence/shots/q.png")]
+    for path in paths:
+        r = web.get(path)
+        csp = r.headers["content-security-policy"]
+        assert "default-src 'none'" in csp and "script-src" not in csp, path
+        assert "unsafe" not in csp and "frame-ancestors 'none'" in csp
+        assert r.headers["x-content-type-options"] == "nosniff"
+        assert r.headers["cross-origin-resource-policy"] == "same-origin"
+        assert web.post(path).status_code == 405, path
+
+
+def test_a_foreign_host_name_is_refused(settings, web):
+    make_run(settings)
+    for path in ("/", f"/runs/{RUN}/report.json"):
+        r = web.get(path, headers={"host": "evil.example"})
+        assert r.status_code == 400 and RUN not in r.text
+    assert web.get("/", headers={"host": "localhost:8508"}).status_code == 200
+
+
+@pytest.fixture
+def served(settings):
+    """The page as `tobi508 results` serves it, under uvicorn."""
+    sock = socket.create_server((resultspage.HOST, 0))
+    server = uvicorn.Server(
+        uvicorn.Config(resultspage.build(settings), log_level="error")
+    )
+    thread = threading.Thread(target=server.run, args=([sock],), daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 10
+    while not server.started and time.monotonic() < deadline:
+        time.sleep(0.02)
+    yield f"http://127.0.0.1:{sock.getsockname()[1]}"
+    server.should_exit = True
+    thread.join(5)
+
+
+@pytest.mark.parametrize("policy", ["with the policy", "escaping alone"])
+async def test_a_hostile_pages_text_cannot_run_script(settings, served, policy):
+    """Page text with markup and script stays text (CONTRIBUTING.md principle
+    5), and would even without the Content-Security-Policy."""
+    make_run(settings, text=EVIL)
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        context = await browser.new_context(bypass_csp=policy == "escaping alone")
+        page = await context.new_page()
+        asked: list[str] = []
+        page.on("request", lambda r: asked.append(r.url))
+        for path in ("/", f"/runs/{RUN}"):
+            await page.goto(served + path)
+            for d in await page.query_selector_all("details"):
+                await d.evaluate("d => d.open = true")
+            await page.wait_for_load_state("networkidle")
+            assert await page.evaluate("window.pwned") is None
+            assert await page.locator("script, style, [onerror]").count() == 0
+            assert await page.locator("a[href^=javascript]").count() == 0
+            body = await page.locator("main").inner_text()
+            assert "<script>window.pwned=2</script>" in body
+            assert "\u202e" not in body
+        assert await page.locator("img").count() == 4  # a-on, a-off, q twice
+        loaded = "[...document.images].every(i => i.naturalWidth === 1)"
+        assert await page.evaluate(loaded)
+        assert all(u.startswith(served + "/") for u in asked), asked
+        await browser.close()
+
+
+def test_the_command_serves_loopback_only(settings, monkeypatch, capsys):
+    seen = {}
+
+    def run(self, sockets):
+        seen["at"] = sockets[0].getsockname()
+        sockets[0].close()
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(uvicorn.Server, "run", run)
+    monkeypatch.setattr(config, "settings", settings)
+    with pytest.raises(SystemExit) as e:
+        cli.main(["results", "--port", "0"])
+    assert e.value.code == 0 and seen["at"][0] == "127.0.0.1"
+    assert f"http://127.0.0.1:{seen['at'][1]}/" in capsys.readouterr().out
+
+
+def test_a_busy_port_or_a_signed_in_server_is_refused(settings, capsys):
+    with socket.create_server((resultspage.HOST, 0)) as busy:
+        assert resultspage.serve(settings, busy.getsockname()[1]) == 1
+    assert "--port" in capsys.readouterr().out
+    settings.auth = "oidc"
+    assert resultspage.serve(settings, 0) == 1
+    assert "AUTH" in capsys.readouterr().out

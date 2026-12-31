@@ -2,6 +2,7 @@
 
     tobi508              start the MCP server, as before (app.main)
     tobi508 test <url>   test one page here, with no agent and no MCP client
+    tobi508 results      a local page that shows the results (resultspage.py)
 
 `tobi508 test` calls the same pipeline as tobi_run_tt_tests, with the same
 settings, allowlist, recording and rules, so a page gets the same outcomes
@@ -27,6 +28,7 @@ from pathlib import Path
 
 from tobi508.models import NOT_CERTIFIED_DISCLAIMER, Outcome, RunResult, TestId
 from tobi508.person import command, for_person, printable
+from tobi508.resultspage import PORT
 
 WIDTH = 78
 # In the order a person reads them: what to fix, what to check, the rest.
@@ -112,6 +114,18 @@ def _parser() -> argparse.ArgumentParser:
         help="test large pages and media files in full, however long it takes "
         "(up to the server's MAX_RUN_S)",
     )
+    r = sub.add_parser(
+        "results",
+        help="show the results of runs in a browser",
+        description="Serve a read-only page of the runs kept on this computer. "
+        "Only this computer can open it.",
+    )
+    r.add_argument(
+        "--port",
+        type=int,
+        default=PORT,
+        help="the port to listen on (default: %(default)s)",
+    )
     return parser
 
 
@@ -151,6 +165,8 @@ def summary(result: RunResult, run_dir: Path) -> str:
         lines += [f"  {c}" for c in calls]
     until = result.expires_at.astimezone().strftime("%Y-%m-%d %H:%M")
     lines += [
+        "",
+        "To read them in a browser, with screenshots: uv run tobi508 results",
         "",
         "Saved in " + str(run_dir),
         "  pre-scrt.json  the results in the rows of DHS's SCRT report",
@@ -244,6 +260,10 @@ def main(argv: list[str] | None = None) -> None:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
     args = _parser().parse_args(argv)
+    if args.command == "results":
+        from tobi508 import config, resultspage
+
+        raise SystemExit(resultspage.serve(config.settings, args.port))
     raise SystemExit(run_test(args))
 
 
