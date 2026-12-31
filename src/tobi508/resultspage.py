@@ -360,7 +360,7 @@ def _questions(r: Report, f: Finding) -> list[Html]:
 
 def _about(test_id: str) -> Html:
     links = [
-        h("li", h("a", f"W3C: understanding this rule ({url})", href=url))
+        h("li", h("a", f"W3C: understanding {_topic(url)}", href=url))
         for url in catalog.understanding_urls(test_id)
     ]
     return h(
@@ -370,6 +370,11 @@ def _about(test_id: str) -> Html:
         h("p", h("strong", "What TOBI does: "), tool_coverage(test_id)),
         h("ul", links) if links else None,
     )
+
+
+def _topic(url: str) -> str:
+    """'.../Understanding/headings-and-labels.html' -> 'headings and labels'."""
+    return Path(urlsplit(url).path).stem.replace("-", " ")
 
 
 def _condition(test_id: str) -> str:
@@ -433,13 +438,19 @@ def _run_page(s: Settings, run_id: str) -> Response:
             ],
             class_="counts",
         ),
+        h("p", "Download to keep:"),
         h(
-            "p",
-            "Download to keep: ",
-            h("a", "pre-SCRT file", href=f"/runs/{run_id}/pre-scrt.json"),
-            " (the rows of DHS's SCRT report; opens in TOBI's viewer) and ",
-            h("a", "full record", href=f"/runs/{run_id}/report.json"),
-            ".",
+            "ul",
+            h(
+                "li",
+                h("a", "pre-SCRT file", href=f"/runs/{run_id}/pre-scrt.json"),
+                ": the rows of DHS's SCRT report; opens in TOBI's viewer",
+            ),
+            h(
+                "li",
+                h("a", "Full record", href=f"/runs/{run_id}/report.json"),
+                ": everything TOBI found, and the versions it used",
+            ),
         ),
         [
             h("h2", "Problems during the run"),

@@ -832,7 +832,7 @@ def _capped(text: str) -> str:
     return text[:cut].rstrip() + MORE
 
 
-def _first_sentence(text: str) -> str:
+def first_sentence(text: str) -> str:
     """The first sentence of a summary, at most SUMMARY_VIEW_MAX characters,
     saying when there is more. A short summary is kept whole."""
     if len(text) <= SUMMARY_WHOLE_MAX:
@@ -906,14 +906,14 @@ class FindingView(BaseModel):
             summary=(
                 _capped(f.summary)
                 if f.outcome == Outcome.FAIL
-                else _first_sentence(f.summary)
+                else first_sentence(f.summary)
             ),
             # A test checked in part says so, not "could not be performed"
             # (Abby, 2026-11-23); the report keeps TT's note.
             note=(
                 f.partly_checked
                 if f.partly_checked
-                else _first_sentence(f.note)
+                else first_sentence(f.note)
                 if f.note
                 else None
             ),

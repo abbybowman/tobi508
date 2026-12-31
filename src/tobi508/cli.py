@@ -26,7 +26,16 @@ import sys
 import textwrap
 from pathlib import Path
 
-from tobi508.models import NOT_CERTIFIED_DISCLAIMER, Outcome, RunResult, TestId
+from tobi508.models import (
+    NOT_CERTIFIED_DISCLAIMER,
+    REVIEW_HEAD,
+    FindingView,
+    Outcome,
+    Report,
+    RunResult,
+    TestId,
+    first_sentence,
+)
 from tobi508.person import command, for_person, printable
 from tobi508.resultspage import PORT
 
@@ -140,6 +149,17 @@ def _wrap(text: str, indent: str = "  ") -> str:
     )
 
 
+def _line(view: FindingView, report: Report) -> str:
+    """A finding's summary in short. The head every unfinished test starts
+    with is dropped (its heading says so): what to check comes after it."""
+    if view.outcome is Outcome.NEEDS_REVIEW:
+        whole = next(f.summary for f in report.findings if f.test_id == view.test_id)
+        rest = whole.removeprefix(REVIEW_HEAD).strip()
+        if rest and rest != whole:
+            return for_person(first_sentence(rest))
+    return for_person(view.summary)
+
+
 def summary(result: RunResult, run_dir: Path) -> str:
     """What the command prints when a run is done."""
     lines = [
@@ -155,7 +175,7 @@ def summary(result: RunResult, run_dir: Path) -> str:
         for f in found:
             lines.append(_wrap(f.name))
             if outcome not in NAMES_ONLY:
-                lines.append(_wrap(for_person(f.summary), "      "))
+                lines.append(_wrap(_line(f, result.report), "      "))
     if result.errors:
         lines += ["", "Problems during the run"]
         lines += [_wrap(for_person(e)) for e in result.errors]

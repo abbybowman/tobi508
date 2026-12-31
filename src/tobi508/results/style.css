@@ -42,6 +42,7 @@ summary { cursor:pointer; color:var(--link); padding:.15rem 0; }
 code { background:var(--code); padding:.1rem .3rem; }
 .figures { display:flex; flex-wrap:wrap; gap:1rem; margin:.5rem 0 1rem; }
 figure { margin:0; max-width:20rem; }
+figure a { display:block; width:fit-content; }
 figure img { max-width:100%; max-height:16rem; border:1px solid var(--line); display:block; }
 figcaption { color:var(--mut); font-size:.9rem; }
 @media (max-width:40rem) { dl { grid-template-columns:1fr; } dd { margin-bottom:.5rem; } }
