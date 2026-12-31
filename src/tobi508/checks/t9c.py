@@ -408,11 +408,21 @@ def _sides(st: State9C, p: Pair) -> tuple[Comp, Comp]:
     return st.pages[0].comps[p.here], other.comps[p.there]
 
 
+def _web_link(c: Comp) -> bool:
+    return c.role == "link" and c.href.lower().startswith(("http://", "https://"))
+
+
 def _agree(st: State9C, p: Pair) -> bool:
+    """Spec Terms, "agree". Between two links to web addresses, a description
+    that only repeats its own link's name counts as none."""
     x, y = _sides(st, p)
-    return _norm(x.andi_name) == _norm(y.andi_name) and _norm(x.andi_desc) == _norm(
-        y.andi_desc
-    )
+    web = _web_link(x) and _web_link(y)
+
+    def desc(c: Comp) -> str:
+        d = _norm(c.andi_desc)
+        return "" if web and d == _norm(c.andi_name) else d
+
+    return _norm(x.andi_name) == _norm(y.andi_name) and desc(x) == desc(y)
 
 
 def _unnamed(st: State9C, p: Pair) -> bool:
@@ -473,12 +483,22 @@ J1_QUESTION = (
 J1_RUBRIC = (
     "consistent: the same words, or a pattern that changes only with the page "
     'or item ("Chapter 2" / "Chapter 3"), or the same name with a '
-    "description that only adds the current state. inconsistent: different "
+    "description that only adds the current state. The same name on "
+    "components that do the same action, each for its own item, is also "
+    "consistent, even though their goes_to addresses differ "
+    '("Read more" on two article cards, when each opens its article). '
+    "inconsistent: different "
     'words for the same action or destination ("Sign in" / "Log in", "Save '
     'page" / "Save", "Help" / "Support"), or one side has no name. '
     "different_function: the match is wrong, they do different things (one "
-    "opens a menu, the other searches; different goes_to addresses; or names "
+    "opens a menu, the other searches; or names "
     'that name different things, like section menus "Artemis" and "Careers"). '
+    "The same name does not make the same function: when the input shows a "
+    "different kind of result (one opens a page, the other downloads a file, "
+    "starts an email or moves to a place on the same page), it is "
+    "different_function. Different goes_to addresses alone do not show that, "
+    "and neither does an empty goes_to: it can be a link to the page it is on "
+    '("Home" on the home page) or a control that runs a script. '
     "Different words for the same kind of action are inconsistent, not "
     "different_function. Two buttons in the pages' own content that act on "
     'different things are different_function ("Download PDF" / "Download '

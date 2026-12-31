@@ -145,6 +145,7 @@ Each section has two tables:
 | 9.A | DOES NOT APPLY | Some of the other pages could not be read, or were read twice with the same parts missing, so less is seen to repeat | None recorded |
 | 9.B | PASS | Links in the main content, outside any menu, are in a different order | None recorded |
 | 9.C | PASS | Links or icons in the pages' own content do the same thing under different names | Test page |
+| 9.C | PASS | The only controls the pages share have the same name but do different things, so the test should not apply | None recorded |
 | 9.C | PASS | A page's whole menu was renamed, so it looks like another part of the site and is left out | None recorded |
 | 9.C | PASS | Pictures that are not controls are named differently from page to page | None recorded |
 
@@ -153,7 +154,7 @@ Each section has two tables:
 | Tests | When | What to check | Seen on |
 | --- | --- | --- | --- |
 | 9.B | The pages share only one menu item, so there is no order to compare | The pages' menus, side by side | None recorded |
-| 9.C | Links with the same words, such as "Go to this page", lead to different places ([#172](https://github.com/abbybowman/tobi508/issues/172)) | Whether the names mislead | Round 2's SVS pages |
+| 9.C | Links or controls share a name but not a description, and one opens no web address, such as a button or a link run by a script | Whether they do the same thing | None recorded |
 
 ## 19.A: more than one way
 

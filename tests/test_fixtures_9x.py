@@ -223,6 +223,31 @@ EXPECTED: dict[str, tuple[str, list[str], dict[str, str], dict]] = {
         {"9.C": "PASS"},
         {},
     ),
+    # A title that only repeats the link's own words is no description when
+    # both links open web addresses: cards with the same words, each opening
+    # its own item (round 2's SVS pages, key Pass), agree with no question.
+    "cards-title-repeats-name": (
+        "t1-cards-title-repeats-name",
+        ["t2-cards-no-title"],
+        {"9.C": "PASS"},
+        {},
+    ),
+    # ... a title that says something else is still asked about: the same
+    # action on different items is consistent ...
+    "cards-title-names-item": (
+        "t3-cards-title-names-item",
+        ["t2-cards-no-title"],
+        {"9.C": "PASS"},
+        {"9.C": {"J1": {"choice": "consistent"}}},
+    ),
+    # ... and so is a title that repeats the name when one side is not a web
+    # address: an email link and a page do different things (dropped).
+    "same-name-email-and-page": (
+        "t4-press-office-email",
+        ["t5-press-office-page"],
+        {"9.C": "PASS"},
+        {"9.C": {"J1": {"choice": "different_function"}}},
+    ),
     "body-links-reworded": (
         "g1-body-links",
         ["g2-body-links-reworded"],
@@ -381,6 +406,9 @@ ROWS = {
     ("nav-css-order", "9.B"): ["N4"],
     ("renamed", "9.C"): ["C1"] * 10 + ["C4", "C4"],
     ("paging", "9.C"): ["C1", "C3", "C3"],
+    ("cards-title-repeats-name", "9.C"): ["C1"] * 14,
+    ("cards-title-names-item", "9.C"): ["C1"] * 12 + ["C3"] * 2,
+    ("same-name-email-and-page", "9.C"): ["C1"] * 12 + ["C5"],
     ("unnamed-controls-only", "9.C"): ["C0", "C0"],
     ("unnamed-controls-beside-named", "9.C"): ["C1", "C1", "C0"],
 }
@@ -595,6 +623,44 @@ def test_9c_pairs_by_destination_only_inside_a_repeated_block():
     side = AndiPage(n=0, ran=True, comps=[comp(0, "complementary", "Related guide")])
     side2 = AndiPage(n=1, ran=True, comps=[comp(0, "complementary", "Learn more")])
     assert make_pairs(side, side2) == []
+
+
+@pytest.mark.parametrize(
+    ("role", "here", "there", "desc", "row"),
+    [
+        # Both open web addresses: a description equal to the name is none.
+        ("link", "https://x.gov/1", "https://x.gov/2", "Go to this page", "C1"),
+        ("link", "https://x.gov/1", "https://x.gov/2", " go to  THIS page", "C1"),
+        # It says something else: asked.
+        ("link", "https://x.gov/1", "https://x.gov/2", "Opens in a new window", "J1?"),
+        # One side is no web address, or it is no link: asked.
+        ("link", "", "https://x.gov/2", "Go to this page", "J1?"),
+        ("link", "https://x.gov/1", "", "Go to this page", "J1?"),
+        ("link", "#part", "https://x.gov/2", "Go to this page", "J1?"),
+        ("link", "mailto:a@x.gov", "https://x.gov/2", "Go to this page", "J1?"),
+        ("link", "", "", "Go to this page", "J1?"),
+        ("button", "", "", "Go to this page", "J1?"),
+    ],
+)
+def test_9c_a_description_that_repeats_the_name(role, here, there, desc, row):
+    """Spec 9.C Terms: a description that only repeats its own link's name
+    counts as none only when both links go to web addresses."""
+    from tobi508.checks.t9c import AndiPage, Comp, State9C, _row, make_pairs
+
+    def page(n, href, d):
+        c = Comp(
+            k=0,
+            css="a",
+            role=role,
+            href=href,
+            andi_name="Go to this page",
+            andi_desc=d,
+        )
+        return AndiPage(n=n, ran=True, comps=[c])
+
+    pages = [page(0, here, desc), page(1, there, "")]
+    st = State9C(pages=pages, pairs=make_pairs(*pages))
+    assert [_row(st, p)[0] for p in st.pairs] == [row]
 
 
 async def test_the_tested_page_again_with_other_bytes_is_not_compared(
