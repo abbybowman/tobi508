@@ -1,0 +1,157 @@
+"""9.C matched by function (t9c_functions, not wired in yet): what the
+prototype matches, and what it asks, on pages whose names cannot give the
+answer away. Rules before any answer; no judge runs here."""
+
+import pytest
+
+from tobi508.checks import t9c, t9c_functions
+from tobi508.models import TestId
+
+from .harness import run_shared
+
+SKIP = ("Skip to main content", "Skip to main content")
+
+# case -> (tested page, other page,
+#          functions that must be matched with the same name,
+#          {(name here, name there)} to ask about: same function, other name,
+#          {(names here, names there)} left for a person: function not known)
+CASES = {
+    # The TT's own example (p. 44, Note 1): the arrow goes to another address
+    # on each page and does the same thing.
+    "tt-page-4-and-5": (
+        "d1-page4",
+        "d2-page5",
+        [],
+        {("Go to page 3", "Go to page 4"), ("Go to page 5", "Go to page 6")},
+        set(),
+    ),
+    "next-same-name": (
+        "u1-next-story",
+        "u2-next-story-same-name",
+        ["next page"],
+        set(),
+        set(),
+    ),
+    "next-renamed": (
+        "u1-next-story",
+        "u3-next-story-renamed",
+        [],
+        {("Next page", "Continue")},
+        set(),
+    ),
+    "skip-and-top-other-ids": (
+        "u4-skip-main",
+        "u5-skip-content",
+        ["jump to the main content", "jump to the top"],
+        set(),
+        set(),
+    ),
+    "skip-renamed": (
+        "u4-skip-main",
+        "u6-skip-renamed",
+        [],
+        {("Skip to main content", "Open the story")},
+        set(),
+    ),
+    "cards-other-items": (
+        "u7-cards",
+        "u8-cards-other-items",
+        ["open its own item"],
+        set(),
+        set(),
+    ),
+    "cards-renamed": (
+        "u7-cards",
+        "u9-cards-renamed",
+        [],
+        {("Go to this item", "View")},
+        set(),
+    ),
+    # Each title names its own item: a consistent pattern, nothing to ask.
+    "card-titles": (
+        "u10-card-titles",
+        "u11-card-titles-other-items",
+        [],
+        set(),
+        set(),
+    ),
+    # A repeated component in the pages' own content.
+    "callout-renamed": (
+        "u12-callout",
+        "u13-callout-renamed",
+        [],
+        {("Apply now", "Start here")},
+        set(),
+    ),
+    # ... but links in running text are worded for their sentence.
+    "links-in-sentences": (
+        "g1-body-links",
+        "g2-body-links-reworded",
+        [],
+        set(),
+        set(),
+    ),
+    # Only a click shows what these do.
+    "copy-same-name": (
+        "u14-copy",
+        "u16-copy-same-name",
+        ["copy this page's address"],
+        set(),
+        set(),
+    ),
+    "copy-renamed": (
+        "u14-copy",
+        "u15-copy-renamed",
+        [],
+        {("Copy link", "Get address")},
+        set(),
+    ),
+    # Nothing shows what these do: a person decides, whatever the names.
+    "no-effect-other-name": (
+        "u17-no-effect",
+        "u18-no-effect-other-name",
+        [],
+        set(),
+        {("Boost", "Lift")},
+    ),
+    "no-effect-same-name": (
+        "u17-no-effect",
+        "u19-no-effect-same-name",
+        [],
+        set(),
+        {("Boost", "Boost")},
+    ),
+    "onward-link-no-clue": (
+        "u20-onward-no-clue",
+        "u21-onward-no-clue-renamed",
+        [],
+        set(),
+        {("Next story", "Keep reading")},
+    ),
+}
+
+
+@pytest.mark.parametrize("case", sorted(CASES))
+async def test_function_first(case, settings, server, monkeypatch):
+    monkeypatch.setattr(t9c, "SCRATCH_CLICK", True, raising=False)
+    here, there, same, ask, person = CASES[case]
+    res = await run_shared(
+        settings,
+        f"{server.base}/9x/{here}.html",
+        [TestId.T9C],
+        [f"{server.base}/9x/{there}.html"],
+    )
+    ev = [
+        f
+        for f in (settings.runs_dir / res.run_id).rglob("*.json")
+        if "9c" in f.name.lower()
+    ]
+    st = t9c.State9C.model_validate_json(ev[0].read_text())
+    d = t9c_functions.decide(st)
+    first = lambda cs: cs[0].andi_name  # noqa: E731
+    asked = {(first(m.here), first(m.there)) for _, m in d.ask_names}
+    left = {(first(a), first(b)) for _, a, b in getattr(d, "person", [])}
+    assert (asked, left) == (ask, person)
+    matched = getattr(d, "matched", set())
+    assert set(same) <= matched, matched
+    assert d.outcome == ("NEEDS REVIEW" if ask or person else "PASS")
