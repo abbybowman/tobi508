@@ -64,6 +64,11 @@ until the items under "Before a hosted deployment" are done.
   results. Tool descriptions and results mark page-derived evidence as
   untrusted, and page content never chooses a URL to visit, a tool to call
   or an outcome, except in the six cases below.
+- `tobi508 test` prints names and quotes from the page to a terminal. It
+  removes control and direction-changing characters first
+  (`person.printable`), so a page cannot move the cursor, hide a line or
+  reorder text (`tests/test_cli.py`). The command uses the same allowlist,
+  egress proxy and recording as the tool.
 - The test fixtures include pages with planted instructions to check this.
 
 **What it keeps and what it says**

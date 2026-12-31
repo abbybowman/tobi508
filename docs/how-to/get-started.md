@@ -48,6 +48,32 @@ or the same in a project's `.mcp.json`:
 {"mcpServers": {"tobi508": {"command": "uv", "args": ["--directory", "/full/path/to/tobi508", "run", "tobi508"]}}}
 ```
 
+### Test a page with no agent
+
+From the same clone, with the browser set up as above and nothing to
+connect:
+
+```bash
+uv run tobi508 test https://www.section508.gov/ --other-pages https://www.section508.gov/test/ https://www.section508.gov/create/
+```
+
+It runs the same tests, with the same rules, as the agent's tool. Expect
+minutes, not seconds: it says what it is doing as it goes, and Ctrl+C stops
+it. It ends with a short summary and where the results are saved
+(`runs/<run id>/`): `pre-scrt.json`, which opens in the
+[viewer](../../demo/prescrt-viewer/README.md), and `report.json`, the full
+record. A later run deletes results older than 24 hours, so copy what you
+want to keep.
+
+- `--other-pages`: 2 to 4 other pages of the same site. Tests 9.A, 9.B and
+  9.C compare the page with them; without any, a person needs to check those
+  three.
+- `--tests 4.C 5.A`: only these tests.
+- `--no-time-limit`: test very large pages and media files in full.
+
+Questions that need judgment stay NEEDS REVIEW for a person, unless this
+machine has a judge model set up ([below](#3-the-image-over-http-no-sign-in)).
+
 ## 2. The image, over stdio
 
 No clone and no Python: the image has the server, Chromium (headless) and
@@ -140,4 +166,7 @@ on the fixture above through an MCP client over stdio; way 3 answered
 `/health`, ran the same test over HTTP, refused a foreign Host header
 (421), and the default command printed the `MCP_HOST` message. Not yet
 checked: the Claude Code commands themselves, Windows and macOS, Podman,
-and the ssh tunnel from a VAST dev environment.
+and the ssh tunnel from a VAST dev environment. 2026-12-31, Linux
+container, headless Chromium: `tobi508 test` on the fixture above gave the
+MCP tool's outcomes (`tests/test_cli.py`). Not yet
+checked: the command on a live site, on Windows or on macOS.

@@ -121,6 +121,12 @@ cp .env.example .env && uv sync
 claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
 ```
 
+Or with no agent at all, test a page from the command line ([how](docs/how-to/get-started.md#test-a-page-with-no-agent)):
+
+```bash
+uv run tobi508 test https://www.section508.gov/
+```
+
 Or with only Docker:
 
 ```bash
