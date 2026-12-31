@@ -15,7 +15,7 @@ Write what the rule is and, where it helps a reader, why, with the evidence: a T
 ## Outcomes
 
 - A test the tool cannot perform, or has no implemented spec for, is NEEDS REVIEW with the note "This test could not be performed" and the reason (`Finding.not_performed`).
-- A NEEDS REVIEW test the tool checked in part (it found places or asked questions) keeps that note, as TT p. 5 asks for any test not completed, and also gets `Finding.partly_checked` ("Partly checked: 3 place(s) still need a person"), set once in `pipeline._evaluate`. Results and explanations show that instead of the bare note, and its pre-SCRT row counts as performed; only a test with nothing checked is "not performed". Bookkeeping only: no spec row changes.
+- A NEEDS REVIEW test the tool checked in part (it found places or asked questions) keeps that note, as TT p. 5 asks for any test not completed, and also gets `Finding.partly_checked` ("Partly checked: 3 place(s) still need a person"), set once in `pipeline._evaluate`. Results and explanations show that instead of the bare note. In the pre-SCRT file, any test TOBI ran and could not finish is a blank row tested by TOBI. Bookkeeping only: no spec row changes.
 - NOT TESTED only where the test's TT text names it (PDF p. 6). 3.A is the one test that does (flashing found); its WCAG 2.3.1 assessment is a note in the summary, recorded with NOT TESTED, never an outcome.
 - Answers to open questions are recorded, never turned into outcomes outside the spec.
 - The shared guards that move a PASS or DOES NOT APPLY to NEEDS REVIEW are defined in `rules/_template.md`; a spec lists the ones it uses in its front matter (`guards:`).

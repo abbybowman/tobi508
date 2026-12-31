@@ -7,13 +7,19 @@
 (function () {
   "use strict";
 
-  var FORMAT = "pre-scrt/1";
+  // Semver, 0.x until agreed with the DHS Trusted Tester lead (src/tobi508/scrt.py).
+  // "pre-scrt/1" is 0.1's tag from before semver; 0.1 files are converted (fromOld).
+  var FORMAT = "pre-scrt/0.2";
+  var OLD_TAGS = ["pre-scrt/1", "pre-scrt/0.1"];
   var RESULTS = ["Pass", "Fail", "Does Not Apply", "Not Tested"];
   var IMG_RE = /^data:image\/(png|jpeg|gif);base64,[A-Za-z0-9+/=\s]+$/;
-  var NEEDS_TEXT = "Needs review: a person must decide";
-  var NONE_TEXT = "No result recorded";
-  var NOT_BY_TOBI = "Not tested by TOBI";
-  var NOT_PERFORMED = "This test could not be performed";
+  // A blank row: someone started it (it has a TestedBy) or no one did. Never
+  // "not tested": "Not Tested" is one of SCRT's results.
+  var NOT_FINISHED = "Not finished: a person needs to complete it";
+  var NOT_STARTED = "Not started";
+  // As scrt.py's TOBI_DESC and OLD_DESC.
+  var OLD_DESC = "Runs Trusted Tester checks in Chrome and applies fixed rules. " +
+    "This file is in an older format that does not record whether a language model answered any of its open questions";
   var state = { primary: null, compare: null };
 
   // ---- small helpers -------------------------------------------------------
@@ -77,8 +83,8 @@
       return fromScrt(rec);
     }
     if (isObj(data)) {
-      if (data.format !== FORMAT) {
-        throw new Error("This JSON is not a pre-SCRT file: it has no format \"pre-scrt/1\" field, and it is not an SCRT file (SCRT files are a list).");
+      if (data.format !== FORMAT && OLD_TAGS.indexOf(data.format) < 0) {
+        throw new Error("This JSON is not a pre-SCRT file: it has no format \"" + FORMAT + "\" field, and it is not an SCRT file (SCRT files are a list).");
       }
       if ("certified" in data && data.certified !== false) {
         throw new Error("This is not a valid pre-SCRT file: its \"certified\" field must be false.");
@@ -86,7 +92,9 @@
       if (!Array.isArray(data.Criteria)) {
         throw new Error("This is not a valid pre-SCRT file: it has no Criteria rows.");
       }
-      return fromPre(data);
+      var doc = fromPre(data.format === FORMAT ? data : fromOld(data));
+      doc.format = data.format === FORMAT ? FORMAT : data.format + ", shown converted to " + FORMAT;
+      return doc;
     }
     throw new Error("This JSON is neither an SCRT file nor a pre-SCRT file.");
   }
@@ -108,10 +116,11 @@
       remediation: clean(c.RemediationDetails),
       remDate: clean(c.RemediationDate),
       needsReview: false,
-      performed: true,
       parent: null,
-      source: null,
-      review: null
+      testedBy: "",
+      testedDate: "",
+      assistedBy: [],
+      run: ""
     };
   }
 
@@ -121,13 +130,18 @@
       var r = baseRow(c, i);
       if (Object.prototype.hasOwnProperty.call(first, r.id)) r.parent = first[r.id];
       else first[r.id] = i;
+      // SCRT names one tester. A blank row they left something on is not finished.
+      if (r.result || r.comment || r.img) r.testedBy = "tester";
       return r;
     });
+    var t = isObj(rec.Tester) ? rec.Tester : {};
     var s = isObj(rec.System) ? rec.System : {};
     return {
       kind: "scrt",
       product: isObj(rec.Product) ? rec.Product : {},
-      tester: isObj(rec.Tester) ? rec.Tester : {},
+      tester: t,
+      people: { tester: { type: "Person", name: [clean(t.T_fstnm), clean(t.T_lstnm)].join(" ").trim(),
+        version: "", id: clean(t.T_ID), desc: "" } },
       system: [
         ["Browser", clean(s.S_selectedBrowser)],
         ["Browser version", clean(s.S_selectedBrowserVersions)],
@@ -139,13 +153,61 @@
     };
   }
 
+  // A pre-scrt/0.1 file in 0.2's shape, as TOBI converts it (src/tobi508/scrt.py,
+  // _from_0_1): only TOBI wrote 0.1. It tested every row whose spec was run (the
+  // row has spec rows), even where 0.1 said "not performed".
+  function fromOld(data) {
+    var rows = data.Criteria.map(function (c, i) {
+      var s = isObj(c) && isObj(c.source) ? c.source : {};
+      if (s.by !== "tool" || (s.decided_by && s.decided_by !== "rule") || c.review) {
+        throw new Error("This is not a valid " + data.format + " file: Criteria row " + (i + 1) + " is not one TOBI's rules decided.");
+      }
+      var ran = s.performed !== false || (Array.isArray(s.rows) && s.rows.length > 0);
+      return Object.assign({}, c, ran ? { TestedBy: "tobi", run: s.run_id } : {});
+    });
+    var version = null;
+    (Array.isArray(data.runs) ? data.runs : []).forEach(function (r) {
+      if (version === null && isObj(r) && isObj(r.versions)) version = r.versions.tobi508;
+    });
+    return Object.assign({}, data, { Criteria: rows,
+      Contributors: [{ C_Key: "tobi", C_Type: "Tool", C_Name: "TOBI", C_Version: version, C_Desc: OLD_DESC }] });
+  }
+
+  function invalid(why) { return new Error("This is not a valid pre-SCRT file: " + why); }
+
+  // Contributors by C_Key, refused where scrt.py refuses them.
+  function contributors(list) {
+    var people = Object.create(null);
+    (Array.isArray(list) ? list : []).forEach(function (c, i) {
+      var key = isObj(c) && typeof c.C_Key === "string" ? c.C_Key : "";
+      if (!/^[^\s,]+$/.test(key) || people[key] || (c.C_Type !== "Person" && c.C_Type !== "Tool")) {
+        throw invalid("contributor " + (i + 1) + " needs a C_Key of its own (no spaces or commas) and a C_Type of Person or Tool.");
+      }
+      people[key] = { type: c.C_Type, name: clean(c.C_Name), version: clean(c.C_Version), id: clean(c.C_ID), desc: clean(c.C_Desc) };
+    });
+    return people;
+  }
+
+  // A list, or text separated by commas as SCRT would hold it.
+  function keysOf(v) {
+    return (Array.isArray(v) ? v.map(clean) : clean(v).split(",")).map(function (k) { return k.trim(); }).filter(Boolean);
+  }
+
   function fromPre(data) {
+    var people = contributors(data.Contributors);
     var rows = data.Criteria.map(function (c, i) {
       var r = baseRow(c, i);
       r.needsReview = c.needs_review === true || r.result === "";
-      r.source = isObj(c.source) ? c.source : null;
-      r.performed = !(r.source && r.source.performed === false);
-      r.review = isObj(c.review) ? c.review : null;
+      r.testedBy = clean(c.TestedBy);
+      r.testedDate = clean(c.TestedDate);
+      r.assistedBy = keysOf(c.AssistedBy);
+      r.run = clean(c.run);
+      if (r.result !== "" && !r.testedBy) {
+        throw invalid("Criteria row " + (i + 1) + " has a result but no TestedBy (who tested it).");
+      }
+      [r.testedBy].concat(r.assistedBy).forEach(function (k) {
+        if (k && !people[k]) throw invalid("Criteria row " + (i + 1) + " names someone who is not in Contributors.");
+      });
       var p = c.parent;
       r.parent = (typeof p === "number" && p >= 0 && p < i && p % 1 === 0) ? p : null;
       return r;
@@ -157,6 +219,7 @@
     var os = Array.isArray(s.os) ? s.os.map(clean) : [];
     return {
       kind: "pre",
+      people: people,
       disclaimer: clean(data.disclaimer),
       origin: clean(data.origin),
       site: isObj(data.site) ? data.site : null,
@@ -170,67 +233,46 @@
 
   // ---- results -------------------------------------------------------------
 
-  // A blank pre-SCRT result is one of two things: a test TOBI did not run
-  // at all (no spec version and no spec rows: not one of its tests yet, or not
-  // selected), or a test TOBI ran, or tried to, and left for a person.
-  function inScope(row) {
-    var s = row.source;
-    return row.performed || !!(s && (clean(s.spec_version) || (Array.isArray(s.rows) && s.rows.length)));
-  }
-
-  function category(row, kind) {
-    if (row.result === "") {
-      if (kind !== "pre") return "none";
-      return inScope(row) ? "needs" : "nottested";
-    }
+  function category(row) {
+    if (row.result === "") return row.testedBy ? "notfinished" : "notstarted";
     return RESULTS.indexOf(row.result) >= 0 ? row.result : "other";
   }
 
-  var CLASS_OF = { "Pass": "res-pass", "Fail": "res-fail", "Does Not Apply": "res-dna",
-    "Not Tested": "res-nt", needs: "res-needs", none: "res-none", nottested: "res-none", other: "res-other" };
+  function leftToDo(row) { return row.result === ""; }
 
-  function resultLabel(row, kind) {
-    var cat = category(row, kind);
-    if (cat === "needs") return NEEDS_TEXT;
-    if (cat === "nottested") return NOT_BY_TOBI;
-    if (cat === "none") return NONE_TEXT;
+  var CLASS_OF = { "Pass": "res-pass", "Fail": "res-fail", "Does Not Apply": "res-dna",
+    "Not Tested": "res-nt", notfinished: "res-needs", notstarted: "res-none", other: "res-other" };
+
+  function resultLabel(row) {
+    var cat = category(row);
+    if (cat === "notfinished") return NOT_FINISHED;
+    if (cat === "notstarted") return NOT_STARTED;
     if (cat === "other") return "Other: " + row.result;
     return cat;
   }
 
-  // Why a blank row is blank, in a few words (the comment has the full reason).
-  function whyNode(row, cat) {
-    if (cat === "needs") {
-      return el("span", { class: "why" }, row.performed ?
-        "TOBI tested this and could not decide" : "TOBI could not complete this test");
-    }
-    if (cat === "nottested") {
-      var c = row.comment;
-      var why = /does not perform this test yet/.test(c) ? "Not one of TOBI's tests yet" :
-        (/not selected for this run/.test(c) ? "Not selected for this run" : "TOBI did not run this test");
-      return el("span", { class: "why quiet" }, why);
-    }
-    return null;
+  // Why TOBI did not start a test, in a few words (the comment has the reason).
+  function whyNode(row) {
+    var c = row.comment;
+    var why = /does not perform this test yet/.test(c) ? "Not one of TOBI's tests yet" :
+      (/not selected for this run/.test(c) ? "Not selected for this run" : "");
+    return why ? el("span", { class: "why quiet" }, why) : null;
   }
 
-  function resultNode(row, kind, isChild) {
-    var cat = category(row, kind);
-    var wrap = el("div", null, el("span", { class: "res " + CLASS_OF[cat] }, resultLabel(row, kind)));
-    if (kind === "pre") {
-      add(wrap, whyNode(row, cat));
+  function resultNode(row, doc, isChild) {
+    var cat = category(row);
+    var wrap = el("div", null, el("span", { class: "res " + CLASS_OF[cat] }, resultLabel(row)));
+    if (doc.kind === "pre") {
+      if (cat === "notstarted") add(wrap, whyNode(row));
       if (row.needsReview && row.result !== "") {
         add(wrap, el("span", { class: "flag" }, "Also marked as needing review by a person"));
       }
-      if (row.review && row.review.checked === true) add(wrap, el("span", { class: "flag" }, "Checked by a person"));
       if (!isChild) {
-        add(wrap, el("details", { class: "audit" }, el("summary", null, "Audit details"),
-          sourceNode(row), el("div", { class: "small" }, el("b", null, "Person's review: "), reviewNode(row))));
+        add(wrap, el("details", { class: "audit" }, el("summary", null, "Who tested this"), testedNode(row, doc)));
       }
     }
     return wrap;
   }
-
-  function needsPerson(row, kind) { return category(row, kind) === "needs"; }
 
   // ---- rendering -----------------------------------------------------------
 
@@ -289,28 +331,41 @@
     return el("div", { class: "kv" }, el("b", null, label + ": "), value instanceof Node ? value : txt(value));
   }
 
-  function sourceNode(row) {
-    var s = row.source;
-    if (!s) return el("span", { class: "empty" }, "Not recorded");
-    var by = clean(s.by);
-    var out = el("div", { class: "small" },
-      kv("By", by === "tool" ? "the tool" : (by === "person" ? "a person" : by || "(blank)")));
-    if (clean(s.outcome)) add(out, kv("Tool's outcome", clean(s.outcome)));
-    add(out, kv("Performed", s.performed === false ? el("strong", null, "No. " + NOT_PERFORMED) : "Yes"));
-    if (clean(s.spec_version)) add(out, kv("Spec version", clean(s.spec_version)));
-    if (Array.isArray(s.rows) && s.rows.length) add(out, kv("Spec rows", s.rows.map(clean).join(", ")));
-    if (clean(s.decided_by)) add(out, kv("Decided by", clean(s.decided_by)));
-    if (clean(s.run_id)) add(out, kv("Run", clean(s.run_id)));
+  // Says a Trusted Tester number was given, never the number. Blank is "not
+  // stated", never "not certified".
+  function idText(id) { return clean(id) ? "Given in the file (not shown)" : "Not stated"; }
+
+  function nameOf(p, key) { return (p.name || key) + (p.version ? " " + p.version : ""); }
+
+  function testedNode(row, doc) {
+    if (!row.testedBy) return el("div", { class: "small" }, NOT_STARTED);
+    // The parts are the whole test's: a failing place is not linked to its questions.
+    var names = row.assistedBy.map(function (k) { return nameOf(doc.people[k], k); });
+    var who = doc.people[row.testedBy];
+    var out = el("div", { class: "small" }, kv("Tested by", nameOf(who, row.testedBy)));
+    if (who.type === "Person") add(out, kv("Trusted Tester number", idText(who.id)));
+    if (names.length) add(out, kv("Assisted by", names.join(", ") + " (on some part of this test)"));
+    if (row.testedDate) add(out, kv("Last worked on", row.testedDate));
+    if (row.run) add(out, kv("Run", row.run));
     return out;
   }
 
-  function reviewNode(row) {
-    var r = row.review;
-    if (!r) return el("span", { class: "empty" }, "none recorded");
-    return el("div", { class: "small" },
-      kv("Checked", r.checked === true ? "Yes" : "No"),
-      kv("By", clean(r.by) || "(blank)"),
-      kv("At", clean(r.at) || "(blank)"));
+  function peopleNode(people) {
+    var keys = Object.keys(people);
+    if (!keys.length) return el("p", { class: "empty" }, "No one is listed.");
+    return el("ul", { id: "contributors" }, keys.map(function (k) {
+      var p = people[k];
+      return el("li", null, el("strong", null, nameOf(p, k)), " (" + p.type.toLowerCase() + ")",
+        p.type === "Person" ? ". Trusted Tester number: " + idText(p.id) : null, p.desc ? ". " + p.desc : null, ".");
+    }));
+  }
+
+  // Every row with a result is a named Trusted Tester's.
+  function allByTrustedTester(doc) {
+    return doc.rows.every(function (r) {
+      var p = doc.people[r.testedBy];
+      return r.result === "" || (p && p.type === "Person" && p.id);
+    });
   }
 
   function compareMap(doc) {
@@ -335,7 +390,7 @@
     var cmp = state.compare && state.compare.doc;
     var p = doc.product, t = doc.tester;
 
-    add(out, el("h2", null, "Report: " + (pre ? "pre-SCRT file (agent-assisted)" : "SCRT file (a person's record)")));
+    add(out, el("h2", null, "Report: " + (pre ? "pre-SCRT file (a working record)" : "SCRT file (a person's record)")));
     add(out, el("p", { class: "intro" }, "Loaded from ", el("strong", null, state.primary.name),
       ". Page or product location: ", orEmpty(clean(p.P_Location))));
 
@@ -345,7 +400,7 @@
       ["Notes", p.P_Notes]])));
     add(out, block("Testing Information", "Show Testing Information section", fields([
       ["Company name", t.T_companyname], ["Tester's first name", t.T_fstnm], ["Tester's last name", t.T_lstnm],
-      ["Trusted Tester ID", t.T_ID], ["Tester's email", t.T_cntc], ["Role", t.T_Role],
+      ["Trusted Tester number", idText(t.T_ID)], ["Tester's email", t.T_cntc], ["Role", t.T_Role],
       ["Testing scope", t.T_scope], ["Testing method", t.T_eval], ["Testing method version", t.T_evalMthd_Vrsn],
       ["Date", t.T_Date]])));
     add(out, block("Test Environment", "Show Test Environment section", fields(doc.system)));
@@ -363,13 +418,14 @@
       });
       var site = doc.site;
       add(out, block("Record details (pre-SCRT)", "Show record details", el("div", null, fields([
-        ["Format", FORMAT],
+        ["Format", doc.format],
         ["Origin (the format it was read from)", doc.origin],
         ["Disclaimer", doc.disclaimer],
         ["Site name", site ? site.name : ""],
         ["Site pages", site && Array.isArray(site.pages) && site.pages.length ?
           el("ul", null, site.pages.map(function (x) { return el("li", null, clean(x)); })) : ""]
-      ]), el("h3", null, "Runs"), runs), true));
+      ]), el("h3", null, "Who worked on this file"), peopleNode(doc.people),
+        el("h3", null, "Runs"), runs), true));
     }
 
     renderResults(out, doc, cmp);
@@ -383,12 +439,11 @@
     var counts = {}, children = 0;
     doc.rows.forEach(function (r) {
       if (r.parent !== null) { children++; return; }
-      var c = category(r, doc.kind);
+      var c = category(r);
       counts[c] = (counts[c] || 0) + 1;
     });
     var items = [["Pass", "Pass"], ["Fail", "Fail"], ["Does Not Apply", "Does Not Apply"], ["Not Tested", "Not Tested"]];
-    if (pre) items.push(["needs", "Needs review (TOBI ran or tried the test)"], ["nottested", NOT_BY_TOBI]);
-    else items.push(["none", NONE_TEXT]);
+    items.push(["notfinished", NOT_FINISHED], ["notstarted", NOT_STARTED]);
     if (counts.other) items.push(["other", "Other values"]);
     var ul = el("ul", { class: "summary", "aria-label": "Counts of tests by result" });
     items.forEach(function (it) {
@@ -413,16 +468,16 @@
     var sel = el("select", { id: "filter-result" });
     [["all", "All results"], ["Pass", "Pass"], ["Fail", "Fail"], ["Does Not Apply", "Does Not Apply"],
       ["Not Tested", "Not Tested"]]
-      .concat(pre ? [["needs", "Needs review"], ["nottested", NOT_BY_TOBI]] : [["none", NONE_TEXT]])
+      .concat([["notfinished", "Not finished"], ["notstarted", NOT_STARTED]])
       .forEach(function (o) { add(sel, el("option", { value: o[0] }, o[1])); });
-    var chkPerson = pre ? el("input", { type: "checkbox", id: "filter-person" }) : null;
+    var chkPerson = el("input", { type: "checkbox", id: "filter-person" });
     var chkDiff = cmp ? el("input", { type: "checkbox", id: "filter-differs" }) : null;
     var chkCompact = cmp ? el("input", { type: "checkbox", id: "view-compact", checked: true }) : null;
     var chkRem = el("input", { type: "checkbox", id: "view-remediation" });
     function opt(chk, text) { return chk ? el("span", null, chk, " ", el("label", { for: chk.id }, text)) : null; }
     add(out, el("div", { class: "filters" },
       el("span", null, el("label", { for: "filter-result" }, "Filter results by: "), sel),
-      opt(chkPerson, "Only needs review"),
+      opt(chkPerson, "Only tests left to do (not finished or not started)"),
       opt(chkDiff, "Only tests whose results differ")));
     add(out, el("div", { class: "filters" },
       opt(chkCompact, "Compare view: fewer columns, to fit the screen (untick for every column of the report file)"),
@@ -432,7 +487,7 @@
 
     // Table. Each cell carries its column's class so a view can hide columns.
     var cols = [["id", "Test ID"], ["row", "Row"], ["name", "Test name"], ["cond", "Test condition"],
-      ["result", pre ? "Test result (TOBI)" : "Test result"], ["comment", "Comments"], ["shot", "Screenshot"]];
+      ["result", "Test result"], ["comment", "Comments"], ["shot", "Screenshot"]];
     if (cmp) cols.push(["cres", "Compare file: result"], ["ccom", "Compare file: comments"], ["diff", "Same or differs"]);
     cols.push(["loc", "Location/screen"], ["global", "Global issue"],
       ["rem", "Remediation details"], ["rem", "Remediation screenshot"], ["rem", "Remediation date"]);
@@ -456,7 +511,7 @@
       add(tr, el("td", { class: "c-row small" }, (isChild ? "↳ " : "") + label));
       add(tr, el("td", { class: "c-name" }, orEmpty(r.name), r.crt ? el("div", { class: "small" }, "Criteria: " + r.crt) : null));
       add(tr, el("td", { class: "c-cond pre" }, orEmpty(r.condition)));
-      add(tr, el("td", { class: "c-result" }, resultNode(r, doc.kind, isChild)));
+      add(tr, el("td", { class: "c-result" }, resultNode(r, doc, isChild)));
       add(tr, el("td", { class: "c-comment pre" }, longText(r.comment),
         r.location ? el("div", { class: "where" }, el("b", null, "Where: "), r.location) : null));
       add(tr, el("td", { class: "c-shot" }, imageNode(r.img, "Screenshot for test " + r.id + ", " + label.toLowerCase())));
@@ -470,7 +525,7 @@
             add(tr, el("td", { class: "cmpcell c-cres", colspan: 3 }, el("span", { class: "empty" }, "Not in the compare file")));
           } else {
             differs = resultKey(m.row) !== resultKey(r);
-            add(tr, el("td", { class: "cmpcell c-cres" }, resultNode(m.row, cmp.kind, false)));
+            add(tr, el("td", { class: "cmpcell c-cres" }, resultNode(m.row, cmp, false)));
             add(tr, el("td", { class: "cmpcell c-ccom pre" }, longText(m.row.comment),
               m.row.location ? el("div", { class: "where show" }, el("b", null, "Where: "), m.row.location) : null,
               m.row.img ? el("div", null, imageNode(m.row.img, "Compare file's screenshot for test " + r.id)) : null,
@@ -507,18 +562,18 @@
       if (only.length) {
         add(out, el("h3", null, "Tests only in the compare file"));
         add(out, el("ul", { class: "plain" }, only.map(function (k) {
-          return el("li", null, k + ": ", el("span", { class: "res " + CLASS_OF[category(cmap[k].row, cmp.kind)] }, resultLabel(cmap[k].row, cmp.kind)));
+          return el("li", null, k + ": ", el("span", { class: "res " + CLASS_OF[category(cmap[k].row)] }, resultLabel(cmap[k].row)));
         })));
       }
     }
 
     function apply() {
-      var f = sel.value, onlyPerson = chkPerson && chkPerson.checked, onlyDiff = chkDiff && chkDiff.checked;
+      var f = sel.value, onlyPerson = chkPerson.checked, onlyDiff = chkDiff && chkDiff.checked;
       var n = 0;
       groups.forEach(function (g) {
         var r = g.row, ok = true;
-        if (f !== "all") ok = category(r, doc.kind) === f;
-        if (onlyPerson && !needsPerson(r, doc.kind)) ok = false;
+        if (f !== "all") ok = category(r) === f;
+        if (onlyPerson && !leftToDo(r)) ok = false;
         if (onlyDiff && !g.differs) ok = false;
         g.trs.forEach(function (tr) { tr.hidden = !ok; if (ok) n++; });
       });
@@ -532,7 +587,7 @@
     chkRem.addEventListener("change", view);
     view();
     sel.addEventListener("change", apply);
-    if (chkPerson) chkPerson.addEventListener("change", apply);
+    chkPerson.addEventListener("change", apply);
     if (chkDiff) chkDiff.addEventListener("change", apply);
     apply();
   }
@@ -553,7 +608,8 @@
       var d = f[1].doc;
       if (d.kind === "pre") {
         add(b, el("p", null, el("span", { class: "kind" }, f[0] + " (" + f[1].name + "): pre-SCRT file. "),
-          "This is an agent-assisted record made by a tool, not a Trusted Tester's record. ",
+          "This is a working record, not a formal Trusted Tester report. ",
+          allByTrustedTester(d) ? null : "It includes results that no certified Trusted Tester is named for. ",
           d.disclaimer ? ["The file's disclaimer: ", el("q", null, d.disclaimer)] : "The file has no disclaimer text."));
       } else {
         add(b, el("p", null, el("span", { class: "kind" }, f[0] + " (" + f[1].name + "): SCRT file. "),
@@ -588,7 +644,7 @@
       state[slot] = { name: file.name, doc: doc };
       showError("");
       document.getElementById("clear-compare").hidden = !state.compare;
-      var kind = doc.kind === "pre" ? "a pre-SCRT file (agent-assisted record)" : "an SCRT file (a person's record)";
+      var kind = doc.kind === "pre" ? "a pre-SCRT file (a working record)" : "an SCRT file (a person's record)";
       showStatus((slot === "primary" ? "Report file" : "Compare file") + " loaded: \"" + file.name + "\" is " + kind +
         " with " + doc.rows.length + " rows." + (slot === "compare" && !state.primary ? " Choose a report file to see it." : ""));
       renderReport();

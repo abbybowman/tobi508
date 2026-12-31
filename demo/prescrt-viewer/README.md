@@ -16,17 +16,21 @@ it holds no data.
 ## What it shows
 
 - A banner that stays at the top: for a pre-SCRT file, the file's own
-  disclaimer and that it is an agent-assisted record, not a Trusted Tester's;
+  disclaimer and that it is a working record, not a formal Trusted Tester
+  report, with a note when any result names no certified Trusted Tester;
   for an SCRT file, that it is a person's SCRT record as loaded.
 - Product, Testing Information and Test Environment, as SCRT's view page
   does (pre-SCRT's `System` is `{os, browsers}`; SCRT's is its `S_*` fields).
-- For pre-SCRT: record details (`origin`, `site`, `runs` with versions).
-- The Criteria table with child issue rows under their parent. A blank
-  pre-SCRT result reads "Needs review: a person must decide"; a test the tool
-  did not perform says "This test could not be performed". Each row shows
-  its `source` and `review`.
+- For pre-SCRT: record details (`origin`, `site`, who worked on the file from
+  `Contributors`, `runs` with versions).
+- The Criteria table with child issue rows under their parent. A blank result
+  reads "Not finished" when someone started the test (the row has a
+  `TestedBy`) and "Not started" when no one did. Each pre-SCRT row shows who
+  tested it and what assisted. A Trusted Tester number is said to be given,
+  never shown. `pre-scrt/0.1` files (and `pre-scrt/1`) are shown converted, as
+  TOBI reads them.
 - Counts per result (counting only, no score), a result filter and "only
-  rows needing a person".
+  tests left to do".
 - "Compare with": a second file's result and comment beside each test,
   matched by test ID, with rows whose results differ marked "Differs".
 

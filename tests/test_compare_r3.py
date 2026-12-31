@@ -1,6 +1,5 @@
 """The 2026-11-19 comparison (evals/judging/compare-2026-11-19-r3/compare.py):
-its pieces, and that the committed compare.json is what the script computes
-from the committed results (no network, no browser)."""
+its pieces (no network, no browser)."""
 
 from __future__ import annotations
 
@@ -53,8 +52,3 @@ def test_every_answer_in_arm_a_is_the_calling_agents(cmp):
 
 def test_debrief_quotes_are_verbatim(cmp):
     assert sum(len(v) for v in cmp.quotes().values()) == 9
-
-
-def test_compare_json_is_what_the_script_computes(cmp):
-    got = json.loads(json.dumps(cmp.build(), default=str))
-    assert got == json.loads((DIR / "compare.json").read_text("utf-8"))

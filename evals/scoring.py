@@ -29,8 +29,11 @@ class Verdict(str, Enum):
     FALSE_FAIL = "false_fail"  # tool Fail, key Pass
     FAIL_NOT_APPLICABLE = "fail_vs_dna"  # tool Fail, key Does Not Apply
     OTHER = "other_mismatch"  # e.g. Pass vs Does Not Apply, Not Tested
+    # Since pre-scrt/0.2 (#181) a test the tool ran but could not finish is
+    # NEEDS_REVIEW, where 0.1 files called many of them not performed: rescore
+    # both sides before comparing these two counts with an older score.
     NEEDS_REVIEW = "needs_review"  # tool blank: left to a person
-    NOT_PERFORMED = "not_performed"  # the tool did not perform the test
+    NOT_PERFORMED = "not_performed"  # the tool did not start the test
     NOT_SCORED = "not_scored"  # key blank: no answer to score against
     NO_ANSWER = "no_answer"  # an agent's RESULT line lacks it, or is malformed
 
@@ -175,7 +178,7 @@ def score(c: Comparison, adjudicated: dict[str, ScrtResult] | None = None) -> Sc
     adjudicated = adjudicated or {}
 
     def one(t):
-        v = verdict(t.first.result, t.second.result, t.second.performed)
+        v = verdict(t.first.result, t.second.result, t.second.started)
         return with_adjudication(v, t.second.result, adjudicated.get(t.test_id))
 
     tests = [ScoredTest(test=t, verdict=one(t)) for t in c.tests]
