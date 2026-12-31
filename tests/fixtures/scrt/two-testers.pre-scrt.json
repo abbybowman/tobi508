@@ -1,0 +1,53 @@
+{
+ "format": "pre-scrt/0.2",
+ "Product": {
+  "P_Name": "Example form",
+  "P_Location": "https://example.gov/form"
+ },
+ "Contributors": [
+  {
+   "C_Key": "sam",
+   "C_Type": "Person",
+   "C_Name": "Sam Example",
+   "C_ID": "TT-0001"
+  },
+  {
+   "C_Key": "lee",
+   "C_Type": "Person",
+   "C_Name": "Lee Example",
+   "C_ID": null
+  }
+ ],
+ "Criteria": [
+  {
+   "TestID": "4.A",
+   "TestResult": "Pass",
+   "TestedBy": "sam",
+   "TestedDate": "2026-12-01T15:00:00Z",
+   "AssistedBy": []
+  },
+  {
+   "TestID": "4.C",
+   "TestResult": null,
+   "TestedBy": "sam",
+   "TestedDate": "2026-12-01T15:10:00Z",
+   "AssistedBy": [],
+   "TesterComment": "The menu did not open for me. Please try another browser."
+  },
+  {
+   "TestID": "5.A",
+   "TestResult": "Fail",
+   "TestedBy": "lee",
+   "TestedDate": "2026-12-02T09:00:00Z",
+   "AssistedBy": [],
+   "TesterComment": "The date field has no visible label."
+  },
+  {
+   "TestID": "9.A",
+   "TestResult": null,
+   "TestedBy": null,
+   "TestedDate": null,
+   "AssistedBy": []
+  }
+ ]
+}

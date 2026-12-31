@@ -59,9 +59,9 @@ class TestLine(BaseModel):
 
 
 RESULT_DESC = (
-    "Its result: Pass, Fail, DNA or Not Tested; 'needs review' (left blank "
-    "for a person to decide: not a pass or a fail); 'not performed' (no "
-    "person or tool decided it); 'blank' (no result)."
+    "Its result: Pass, Fail, DNA or Not Tested; 'not finished' (someone "
+    "started it and left it blank for a person: not a pass or a fail); 'not "
+    "started' (no person or tool tested it); 'not in the file'."
 )
 
 
@@ -191,11 +191,9 @@ def load(arg: str, name: str) -> str:
 def _result(side: Side) -> str:
     if side.result is not None:
         return side.result.value
-    if side.rows and not side.performed:
-        return "not performed"
-    if side.needs_review:
-        return "needs review"
-    return "blank"
+    if not side.rows:
+        return "not in the file"
+    return "not finished" if side.started else "not started"
 
 
 def _next_step(out: ReadResult) -> str:
@@ -213,8 +211,8 @@ def _next_step(out: ReadResult) -> str:
         "your reply, test by test, with both results and comments: say where "
         f"the files differ, not which is right ({tool[out.comparison.content_format]} "
         f"file is content, {tool[out.comparison.compare_to_format]} file is "
-        "compare_to). A 'needs review' is not a disagreement on the result: "
-        "a person still decides it. tobi_explain with a run_id gives the "
+        "compare_to). A 'not finished' or 'not started' is not a disagreement on "
+        "the result: a person still decides it. tobi_explain with a run_id gives the "
         "tool's full reasons. Do not write your own comparison file or "
         "script unless the user asks. " + view
     )

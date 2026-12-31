@@ -29,8 +29,7 @@ TEST_NOT_PERFORMED_NOTE = "This test could not be performed"
 # questions, but could not decide (Abby, 2026-11-23: "we did partially check
 # it and we didn't rule but we have valuable info to share"). TT p. 5 still
 # asks for TEST_NOT_PERFORMED_NOTE on any test not completed, so the note
-# stays and Finding.partly_checked says what was done; only a finding with
-# neither places nor questions makes a pre-SCRT row "not performed".
+# stays and Finding.partly_checked says what was done.
 PARTLY_CHECKED = "Partly checked"
 
 
@@ -325,8 +324,12 @@ class Finding(BaseModel):
         default=None,
         description="A NEEDS_REVIEW test the tool checked in part (it found "
         'places or asked questions): "Partly checked: N place(s) still need a '
-        'person", set by pipeline._evaluate. Its pre-SCRT row is performed; '
-        "TT's note above stays.",
+        "person\", set by pipeline._evaluate. TT's note above stays.",
+    )
+    other_answers: list[str] = Field(
+        default_factory=list,
+        description="Question IDs of another test's answers this test's rules "
+        "read (5.B reads 5.A's), so the pre-SCRT row names who gave them.",
     )
     decided_by: DecidedBy | None = None
     rows: list[str] = Field(
