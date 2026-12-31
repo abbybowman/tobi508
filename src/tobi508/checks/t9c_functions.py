@@ -165,6 +165,9 @@ async def click(new_page: Any, quiet_ms: int, c: Comp) -> dict[str, Any]:
         if went:
             r["went"] = list(went[0])
             return r
+        if "navigation" in e.kinds and e.url:
+            r["went"] = ["GET", e.url]  # the address changed without a load
+            return r
         r["did"] = await page.evaluate("window.__did")
         r["shows"] = [x for x in await page.evaluate(TEXT_JS, "") if x not in before][
             :40
