@@ -106,6 +106,37 @@ CASES = {
         {("Copy link", "Get address")},
         set(),
     ),
+    # type="reset" says it: no click needed.
+    "reset-renamed": (
+        "u22-reset",
+        "u23-reset-renamed",
+        [],
+        {("Clear search text", "Start over")},
+        set(),
+    ),
+    # Clearing an empty field changes nothing: the click needs text in it.
+    "reset-and-scripted-clear": (
+        "u22-reset",
+        "u24-scripted-clear",
+        ["clear q"],
+        set(),
+        set(),
+    ),
+    # The menu's words also stand in the first page's own content.
+    "menu-words-on-page": (
+        "u25-menu-words-on-page",
+        "u26-menu",
+        ["show: Bridges | Ferries"],
+        set(),
+        set(),
+    ),
+    "off-screen-until-scrolled": (
+        "u27-off-screen",
+        "u28-off-screen-other-page",
+        ["show: Send by email"],
+        set(),
+        set(),
+    ),
     # Nothing shows what these do: a person decides, whatever the names.
     "no-effect-other-name": (
         "u17-no-effect",

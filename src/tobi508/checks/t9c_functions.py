@@ -7,7 +7,7 @@ click; what is still unclear goes to a person. Names are compared last."""
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urljoin
@@ -82,6 +82,8 @@ def form_or_field(c: Comp) -> str:
     a = c.act
     if a.get("submits"):
         return f"submit {a['form']} with {','.join(sorted(a['fields']))}"
+    if a.get("type") == "reset" and a.get("form"):
+        return "clear " + ",".join(sorted(a["fields"]))
     if c.role in FIELD_ROLES and (a.get("field") or c.id):
         return f"fill {a.get('field') or '#' + c.id} in {a.get('form') or 'no form'}"
     return ""
@@ -134,8 +136,22 @@ def needs_click(c: Comp, page: AndiPage) -> bool:
     )
 
 
-async def click(new_page: Any, quiet_ms: int, c: Comp) -> dict[str, Any]:
-    """One component clicked once on a fresh load of the recording."""
+FIELDS_JS = """(put) => { const o = {};
+  for (const e of document.querySelectorAll('input, textarea')) {
+    if (!['text', 'search', 'email', 'tel', 'url', 'textarea'].includes(e.type) || e.readOnly || e.disabled || !e.checkVisibility()) continue;
+    if (put) { e.value = put; e.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (e.name || e.id) o[e.name || '#' + e.id] = e.value; }
+  return o; }"""  # noqa: E501
+SAMPLE = "sample"
+
+
+async def click(
+    new_page: Any, quiet_ms: int, c: Comp, fill: bool = False
+) -> dict[str, Any]:
+    """One component clicked once on a fresh load of the recording; `fill` puts
+    text in the page's fields first (clearing an empty one shows nothing)."""
+    from playwright.async_api import TimeoutError
+
     from tobi508.observe import observe
     from tobi508.traverse import open_session
 
@@ -147,9 +163,12 @@ async def click(new_page: Any, quiet_ms: int, c: Comp) -> dict[str, Any]:
         at = page.locator(c.css).first
         await page.evaluate(HOOK_JS)
         await at.scroll_into_view_if_needed(timeout=2000)
-        before = set(await page.evaluate(TEXT_JS, ""))
+        if fill:
+            await page.evaluate(FIELDS_JS, SAMPLE)
+        before = Counter(await page.evaluate(TEXT_JS, ""))
         await page.wait_for_timeout(300)
-        before |= set(await page.evaluate(TEXT_JS, ""))  # moves by itself
+        before |= Counter(await page.evaluate(TEXT_JS, ""))  # moves by itself
+        full = await page.evaluate(FIELDS_JS, "")
 
         def on_request(q: Any) -> None:
             if q.is_navigation_request() and q.frame == page.main_frame:
@@ -158,7 +177,12 @@ async def click(new_page: Any, quiet_ms: int, c: Comp) -> dict[str, Any]:
         page.on("request", on_request)
 
         async def act() -> None:
-            await at.click(timeout=2500)
+            try:
+                await at.click(timeout=2500)
+            except TimeoutError:
+                # Off the screen until the page is scrolled: by keyboard.
+                await at.focus(timeout=1000)
+                await page.keyboard.press("Enter")
 
         e = await observe(s, quiet_ms, act, None, submits=True, popups=True, noise_ms=0)
         r["kinds"] = e.kinds
@@ -169,9 +193,12 @@ async def click(new_page: Any, quiet_ms: int, c: Comp) -> dict[str, Any]:
             r["went"] = ["GET", e.url]  # the address changed without a load
             return r
         r["did"] = await page.evaluate("window.__did")
-        r["shows"] = [x for x in await page.evaluate(TEXT_JS, "") if x not in before][
-            :40
-        ]
+        now = await page.evaluate(FIELDS_JS, "")
+        r["cleared"] = sorted(k for k, v in full.items() if v and now.get(k) == "")
+        # By count: a menu's words may also stand elsewhere on the page.
+        texts = await page.evaluate(TEXT_JS, "")
+        new = Counter(texts) - before
+        r["shows"] = [x for x in dict.fromkeys(texts) if new[x]][:40]
         target = c.act.get("controls") or ""
         if not r["shows"] and re.fullmatch(r"#?[\w-]+", target):
             # Already open: what it controls is what it shows.
@@ -197,6 +224,11 @@ async def click_page(
             if n >= CLICK_MAX
             else await click(new_page, quiet_ms, cs[0])
         )
+        cs[0].act["result"] = got
+        if n < CLICK_MAX and not result(cs[0], page)[0]:
+            again = await click(new_page, quiet_ms, cs[0], fill=True)
+            if again.get("cleared"):
+                got = again
         for c in cs:
             c.act["result"] = got
 
@@ -236,13 +268,15 @@ def result(c: Comp, page: AndiPage) -> tuple[str, list[str]]:
         if kind == "share":
             return "share", []
         return "go to " + norm_href(urljoin(page.url, what.split(" ")[0])), []
+    if r.get("cleared"):
+        return "clear " + ",".join(r["cleared"]), []
     if "download" in (r.get("kinds") or []):
         return "download a file", []
     if r.get("shows"):
         name = _norm(c.andi_name)
         seen = [x for x in r["shows"] if _norm(x) != name]
         if seen:
-            return "show: " + " | ".join(seen), seen
+            return "show: " + " | ".join(sorted(seen)), seen
     return "", []
 
 
@@ -387,10 +421,14 @@ def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
     if not related:
         return out
 
-    # 4. What a click did.
+    # 4. What a click did; what the code said (2 and 3) still counts, so that a
+    # reset button matches a script that clears the same field.
     def by_click(page):
         def f(c):
-            return (area(c), result(c, page)[0]) if result(c, page)[0] else None
+            fn = result(c, page)[0] or form_or_field(c)
+            if not fn and area(c) != "content":
+                return by_address(page)(c)
+            return (area(c), fn) if fn else None
 
         return f
 
