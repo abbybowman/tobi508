@@ -175,6 +175,13 @@ certified Trusted Tester results; a development site, one repeat.
 - **Not verified here:** repeats; 9.A-9.C beside the other tests in one
   full run (the cap changes no other test's read).
 
+## Judge eval 2026-12-31: 9.C 1.15.0 (#172: the same action, not the same address)
+
+9.C's J1 rubric now asks whether two components do the same action, and a title that only repeats a link's words is no longer asked about. `prepare OUT 9.C` (10 cases ask; the leak grep finds nothing), on the container's Chrome 159.0.8154.112, not the pinned 159.0.8154.6.
+- **Fresh agent (one Sonnet agent, told to open nothing outside the packets): 10 of 10**, the two new cases included (`cards-title-names-item` consistent, `same-name-email-and-page` different_function).
+- **Server judge (`answer --backend api --repeat 2`, CLI route, `claude-sonnet-5-5`): 9 and 9 of 10, no wrong PASS, none left open.** The miss both times is `content-button-same-place` ("Share this page" / "Send to a friend"): unsure, so NEEDS REVIEW where FAIL is expected. Not from this change: `main`'s rubric misses it too, 4 of 4 repeats.
+- **Not run:** the three rounds' frozen pages (the archives are not in the repository). The 74 distinct "Go to this page" pairs recorded in `judging/` were put through the new rule: all agree (C1) with no question.
+
 ## Gate 2026-11-30-142: Chrome 153 vs 159 on all three rounds (#142)
 
 Every built test, judge off, open questions to fresh Sonnet agents; on Chrome 159 all 822 answered. No cell on either browser is a PASS or DOES NOT APPLY where a key fails. Rules-only, 10 cells moved between browsers; 3 runs each sort 8 as the browser (all to NEEDS REVIEW: 2.C/2.D on three svs pages, where a CSS fade is caught by the clock check; 2.B/3.A on nasa.gov/careers) and 2 as timing. The 159 side's scores are the README status table's source (`evals/judging/gate-2026-11-30-142/`). Cost: about 6 hours of scans and 174 packet agents (about 17M Sonnet tokens).
