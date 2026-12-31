@@ -29,7 +29,7 @@ async def page(browser, server):
     p = await ctx.new_page()
     await p.goto(f"{server.base}/cause/f01-who-moved-focus.html")
     # 5.D types seconds after load; a poll has ticked (and re-armed) by then.
-    # One whose first tick falls in the action is not caught (KNOWN-LIMITS).
+    # One whose first tick falls in the action is not caught.
     await p.wait_for_timeout(300)
     yield p
     await ctx.close()

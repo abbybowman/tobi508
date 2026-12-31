@@ -65,16 +65,16 @@ Counts and the run each comes from: [evals/STATUS.md](evals/STATUS.md). A test m
 | 2.C | Auto updating | [2.2.2](https://www.w3.org/TR/WCAG20/#time-limits-pause) | [1.3.0](specs/rules/2c-auto-updating.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 2.D | Change notify auto | [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.3.1](specs/rules/2d-change-notify-auto.md) | ✅ agrees with a tester |
 | 3.A | Flashing | [2.3.1](https://www.w3.org/TR/WCAG20/#seizure-does-not-violate) | [1.5.0](specs/rules/3a-flashing.md) | ✅ agrees with a tester; see known wrong outcomes below |
-| 4.A | Keyboard access | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.24.1](specs/rules/4a-keyboard-access.md) | ✅ agrees with a tester |
+| 4.A | Keyboard access | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.24.1](specs/rules/4a-keyboard-access.md) | ✅ agrees with a tester; see known wrong outcomes below |
 | 4.B | No keystroke timing | [2.1.1](https://www.w3.org/TR/WCAG20/#keyboard-operation-keyboard-operable) | [1.4.1](specs/rules/4b-no-keystroke-timing.md) | ✅ agrees with a tester; see known wrong outcomes below |
-| 4.C | No keyboard trap | [2.1.2](https://www.w3.org/TR/WCAG20/#keyboard-operation-trapping) | [1.21.1](specs/rules/4c-no-keyboard-trap.md) | ✅ agrees with a tester |
-| 4.D | Focus visible | [2.4.7](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-focus-visible) | [1.14.1](specs/rules/4d-focus-visible.md) | ⚠️ mostly left for a person |
-| 4.E | On focus | [3.2.1](https://www.w3.org/TR/WCAG20/#consistent-behavior-receive-focus) | [1.11.1](specs/rules/4e-on-focus.md) | ✅ agrees with a tester |
-| 4.F | Focus order meaning | [2.4.3](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-focus-order) | [1.21.1](specs/rules/4f-focus-order-meaning.md) | ✅ agrees with a tester |
-| 5.A | Label provided | [3.3.2](https://www.w3.org/TR/WCAG20/#minimize-error-cues) | [1.20.0](specs/rules/5a-label-provided.md) | ✅ agrees with a tester |
-| 5.B | Label descriptive | [2.4.6](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-descriptive) | [1.17.1](specs/rules/5b-label-descriptive.md) | ⚠️ mostly left for a person |
-| 5.C | Programmatic label | [1.3.1](https://www.w3.org/TR/WCAG20/#content-structure-separation-programmatic), [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.18.1](specs/rules/5c-programmatic-label.md) | ✅ agrees with a tester |
-| 5.D | On input | [3.2.2](https://www.w3.org/TR/WCAG20/#consistent-behavior-unpredictable-change) | [1.17.0](specs/rules/5d-on-input.md) | ⚠️ mostly left for a person |
+| 4.C | No keyboard trap | [2.1.2](https://www.w3.org/TR/WCAG20/#keyboard-operation-trapping) | [1.21.1](specs/rules/4c-no-keyboard-trap.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 4.D | Focus visible | [2.4.7](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-focus-visible) | [1.14.1](specs/rules/4d-focus-visible.md) | ⚠️ mostly left for a person; see known wrong outcomes below |
+| 4.E | On focus | [3.2.1](https://www.w3.org/TR/WCAG20/#consistent-behavior-receive-focus) | [1.11.1](specs/rules/4e-on-focus.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 4.F | Focus order meaning | [2.4.3](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-focus-order) | [1.21.1](specs/rules/4f-focus-order-meaning.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 5.A | Label provided | [3.3.2](https://www.w3.org/TR/WCAG20/#minimize-error-cues) | [1.20.0](specs/rules/5a-label-provided.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 5.B | Label descriptive | [2.4.6](https://www.w3.org/TR/WCAG20/#navigation-mechanisms-descriptive) | [1.17.1](specs/rules/5b-label-descriptive.md) | ⚠️ mostly left for a person; see known wrong outcomes below |
+| 5.C | Programmatic label | [1.3.1](https://www.w3.org/TR/WCAG20/#content-structure-separation-programmatic), [4.1.2](https://www.w3.org/TR/WCAG20/#ensure-compat-rsv) | [1.18.1](specs/rules/5c-programmatic-label.md) | ✅ agrees with a tester; see known wrong outcomes below |
+| 5.D | On input | [3.2.2](https://www.w3.org/TR/WCAG20/#consistent-behavior-unpredictable-change) | [1.17.0](specs/rules/5d-on-input.md) | ⚠️ mostly left for a person; see known wrong outcomes below |
 | 5.F | Error identification | [3.3.1](https://www.w3.org/TR/WCAG20/#minimize-error-identified) | [1.18.1](specs/rules/5f-error-identification.md) | ⚠️ mostly left for a person |
 | 5.G | Error suggestion | [3.3.3](https://www.w3.org/TR/WCAG20/#minimize-error-suggestions) | [1.13.1](specs/rules/5g-error-suggestion.md) | ⚠️ mostly left for a person |
 | 5.H | Error prevention | [3.3.4](https://www.w3.org/TR/WCAG20/#minimize-error-reversible) | [1.11.1](specs/rules/5h-error-prevention.md) | ✅ agrees with a tester; see known wrong outcomes below |
@@ -87,16 +87,21 @@ Counts and the run each comes from: [evals/STATUS.md](evals/STATUS.md). A test m
 
 ## Known wrong outcomes
 
-Wrong PASS or DOES NOT APPLY results found on test pages built to probe each test's blind spots, and not yet fixed. For these tests, read a PASS or DOES NOT APPLY as "in what the tool looked at". Each links to where its fix is tracked.
+Wrong PASS or DOES NOT APPLY results found on test pages built to probe each test's blind spots, and not yet fixed. For these tests, read a PASS or DOES NOT APPLY as "in what the tool looked at". Each links to where its fix is tracked, or to its row in the known limits.
 
 <!-- known-gaps:start -->
 - **2.A, 2.B, 2.C, 3.A:** content the 6.5-second watch misses: audio or motion that starts late, a blink by `visibility` or about 2.5 times a second, motion that fills the screen, a counter started by scrolling, flashing below the first screen ([roadmap](docs/ROADMAP.md#later)).
 - **3.A:** flashing only the screen recording can see, such as a CSS background animated image, when Chrome sends the recording no frames during it ([#151](https://github.com/abbybowman/tobi508/issues/151)).
 - **4.B, 5.H:** timing instructions or a payment form not in English, or worded "press Enter twice" ([roadmap](docs/ROADMAP.md#next)).
+- **4.A:** a button whose Enter key is blocked by code on the whole page, or a mouse-only control handled there ([known limits](docs/KNOWN-LIMITS.md#4a-to-4f-keyboard-and-focus)).
+- **4.A, 4.C-4.F:** links or text that a plain button shows, with nothing in its code to say it opens something; a keyboard trap there is missed ([known limits](docs/KNOWN-LIMITS.md#every-test)).
+- **5.A-5.C:** fields inside a closed web component ([known limits](docs/KNOWN-LIMITS.md#5a-to-5h-forms)).
+- **5.D:** ticking an item removes it, the list fills up again, and focus lands on a different item ([known limits](docs/KNOWN-LIMITS.md#5a-to-5h-forms)).
+- **Any test:** a page that looks finished, then draws a form or controls many seconds later ([known limits](docs/KNOWN-LIMITS.md#every-test)).
 - **9.C:** links or icons in a page's content that do the same thing under different names (buttons and fields are compared since 9.C 1.14.0; [roadmap](docs/ROADMAP.md#later)).
 <!-- known-gaps:end -->
 
-The pages that found them are in [the code review](docs/reviews/2026-11-11-code-review.md); what each test cannot do by design is in [KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
+Most of the pages that found them are in [the code review](docs/reviews/2026-11-11-code-review.md). [KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md) has every known limit, including what TOBI leaves for a person.
 
 ## How long it takes
 

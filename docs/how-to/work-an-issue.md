@@ -48,7 +48,8 @@ you here for the parts that are the same in every issue.
    - the spec's `spec_version`: rebase on `main`, take a number `main`
      has not used, run `uv run python -m tobi508.rules lock`;
    - the README's "Known wrong outcomes" list and the line in
-     `docs/KNOWN-LIMITS.md` (remove what you fixed, add what you found);
+     `docs/KNOWN-LIMITS.md` (delete the row you fixed, add what you
+     found; its top says what a row may hold);
      the README's status table is generated (`evals/status_table.py
      --write`), and its "see known wrong outcomes below" note follows the
      list's test ids;
