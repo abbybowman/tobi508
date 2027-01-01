@@ -287,6 +287,40 @@ NOT_CLICKED = {
 }
 
 
+# For the judge eval (evals/judge_eval.py): the cases that ask, with the
+# outcome a right answer gives. J2's pages first: what the clicks showed is
+# one job under two names, or two jobs.
+EVAL = {
+    "files-menu-renamed": ("u50-files", "u51-files-renamed", "FAIL"),
+    "menus-of-different-things": ("u50-files", "u52-projects", "PASS"),
+} | {
+    case: (*CASES[case][:2], outcome)
+    for outcome, cases in {
+        "PASS": ["tt-page-4-and-5"],
+        "FAIL": [
+            "next-renamed",
+            "skip-renamed",
+            "cards-renamed",
+            "callout-renamed",
+            "copy-renamed",
+            "reset-renamed",
+            "menu-words-on-page",
+            "off-screen-until-scrolled",
+            "bar-on-scroll-renamed",
+            "icon-menu-renamed",
+            "card-buttons-renamed",
+            "next-in-other-block",
+            "share-this-page-renamed",
+            "styled-link-renamed",
+            "scripted-next-renamed",
+            "scripted-submit-renamed",
+            "scripted-share-renamed",
+        ],
+    }.items()
+    for case in cases
+}
+
+
 async def read(settings, server, here, there, tests=("9.C",)):
     """(the run's state for 9.C, its report) before any question is answered."""
     res = await run_shared(

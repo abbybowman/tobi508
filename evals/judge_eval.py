@@ -45,6 +45,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 from tests import (  # noqa: E402
+    test_9c_functions,
     test_fixtures_2a,
     test_fixtures_2b,
     test_fixtures_2x,
@@ -156,6 +157,17 @@ def cases() -> list[dict]:
                     "expected": exp,
                 }
             )
+    for name, (page, other, exp) in test_9c_functions.EVAL.items():
+        out.append(
+            {
+                "case": f"9.C-{name}",
+                "tt": "9.C",
+                "root": "fix",
+                "path": f"9x/{page}.html",
+                "pages": [f"9x/{other}.html"],
+                "expected": exp,
+            }
+        )
     for name, (exp, _rows, _ans) in test_fixtures_5h.EXPECTED.items():
         out.append(
             {
