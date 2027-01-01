@@ -16,6 +16,8 @@ READ = {
     "r-drop": ("R2", ["Small file", "Large file"]),
     "r-tip": ("R3", ["Open", "until noon"]),
     "r-slide": ("R4", ["Second slide"]),
+    "r-odd-id": ("R1", ["Odd id"]),
+    "r-bar": ("R1", ["Share to"]),
     "r-copy": ("R5", ["https://example.test/a"]),
     "r-copy-jq": ("R5", ["https://example.test/b"]),
 }
@@ -78,6 +80,14 @@ FLOW = {
         "NEEDS_REVIEW",
     ),
 }
+
+
+async def test_one_repeated_button_is_one_entry_for_the_judge(settings, server):
+    """Each card's button opens its own file; J2 sees the button once."""
+    st, report = await read(settings, server, "v11-each-file", "v12-each-file-b")
+    (q,) = report.open_questions
+    assert q.question_id.endswith("-J2") and st.clicks == 0
+    assert [len(q.input[side]) for side in ("here", "there")] == [1, 1]
 
 
 @pytest.mark.parametrize("case", sorted(FLOW))

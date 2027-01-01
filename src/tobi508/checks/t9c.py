@@ -605,14 +605,13 @@ def _j1_input(st: State9C, m: Match) -> dict[str, Any]:
 
 
 def _lists(st: State9C, a: Ask) -> tuple[list[list[Comp]], list[list[Comp]]]:
-    """J2's two numbered lists: components with one name that showed the same
-    thing are one entry."""
+    """J2's two numbered lists: components of one build and name (the
+    button on each card) are one entry, with what the first shows."""
     out = []
-    for cs, page in zip(_sides(st, a), (0, a.page), strict=True):
-        p = next(p for p in st.pages if p.n == page)
+    for cs in _sides(st, a):
         groups = defaultdict(list)
         for c in cs:
-            groups[(c.role, area(c), said(c), tuple(result(c, p)[1]))].append(c)
+            groups[(c.role, area(c), said(c), c.act.get("build"))].append(c)
         out.append(list(groups.values()))
     return out[0], out[1]
 

@@ -160,7 +160,7 @@ Asked once per other page, about components on both pages that show content, by 
 
 **Question:** "input.here and input.there list controls on two pages of the same site, without their names, and what each one shows when it is used. Which control in here does the same action, on the same kind of thing, as a control in there?"
 
-**Input:** two numbered lists: role, area and what it shows (at most 300 characters each), with the control's own name taken out of that text.
+**Input:** two numbered lists: role, area and what it shows (at most 300 characters each), with the control's own name taken out of that text. Components of one build and name on a page (the button on each card) are one entry, with what the first shows.
 
 **Output:** `{choice: pairs|none|unsure, same_pairs: [[here, there], ...], maybe_pairs: [[here, there], ...]}`, by the numbers in the lists. An answer that names a number not in the lists, or says pairs and lists none, counts as unsure.
 

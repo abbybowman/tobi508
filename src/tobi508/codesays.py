@@ -33,7 +33,7 @@ READ_JS = (
   const content = (root) => textsIn([root], stays(root));
   const NAMES = ['aria-controls', 'popovertarget', 'data-bs-target', 'data-target'];
   // "" when it names none, or something that is not one id.
-  const names = (e) => { for (const n of NAMES) { const v = clean(e.getAttribute(n)); if (v) return /^#?[^\\s.#>,\\[\\]]+$/.test(v) ? v.replace(/^#/, '') : ''; } return ''; };
+  const names = (e) => { for (const n of NAMES) { const v = clean(e.getAttribute(n)); if (v) return (n.startsWith('data-') ? /^#?[^\\s.#>,\\[\\]]+$/ : /^\\S+$/).test(v) ? v.replace(/^#/, '') : ''; } return ''; };
   const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
   // The element it names. Where several have that id, its own is the next one,
   // when controls and elements take turns; otherwise null.
@@ -84,7 +84,11 @@ READ_JS = (
     const opens = tab || a('aria-expanded') === 'false' || el.hasAttribute('popovertarget') || ['collapse', 'offcanvas', 'modal'].includes(tog);
     if (t && opens) {
       const on = tab && a('aria-selected') === 'true';
-      if (on !== shownNow(t) || !t.parentElement || !shownNow(t.parentElement)) return null;
+      // Inside something else that is hidden, opening it shows nothing. A bar
+      // that holds both (shown once the page is scrolled) hides them alike.
+      let both = t.parentElement; while (both && !both.contains(el)) both = both.parentElement;
+      if (t.contains(el) || !both || !stays(both)(t.parentElement)) return null;
+      if (on !== shownNow(t)) return null;
       return { rule: 'R1', shows: content(t) };
     }
     const held = Array.from(el.attributes).filter((x) => x.name.startsWith('data-') && /^https?:\\/\\/\\S+$/.test(x.value.trim()));
