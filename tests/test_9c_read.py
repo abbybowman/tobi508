@@ -59,6 +59,14 @@ FLOW = {
         2,
         "NEEDS_REVIEW",
     ),
+    # Two lists of different files: what the code says is enough to ask J2.
+    "two-lists-to-judge": (
+        "u50-files",
+        "u51-files-renamed",
+        set(),
+        0,
+        "NEEDS_REVIEW",
+    ),
     # Its code says that it opens the other page's list; it prints.
     "code-is-wrong": ("v6-prints", "v2-panel-b", set(), None, "PASS"),
     # What it shows is not on the page before the click.

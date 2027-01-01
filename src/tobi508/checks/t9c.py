@@ -3,8 +3,8 @@ specs/rules/9c-consistent-identification.md.
 
 Runs ANDI on a fresh load of the tested page and of each other page (HtT 1-2:
 "Launch ANDI: focusable elements"; "Examine the ANDI Output"), works out what
-each link and control does (t9c_functions.py; a click where the code does not
-say), matches those that do the same thing, and only then compares ANDI's
+each link and control does (t9c_functions.py: from its code, codesays.py, or
+a click where the code does not say), matches those that do the same thing, and only then compares ANDI's
 names and descriptions. Different names go to J1, controls a click could not
 settle to J2. Only evaluate() and the row tables decide outcomes.
 """
@@ -30,12 +30,16 @@ from tobi508.checks.t9c_functions import (
     Comp,
     area,
     compare,
+    confirms,
     norm,
     regroup,
     result,
     said,
     to_click,
+    to_confirm,
+    unexplained,
 )
+from tobi508.codesays import read_code
 from tobi508.engine import Row
 from tobi508.jslib import ax_names
 from tobi508.models import (
@@ -139,7 +143,7 @@ class Match(BaseModel):
 
 
 class Ask(BaseModel):
-    """Components on both pages whose click showed content, and that matched
+    """Components on both pages that show content, and that matched
     nothing: J2's two lists (rows L1 to L4)."""
 
     id: str  # "p<page>-shown"
@@ -216,6 +220,12 @@ async def andi_page(n: int, new_page, third_party) -> AndiPage:
         ax = await ax_names(
             page, "window.__a11yMarked || []", [c.k for c in out.comps if c.shadow]
         )
+        # Before ANDI brings its own jQuery.
+        says = await read_code(
+            page, [c.k for c in out.comps if unexplained(c, out.url)]
+        )
+        for k, r in says.items():
+            out.comps[k].read = r
         if third_party is None:
             out.error = "ANDI is not available"
             return out
@@ -304,65 +314,98 @@ def _opened_before(ctx: RunContext) -> dict[str, list[str]]:
 
 
 async def click(ctx: RunContext, st: State9C) -> None:
-    """Click what the code does not explain and a click could still match
-    (spec section 2, Click), one component per build and name, each on a load
-    of its own, `ctx.clicks_at_once` loads at a time."""
+    """Click what the code does not explain and a click could still match, then
+    what a difference in names rests on that only the code explains (spec
+    section 2, *Click* and *Before a FAIL*). Again while a click changes what
+    is left: at most `CLICK_MAX` controls of a page in all."""
+    refs = {p.n: p for p in ctx.pages}
+    made: dict[int, int] = defaultdict(int)
+    known: dict[int, dict[str, Any]] = {}
+    for p in st.pages:
+        # An other page's clicks are kept with its recording, as its ANDI
+        # read is, for the next page of the site tested with it.
+        if p.n:
+            sha = refs[p.n].har_sha
+            known[p.n] = pagecache.read("clicks", sha) or {}
+            pagecache.keep_read("clicks", sha, known[p.n])
+        else:
+            known[0] = {css: {"shows": x} for css, x in _opened_before(ctx).items()}
+    for pick in (to_click, to_confirm):
+        while await _click_round(ctx, st, pick, refs, made, known):
+            if pick is to_confirm:
+                # A click that did something else may leave more to match.
+                while await _click_round(ctx, st, to_click, refs, made, known):
+                    pass
+
+
+async def _click_round(ctx, st, pick, refs, made, known) -> bool:
+    """One click per build and name of what `pick` names, each on a load of its
+    own, `ctx.clicks_at_once` loads at a time. False: nothing to click."""
     main = st.pages[0]
     todo: dict[int, dict[int, Comp]] = {p.n: {} for p in st.pages}
     for other in st.pages[1:]:
         for p, cs in zip(
-            (main, other), to_click(main, other, _related(st, other.n)), strict=True
+            (main, other), pick(main, other, _related(st, other.n)), strict=True
         ):
             todo[p.n].update({c.k: c for c in cs})
-    refs = {p.n: p for p in ctx.pages}
     sem = asyncio.Semaphore(ctx.clicks_at_once)
 
-    async def one(page: AndiPage, group: list[Comp], known: dict[str, Any]) -> None:
+    async def one(page: AndiPage, group: list[Comp]) -> None:
         c = group[0]
-        got = known.get(c.css)
+        got = known[page.n].get(c.css)
         if got is None:
             opener = refs[page.n].new_page if page.n else ctx.new_page
             how = (opener, ctx.quiet_ms, c.css, c.act.get("controls") or "")
             async with sem:
                 if ctx.out_of_time(st.incomplete):
-                    return
+                    return _done(page, group, {})
                 st.clicks += 1
                 got = await press(*how)
-            c.result = got
-            if got.get("has_fields") and not result(c, page)[0]:
+            probe = c.model_copy(update={"result": got})
+            if got.get("has_fields") and not result(probe, page)[0]:
                 async with sem:
                     if ctx.out_of_time(st.incomplete):
-                        return
+                        return _done(page, group, {})
                     st.clicks += 1
                     again = await press(*how, fill=True)
                 if again.get("cleared"):
                     got = again
             if "error" not in got:
-                known[c.css] = got
-        for x in group:
-            x.result = got
+                known[page.n][c.css] = got
+        _done(page, group, got)
 
     jobs = []
     for p in st.pages:
-        # An other page's clicks are kept with its recording, as its ANDI
-        # read is, for the next page of the site tested with it.
-        sha = refs[p.n].har_sha if p.n else None
-        if p.n:
-            known = pagecache.read("clicks", sha) or {}
-            pagecache.keep_read("clicks", sha, known)
-        else:
-            known = {css: {"shows": x} for css, x in _opened_before(ctx).items()}
         groups = defaultdict(list)
         for c in todo[p.n].values():
             groups[(c.act.get("build"), said(c))].append(c)
-        jobs += [one(p, g, known) for g in list(groups.values())[:CLICK_MAX]]
-        if len(groups) > CLICK_MAX:
+        todo_now = list(groups.values())
+        room = CLICK_MAX - made[p.n]
+        jobs += [one(p, g) for g in todo_now[:room]]
+        made[p.n] += min(room, len(todo_now))
+        for g in todo_now[room:]:
+            _done(p, g, {})
+        if len(todo_now) > room:
             where = f"other page {p.n}" if p.n else "the tested page"
+            n = made[p.n] + len(todo_now) - room
             st.incomplete.append(
-                f"Only {CLICK_MAX} of the {len(groups)} controls of {where} whose "
-                "code does not say what they do were tried."
+                f"Only {CLICK_MAX} of the {n} controls of {where} that had to be "
+                "tried were tried."
             )
     await asyncio.gather(*jobs)
+    return bool(jobs)
+
+
+def _done(page: AndiPage, group: list[Comp], got: dict[str, Any]) -> None:
+    """What a click did, for every control of its group. One that did what the
+    code said leaves each with its own content; any other result, or none,
+    stands in its place."""
+    if group[0].read and confirms(group[0], got, page):
+        for c in group:
+            c.confirmed = True
+    else:
+        for c in group:
+            c.result = got
 
 
 def match(st: State9C) -> None:
@@ -488,7 +531,7 @@ J1_CHOICES = ["consistent", "inconsistent", "different_function", "unsure"]
 
 J2_QUESTION = (
     "input.here and input.there list controls on two pages of the same "
-    "site, without their names, and what appeared when each was clicked. "
+    "site, without their names, and what each one shows when it is used. "
     "Which control in here does the same action, on the same kind of thing, "
     "as a control in there?"
 )

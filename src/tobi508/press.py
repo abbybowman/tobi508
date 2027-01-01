@@ -32,21 +32,31 @@ HOOK_JS = """() => { window.__did = [];
   const x = document.execCommand.bind(document);
   document.execCommand = (c, ...r) => { if (String(c).toLowerCase() === 'copy') { const e = document.activeElement; log('copy')(String(getSelection() || (e && e.value) || '')); } return x(c, ...r); };
 }"""  # noqa: E501
-# Every text on show (or in one element), and the accessible name of a link or
-# button that has no text, with the site and path a link goes to.
-TEXT_JS = """(css) => { const out = [];
-  const roots = css ? [document.querySelector(css)] : [document.body];
-  for (const r of roots) { if (!r) continue; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
-    while (w.nextNode()) { const p = w.currentNode.parentElement, s = w.currentNode.data.replace(/\\s+/g, ' ').trim();
-      if (s && p && !p.closest('script, style, noscript') && p.checkVisibility({ visibilityProperty: true, opacityProperty: true })) out.push(s.slice(0, 80)); } }
-  // An icon link or button says what it is only in its accessible name.
-  const byId = (e) => (e.getAttribute('aria-labelledby') || '').split(/\\s+/).map((i) => (document.getElementById(i) || {}).textContent || '').join(' ').trim();
-  for (const r of roots) { if (!r) continue; for (const e of r.querySelectorAll('a[href], button, [role=button], [role=link]')) {
-    if (e === window.__own || e.innerText.trim() || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-    const img = e.querySelector('img[alt]'), svg = e.querySelector('svg > title');
-    const n = (byId(e) || e.getAttribute('aria-label') || (img && img.alt) || (svg && svg.textContent) || e.title || '').replace(/\\s+/g, ' ').trim();
-    if (n) out.push((n.slice(0, 80) + (e.host ? ' (' + (e.host + e.pathname).slice(0, 80) + ')' : ''))); } }
-  return out.slice(0, 5000); }"""  # noqa: E501
+# Every text in `roots` that `seen(element)` lets through, and the accessible
+# name of a link or button that has no text, with the site and path a link goes
+# to. Shared with codesays.py, which reads what is not on show yet.
+TEXTS_FN = """
+  const textsIn = (roots, seen) => { const out = [];
+    const walk = (r, f) => { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const p = w.currentNode.parentElement, s = w.currentNode.data.replace(/\\s+/g, ' ').trim();
+        if (s && (!p || (!p.closest('script, style, noscript, template, svg title, svg desc') && seen(p))) && f(s)) return true; }
+      return false; };
+    for (const r of roots) if (r) walk(r, (s) => { out.push(s.slice(0, 80)); });
+    // An icon link or button says what it is only in its accessible name.
+    const byId = (e) => (e.getAttribute('aria-labelledby') || '').split(/\\s+/).map((i) => (document.getElementById(i) || {}).textContent || '').join(' ').trim();
+    for (const r of roots) { if (!r) continue; for (const e of r.querySelectorAll('a[href], button, [role=button], [role=link]')) {
+      if (e === window.__own || !seen(e) || walk(e, () => true)) continue;
+      const img = e.querySelector('img[alt]'), svg = e.querySelector('svg > title');
+      const n = (byId(e) || e.getAttribute('aria-label') || (img && img.alt) || (svg && svg.textContent) || e.title || '').replace(/\\s+/g, ' ').trim();
+      if (n) out.push((n.slice(0, 80) + (e.host ? ' (' + (e.host + e.pathname).slice(0, 80) + ')' : ''))); } }
+    return out.slice(0, 5000); };"""  # noqa: E501
+# What is on show, in the page or in one element.
+TEXT_JS = (
+    "(css) => {"
+    + TEXTS_FN
+    + """
+  return textsIn([css ? document.querySelector(css) : document.body], (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })); }"""  # noqa: E501
+)
 ON_SCREEN_JS = """(e) => { const r = e.getBoundingClientRect(); return e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }"""  # noqa: E501
 # The page's text fields and what they hold; `put` is typed in each first.
 FIELDS_JS = """(put) => { const o = {};

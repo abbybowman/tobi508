@@ -3,8 +3,9 @@ do the same thing (spec 9c-consistent-identification.md, Terms, *Function* and
 *match*). No browser, no judge and no outcome here: t9c.py collects, asks and
 decides.
 
-Order: relative to its page, form and field, address, then the result of a
-click (press.py). Names are compared only once the functions are matched."""
+Order: relative to its page, form and field, address, then the result: what
+its code says using it does (codesays.py), or what a click did (press.py).
+Names are compared only once the functions are matched."""
 
 from __future__ import annotations
 
@@ -41,7 +42,10 @@ class Comp(BaseModel):
     shadow: bool = False
     # What its code says it does (t9c.MARK_JS, act).
     act: dict[str, Any] = Field(default_factory=dict)
+    # What its code says using it does (codesays.py); a click, once made, stands.
+    read: dict[str, Any] | None = None
     result: dict[str, Any] | None = None  # what a click did (press.press)
+    confirmed: bool = False  # a click did what the code said
 
 
 class AndiPage(BaseModel):
@@ -192,17 +196,21 @@ def content_link(c: Comp, page: AndiPage) -> bool:
     )
 
 
-# ── 4: from a click ──────────────────────────────────────────────────────────
+# ── 4: what using it does, from its code or a click ─────────────────────────
+
+
+def unexplained(c: Comp, url: str) -> bool:
+    """Steps 1 to 3 do not say what it does."""
+    return (
+        c.role not in FIELD_ROLES | VALUE_ROLES
+        and not form_or_field(c)
+        and not address(c, url)
+        and not c.act.get("lands")
+    )
 
 
 def needs_click(c: Comp, page: AndiPage) -> bool:
-    return (
-        c.andi_name is not None
-        and c.role not in FIELD_ROLES | VALUE_ROLES
-        and not form_or_field(c)
-        and not address(c, page.url)
-        and not c.act.get("lands")
-    )
+    return c.andi_name is not None and unexplained(c, page.url)
 
 
 def identity(c: Comp) -> tuple:
@@ -217,8 +225,8 @@ def same_controls(main: AndiPage, other: AndiPage) -> set[tuple]:
 
 
 def result(c: Comp, page: AndiPage) -> tuple[str, list[str]]:
-    """(what the click did, the text it showed); ("", []) when unclear."""
-    r = c.result or {}
+    """(what using it does, the text it shows); ("", []) when unclear."""
+    r = (c.read if c.result is None else c.result) or {}
     plain = lambda u: re.sub(r"^https?://", "", u).rstrip("/")  # noqa: E731
     own = plain(page.url.split("#")[0])
     if r.get("went"):
@@ -458,11 +466,16 @@ class _Pages:
             if needs_click(c, self.pages[i]) and (anywhere or area(c) in areas)
         ]
 
-    def by_click(self) -> None:
-        """Step 4: what a click did, and what the code said of the rest."""
+    def by_result(self, read_only: bool = False) -> None:
+        """Step 4: what using each does, and what the code said of the rest.
+        `read_only`: as far as the code alone says."""
 
         def key(i: int, c: Comp) -> tuple | None:
             p = self.pages[i]
+            if read_only:
+                # A click that did something else ends what the code said.
+                said_so = c.read if c.result is None else None
+                c = c.model_copy(update={"result": None, "read": said_so})
             fn = self.rel[i].get(c.k) or result(c, p)[0] or from_code(c, p)
             if fn:
                 return area(c), fn
@@ -470,10 +483,12 @@ class _Pages:
 
         self.step(key)
         # The card rule for buttons: one name repeated on a page, one build, and
-        # a click that does the same kind of thing on both pages.
+        # a result of the same kind on both pages.
         groups: list[dict] = [defaultdict(list), defaultdict(list)]
         for i, p in enumerate(self.pages):
             for c in self.left(i):
+                if read_only and (not c.read or c.result is not None):
+                    continue
                 if area(c) == "content" and (fn := result(c, p)[0]):
                     kind = re.split("[: ]", fn)[0]
                     groups[i][(c.act.get("build"), c.role, kind)].append(c)
@@ -485,15 +500,54 @@ class _Pages:
         )
 
 
-def to_click(
-    main: AndiPage, other: AndiPage, related: bool
+def worth(
+    main: AndiPage, other: AndiPage, related: bool = True
 ) -> tuple[list[Comp], list[Comp]]:
-    """What has to be clicked on each page to match these two (spec section 2)."""
+    """The components that the other page still has something for, once what
+    the code says is matched (spec section 2, *Nothing left to match*)."""
     if not related:
         return [], []
     p = _Pages(main, other, related)
     p.by_code()
+    p.by_result(read_only=True)
     return p.worth_a_click(0), p.worth_a_click(1)
+
+
+def to_click(
+    main: AndiPage, other: AndiPage, related: bool
+) -> tuple[list[Comp], list[Comp]]:
+    """What has to be clicked on each page to match these two (spec section 2)."""
+    here, there = worth(main, other, related)
+    new = lambda cs: [c for c in cs if c.read is None and c.result is None]  # noqa: E731
+    return new(here), new(there)
+
+
+def to_confirm(
+    main: AndiPage, other: AndiPage, related: bool
+) -> tuple[list[Comp], list[Comp]]:
+    """What only its code explains, where a difference in names rests on it."""
+    out: tuple[list[Comp], list[Comp]] = ([], [])
+    for m in compare(main, other, related).matches:
+        if m.result in ("differ", "one_unnamed"):
+            for cs, side in zip(out, (m.here, m.there), strict=True):
+                cs += [
+                    c for c in side if c.read and c.result is None and not c.confirmed
+                ]
+    return out
+
+
+CONFIRMED_SHARE = 0.5  # of what the code says it shows, seen after a click
+
+
+def confirms(c: Comp, got: dict[str, Any], page: AndiPage) -> bool:
+    """A click did what the code said: the same function, or most of the same
+    content (a page's own movement adds and removes a text or two)."""
+    clicked = c.model_copy(update={"result": got})
+    (fn, seen), (fn2, seen2) = result(c, page), result(clicked, page)
+    if seen and seen2:
+        want = {norm(x) for x in seen}
+        return len(want & {norm(x) for x in seen2}) >= CONFIRMED_SHARE * len(want)
+    return fn == fn2
 
 
 def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
@@ -505,13 +559,12 @@ def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
     if not related:
         return out
     # Neither clicked nor asked about: the other page has nothing for them.
-    idle = []
-    for i in (0, 1):
-        worth = {c.k for c in p.worth_a_click(i)}
-        idle.append(
-            {c.k for c in p.left(i) if needs_click(c, p.pages[i]) and c.k not in worth}
-        )
-    p.by_click()
+    used = [{c.k for c in cs} for cs in worth(main, other)]
+    idle = [
+        {c.k for c in p.left(i) if needs_click(c, p.pages[i]) and c.k not in used[i]}
+        for i in (0, 1)
+    ]
+    p.by_result()
     for i, page in enumerate(p.pages):
         for c in p.left(i):
             if c.role in FIELD_ROLES or c.k in idle[i]:

@@ -405,7 +405,7 @@ async def test_what_clicks_showed_is_asked_without_names(
 async def test_what_the_run_opened_before_is_not_clicked_again(settings, server):
     """5.A opens the tested page's menu (reveal.py); 9.C reads what appeared
     there and clicks only the other page's."""
-    pages = "u50-files", "u51-files-renamed"
+    pages = "u25-menu-words-on-page", "u26-menu"
     alone, _ = await read(settings, server, *pages)
     beside, _ = await read(settings, server, *pages, tests=("5.A", "9.C"))
     shows = lambda st: [  # noqa: E731
