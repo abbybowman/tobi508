@@ -199,6 +199,36 @@ CASES = {
         set(),
         set(),
     ),
+    # A script does what the other page's known control does.
+    "scripted-next-renamed": (
+        "u44-part-3",
+        "u45-part-3",
+        [],
+        {("Next page", "Onward")},
+        set(),
+    ),
+    "scripted-submit-renamed": (
+        "u46-submit",
+        "u47-scripted-submit",
+        [],
+        {("Sign up", "Join")},
+        set(),
+    ),
+    "scripted-share-renamed": (
+        "u38-share",
+        "u48-scripted-share",
+        [],
+        {("Share on Social", "Tell your friends")},
+        set(),
+    ),
+    # The other page has nothing left that it could match: not clicked.
+    "nothing-left-to-match": (
+        "u17-no-effect",
+        "u49-nothing-left",
+        [],
+        set(),
+        set(),
+    ),
     # Nothing shows what these do: a person decides, whatever the names.
     "no-effect-other-name": (
         "u17-no-effect",
@@ -240,8 +270,12 @@ CASES = {
 }
 
 
-# The same control on both pages: no click, and no question.
-SAME_CONTROL = {"no-effect-same-name": "Boost", "copy-same-name": "Copy link"}
+# Not clicked: the same control on both pages, or nothing left to match.
+NOT_CLICKED = {
+    "no-effect-same-name": ("Boost", 2),
+    "copy-same-name": ("Copy link", 2),
+    "nothing-left-to-match": ("Boost", 1),
+}
 
 
 @pytest.mark.parametrize("case", sorted(CASES))
@@ -268,6 +302,7 @@ async def test_function_first(case, settings, server, monkeypatch):
     matched = getattr(d, "matched", set())
     assert set(same) <= matched, matched
     assert d.outcome == ("NEEDS REVIEW" if ask or person else "PASS")
-    if name := SAME_CONTROL.get(case):
-        both = [c for p in st.pages for c in p.comps if c.andi_name == name]
-        assert len(both) == 2 and not any("result" in c.act for c in both)
+    if case in NOT_CLICKED:
+        name, n = NOT_CLICKED[case]
+        got = [c for p in st.pages for c in p.comps if c.andi_name == name]
+        assert len(got) == n and not any("result" in c.act for c in got)
