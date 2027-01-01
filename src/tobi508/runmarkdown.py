@@ -9,16 +9,18 @@ link, a picture, a heading, HTML or, pasted into GitHub, a mention.
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 from urllib.parse import quote
 
-from tobi508.runview import Picture, Place, RunView, Test
+from PIL import Image, ImageOps
+
+from tobi508.runview import Picture, Place, PlaceList, RunView, Test
 
 NAME = "results.md"
-QUESTIONS_AT = (
-    "To read the full wording and how to decide, run `uv run tobi508 results` and "
-    "open this run."
-)
+# Copies of the pictures with a border, since Markdown cannot draw one.
+PICTURES = "results-pictures"
+BORDER, GRAY = 2, (200, 200, 200)  # pixels; light gray
 _SPECIAL = re.compile(r"([\\`*_\[\]<>|~&$#])")
 # A list, heading or rule that would start at the beginning of a line.
 _START = re.compile(r"^(\s*)(?:([-+=])|(\d+)([.)]))")
@@ -37,43 +39,59 @@ def esc(text: str) -> str:
     return text.replace("@", "@<!-- -->")
 
 
+def _name(path: str) -> str:
+    """The bordered copy of a picture, relative to the run's folder."""
+    return f"{PICTURES}/{path.removeprefix('evidence/shots/').replace('/', '-')}"
+
+
 def _pictures(pictures: list[Picture], indent: str) -> list[str]:
+    """Each picture under its caption."""
     out = []
     for p in pictures:
-        out += ["", f"{indent}![{esc(p.caption)}]({quote(p.path)})"]
-        if len(pictures) > 1:
-            out += ["", f"{indent}{esc(p.caption)}"]
+        out += ["", f"{indent}{esc(p.caption)}:"]
+        out += ["", f"{indent}![{esc(p.caption)}]({quote(_name(p.path))})"]
     return out
 
 
 def _places(places: list[Place]) -> list[str]:
     out = []
     for p in places:
-        out += [f"- {esc(p.text)}", *_pictures(p.pictures, "  ")]
-        if p.pictures:
+        notes = [f"{k}: {esc(x)}" for k, x in p.facts]
+        notes += [f"Why the LLM was unsure: {esc(x)}" for x in p.unsure]
+        # A question about the whole page has no place to name.
+        text, *notes = [esc(p.text), *notes] if p.text else notes or ["The page"]
+        out.append(f"- {text}")
+        for n in notes:
+            out += ["", f"  {n}"]
+        out += _pictures(p.pictures, "  ")
+        if notes or p.pictures:
             out.append("")
     return out
 
 
+def _list(p: PlaceList) -> list[str]:
+    out = [] if p.asks else ["", f"#### {p.title}", ""]
+    for a in p.asks:
+        out += ["", f"#### {p.title}: {esc(a.question)}", ""]
+        out += [f"- **{k}** {esc(x)}" for k, x in a.decide]
+    if p.asks and any(x.text or x.facts or x.pictures or x.unsure for x in p.first):
+        out += ["", "**Where to look:**", ""]
+    elif p.asks:
+        return out
+    out += _places(p.first)
+    if p.more:
+        # The rest as text: their pictures are on the results page.
+        out += ["", f"**{len(p.more)} more like these:**", ""]
+        out += [f"- {esc(x.text)}" for x in p.more]
+    return out
+
+
 def _test(t: Test, word: str) -> list[str]:
-    out = ["", f"### {esc(t.name)}", "", f"**{word}.** {esc(t.summary)}"]
-    if t.partly:
-        out += ["", esc(t.partly)]
+    out = ["", f"### {esc(t.name)}", "", f"**{word}.** {esc(t.summary)}".strip()]
     for p in t.places:
-        out += ["", f"**{p.title}**", "", *_places(p.first)]
-        if p.more:
-            # The rest as text: their pictures are on the results page.
-            out += ["", f"**{len(p.more)} more like these**", ""]
-            out += [f"- {esc(x.text)}" for x in p.more]
-    if t.quiet:
+        out += _list(p)
+    if t.quiet and t.places:
         out += ["", f"{t.quiet_label}."]
-    if t.questions:
-        # Not their text, which is long and written for a model.
-        n = len(t.questions)
-        out += ["", f"**{n} open question{'s' if n != 1 else ''}.** {QUESTIONS_AT}"]
-        out += [""] + [
-            f"- The model was unsure: {esc(q.unsure)}" for q in t.questions if q.unsure
-        ]
     if t.links:
         links = ", ".join(f"[{esc(name)}]({url})" for name, url in t.links)
         out += ["", f"W3C: understanding {links}"]
@@ -103,7 +121,23 @@ def markdown(v: RunView) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
 
 
+def _bordered(source: Path, target: Path) -> None:
+    """A copy of a screenshot with a light gray border. The original, which is
+    evidence, is not changed."""
+    target.parent.mkdir(exist_ok=True)
+    try:
+        with Image.open(source) as image:
+            ImageOps.expand(image.convert("RGB"), BORDER, GRAY).save(target)
+    except (OSError, ValueError, SyntaxError):
+        shutil.copyfile(source, target)  # better without a border than missing
+
+
 def write(v: RunView, run_dir: Path) -> Path:
+    for g in v.groups:
+        for t in g.tests:
+            for p in [x for shown in t.places for x in shown.first]:
+                for picture in p.pictures:
+                    _bordered(run_dir / picture.path, run_dir / _name(picture.path))
     path = run_dir / NAME
     path.write_text(markdown(v), encoding="utf-8")
     return path

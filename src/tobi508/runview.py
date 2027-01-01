@@ -1,9 +1,10 @@
 """What to show a person about one run, apart from how it looks (#184).
 
 `view` turns a run's report into plain records: which tests come first, the
-words for each result, the places to check, their pictures, and the questions
-left to settle. resultspage.py draws them as HTML and runmarkdown.py as
-Markdown; another look (a hosted service's) can draw the same records.
+words for each result, the places to check with the question to settle for
+each (ask.py), and their pictures. resultspage.py draws them as HTML and
+runmarkdown.py as Markdown; another look (a hosted service's) can draw the same
+records.
 
 Every string is on one line, without control characters (person.printable),
 but still text from tested pages: whoever draws it must escape it. Pictures
@@ -13,13 +14,14 @@ here.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from tobi508 import catalog
+from tobi508 import ask, catalog
 from tobi508.explain import (
     BRIEF_PLACES,
     QUIET,
@@ -28,6 +30,7 @@ from tobi508.explain import (
     tool_coverage,
 )
 from tobi508.models import (
+    REVIEW_HEAD,
     Finding,
     Instance,
     OpenQuestion,
@@ -50,14 +53,28 @@ GROUPS = (
     (Outcome.DNA, "Does not apply"),
     (Outcome.NOT_TESTED, "Not tested"),
 )
-QUESTIONS_LABEL = "Questions to settle, as written for a model ({n})"
-# What 4.D's pictures show, by the end of their file names.
-CAPTIONS = {
-    "-on": "With keyboard focus",
-    "-on-marked": "With keyboard focus, element outlined",
-    "-off": "After focus moved on",
-    "-diff": "What changed",
-}
+# What a picture shows, by its file's name. The first that fits is used.
+CAPTIONS = (
+    (re.compile(r"4d/.*-on$"), "With keyboard focus"),
+    (re.compile(r"4d/.*-on-marked$"), "With keyboard focus, outlined by TOBI"),
+    (re.compile(r"4d/.*-off$"), "After focus moved to the next element"),
+    (re.compile(r"4d/.*-before$"), "Before focus got here"),
+    (re.compile(r"4d/.*-diff$"), "What differs between those two"),
+    (re.compile(r"4f-order"), "The order of keyboard focus, numbered by TOBI"),
+    (re.compile(r"5a-l-\d+$"), "The field, with keyboard focus"),
+    (re.compile(r"4a-page$"), "The page"),
+    (re.compile(r"-before$"), "Before"),
+    (re.compile(r"-after$"), "After"),
+)
+CHECK = "What to check"
+# The start of a summary that only says the test is not finished, which the
+# result and the list of what to check say.
+_WAITING = re.compile(
+    r"^This test is not finished yet: \d+ questions? about it (?:is|are) still open\."
+    f"|^{re.escape(REVIEW_HEAD)}"
+)
+_OPEN = " A judgment question about it is still open, so we could not decide yet."
+_BELOW = " (Each place below says what was found there.)"
 
 
 @dataclass
@@ -68,23 +85,21 @@ class Picture:
 
 @dataclass
 class Place:
-    text: str
+    text: str  # empty for a question about the page as a whole
     pictures: list[Picture] = field(default_factory=list)
+    facts: list[tuple[str, str]] = field(default_factory=list)  # what TOBI recorded
+    unsure: list[str] = field(default_factory=list)  # why the LLM was unsure
 
 
 @dataclass
 class PlaceList:
+    """Places with the same thing to say about them, and the questions a
+    person settles for each (none for places that failed)."""
+
     title: str
+    asks: tuple[ask.Ask, ...]
     first: list[Place]
     more: list[Place]  # the rest, when there are many
-
-
-@dataclass
-class Question:
-    text: str
-    rubric: str
-    unsure: str  # why the judge model was unsure; empty when nobody answered
-    pictures: list[Picture] = field(default_factory=list)
 
 
 @dataclass
@@ -93,18 +108,17 @@ class Test:
     name: str  # with its WCAG criteria and test ID
     short_name: str
     condition: str
-    summary: str
-    partly: str
+    summary: str  # empty when the result and the places say it all
     places: list[PlaceList]  # those that failed, then those to check
     quiet: list[Place]  # passed or did not apply
-    questions: list[Question]
     coverage: str  # what TOBI does for this test
     links: list[tuple[str, str]]  # W3C topic, address
 
     @property
     def quiet_label(self) -> str:
         n = len(self.quiet)
-        return f"{n} place{'s' if n != 1 else ''} that passed or did not apply"
+        other = "other " if self.places else ""
+        return f"{n} {other}place{'s' if n != 1 else ''} passed or did not apply"
 
 
 @dataclass
@@ -155,9 +169,7 @@ def load(run_dir: Path) -> Report | str:
         return "Its report cannot be read by this version of TOBI"
 
 
-def _pictures(
-    run_dir: Path, refs: Iterable[str], skip: Iterable[str] = ()
-) -> list[Picture]:
+def _pictures(run_dir: Path, refs: Iterable[str]) -> list[Picture]:
     """The pictures among evidence paths (relative to the run, or run://
     links to this same run), once each, in order."""
     root = run_dir.resolve()
@@ -167,41 +179,89 @@ def _pictures(
         if "://" in path or Path(path).suffix.lower() not in IMAGES:
             continue
         target = (root / path).resolve()
-        if path not in skip and target.is_relative_to(root) and target.is_file():
+        if target.is_relative_to(root) and target.is_file():
             paths[path] = None
+    names = {str(Path(p).with_suffix("")) for p in paths}
+    # The same picture with TOBI's own outline on it, and the page before
+    # focus came: for the LLM, which sees no page around them.
+    extra = {n + "-marked" for n in names} | {
+        n.removesuffix("-off") + "-before" for n in names if n.endswith("-off")
+    }
+    kept = [p for p in paths if str(Path(p).with_suffix("")) not in extra]
     out = []
-    for n, path in enumerate(paths, 1):
-        stem = Path(path).stem
-        end = max((e for e in CAPTIONS if stem.endswith(e)), key=len, default="")
-        caption = CAPTIONS.get(end, "Screenshot")
-        if len(paths) > 1:
-            caption = f"{n} of {len(paths)}: {caption}"
+    for n, path in enumerate(kept, 1):
+        name = str(Path(path).with_suffix(""))
+        caption = next((c for p, c in CAPTIONS if p.search(name)), "Screenshot")
+        if len(kept) > 1:
+            caption = f"{n} of {len(kept)}, {caption[0].lower()}{caption[1:]}"
         out.append(Picture(path, caption))
     return out
 
 
-def _questions(r: Report, f: Finding, run_dir: Path) -> list[Question]:
+def _waiting(r: Report, f: Finding) -> list[tuple[OpenQuestion, str]]:
     """What is still to be judged: questions nobody answered, and those the
-    judge model was unsure about, with its reasons."""
-    waiting: list[tuple[OpenQuestion, str]] = [
-        (q, "") for q in r.open_questions if q.test_id == f.test_id
-    ]
+    judge LLM was unsure about, with its reasons."""
+    waiting = [(q, "") for q in r.open_questions if q.test_id == f.test_id]
     unsure = set(unsure_by_server(r))
     for a in r.answers:
         if a.question.question_id in unsure and a.question.test_id == f.test_id:
             chosen = a.answer.choice.reasons if a.answer.choice else ""
             waiting.append((a.question, chosen or a.answer.rationale))
-    refs = [ref for i in f.instances for ref in i.evidence_refs]
-    shown = {p.path for p in _pictures(run_dir, refs)}
-    return [
-        Question(
-            printable(q.question),
-            printable(q.rubric),
-            printable(why),
-            _pictures(run_dir, q.evidence_paths, shown),
+    return waiting
+
+
+def _about(q: OpenQuestion, i: Instance) -> int | None:
+    """Which of the question's places this is (0 for its first), or None. An
+    instance's description starts with its id; a form's fields are "f1.1",
+    "f1.2"."""
+    found = re.match(r"(\S+) \[", i.description or "")
+    ids = [q.instance, *q.also_instances]
+    if not found:
+        return None
+    if found[1] in ids:
+        return ids.index(found[1])
+    form, _, n = found[1].rpartition(".")
+    return int(n) - 1 if form in ids and n.isdecimal() else None
+
+
+def _check(
+    r: Report, f: Finding, run_dir: Path, left: list[Instance]
+) -> dict[tuple[ask.Ask, ...], list[Place]]:
+    """What a person has to settle: each place with its question, so that the
+    two are read together, and places with the same question under one."""
+    asked = _waiting(r, f)
+    out: dict[tuple[ask.Ask, ...], list[Place]] = {}
+    places: dict[str, list[Place]] = {q.question_id: [] for q, _ in asked}
+    for i in left:
+        mine = [(q, n) for q, _ in asked if (n := _about(q, i)) is not None]
+        text = place_text(i)
+        p = Place(
+            _sentence(ask.without_the_question(text) if mine else text),
+            _pictures(
+                run_dir,
+                i.evidence_refs + [x for q, n in mine for x in ask.pictures(q, n)],
+            ),
+            list(dict.fromkeys(x for q, n in mine for x in ask.facts(q, n))),
         )
-        for q, why in waiting
-    ]
+        out.setdefault(tuple(dict.fromkeys(ask.ask(q) for q, _ in mine)), []).append(p)
+        for q, _ in mine:
+            places[q.question_id].append(p)
+    for q, why in asked:
+        about = places[q.question_id]
+        if not about:  # the page as a whole
+            about = [Place("", _pictures(run_dir, q.evidence_paths), ask.facts(q))]
+            out.setdefault((ask.ask(q),), []).extend(about)
+        for p in about:
+            p.unsure += [printable(why)] if why else []
+    return out
+
+
+def _summary(f: Finding, listed: bool) -> str:
+    """The summary without what the result and the lists under it say."""
+    text = summary_text(f).replace(_BELOW, "")
+    if listed:
+        text = _WAITING.sub("", text).replace(_OPEN, "").strip()
+    return for_person(text)
 
 
 def _test(r: Report, f: Finding, run_dir: Path) -> Test:
@@ -213,9 +273,9 @@ def _test(r: Report, f: Finding, run_dir: Path) -> Test:
             for i in found
         ]
 
-    def listed(title: str, found: list[Instance]) -> list[PlaceList]:
-        first, more = places(found[:BRIEF_PLACES]), places(found[BRIEF_PLACES:])
-        return [PlaceList(title, first, more)] if found else []
+    def listed(title: str, asks: tuple, found: list[Place]) -> list[PlaceList]:
+        first, more = found[:BRIEF_PLACES], found[BRIEF_PLACES:]
+        return [PlaceList(title, asks, first, more)] if found else []
 
     # In a test that passed, a place with no result of its own passed too.
     settled = f.outcome in QUIET
@@ -225,16 +285,17 @@ def _test(r: Report, f: Finding, run_dir: Path) -> Test:
     # A place with no result of its own has the test's.
     failed = [i for i in loud if (i.outcome or f.outcome) is Outcome.FAIL]
     check = [i for i in loud if (i.outcome or f.outcome) is not Outcome.FAIL]
+    lists = listed("Where it failed", (), places(failed))
+    for asks, found in _check(r, f, run_dir, check).items():
+        lists += listed(CHECK, asks, found)
     return Test(
         id=tid,
         name=catalog.display_name(tid),
         short_name=catalog.plain_name(tid),
         condition=printable(catalog.tests()[tid]["condition"]),
-        summary=for_person(summary_text(f)),
-        partly=for_person(f.partly_checked) + "." if f.partly_checked else "",
-        places=listed("Where it failed", failed) + listed("What to check", check),
+        summary=_summary(f, any(x.title == CHECK for x in lists)),
+        places=lists,
         quiet=places(quiet),
-        questions=_questions(r, f, run_dir),
         coverage=printable(tool_coverage(tid)),
         links=[
             (Path(urlsplit(url).path).stem.replace("-", " "), url)
@@ -253,9 +314,8 @@ def view(r: Report, run_dir: Path, ttl_hours: float) -> RunView:
         address=where,
         link=where if urlsplit(where).scheme in ("http", "https") else None,
         facts=[
-            ("Page", where),
             ("Tested", when(r.started_at)),
-            ("Compared with", others or "No other pages"),
+            *([("Compared with", others)] if others else []),
             ("Browser", browser),
             ("Run", run_dir.name),
             ("Kept until", f"{until}; a later run deletes it"),

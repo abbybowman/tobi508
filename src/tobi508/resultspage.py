@@ -41,11 +41,10 @@ from tobi508.resources.runs import RUN_ID, run_file
 from tobi508.runview import (
     GROUPS,
     IMAGES,
-    QUESTIONS_LABEL,
     Group,
     Picture,
     Place,
-    Question,
+    PlaceList,
     RunView,
     Test,
     address,
@@ -257,33 +256,53 @@ def _figures(run_id: str, pictures: list[Picture]) -> Html | None:
         src = f"/runs/{run_id}/{quote(p.path)}"
         # The caption names the picture; what it shows is in the text before.
         img = h("img", src=src, alt=p.caption, loading="lazy")
-        figures.append(h("figure", h("a", img, href=src), h("figcaption", p.caption)))
+        figures.append(
+            h("figure", h("figcaption", p.caption + ":"), h("a", img, href=src))
+        )
     return h("div", figures, class_="figures")
 
 
 def _places(run_id: str, places: list[Place]) -> Html:
-    items = [h("li", p.text, _figures(run_id, p.pictures)) for p in places]
-    return h("ul", items, class_="plain")
+    items = [
+        h(
+            "li",
+            p.text,
+            [h("p", h("strong", f"{k}: "), x) for k, x in p.facts],
+            [h("p", h("strong", "Why the LLM was unsure: "), x) for x in p.unsure],
+            _figures(run_id, p.pictures),
+        )
+        for p in places
+        if p.text or p.facts or p.unsure or p.pictures
+    ]
+    return h("ul", items, class_="plain") if items else Html("")
 
 
 def _more(label: str, *body: object) -> Html:
     return h("details", h("summary", label), *body, class_="audit")
 
 
-def _questions(run_id: str, questions: list[Question]) -> Html:
-    items = [
-        h(
-            "li",
-            h("p", q.text),
-            h("p", h("strong", "How to decide: "), q.rubric),
-            h("p", h("strong", "The model was unsure: "), q.unsure)
-            if q.unsure
-            else None,
-            _figures(run_id, q.pictures),
+def _list(run_id: str, p: PlaceList) -> list[object]:
+    """Places under their heading; those to check under their question."""
+    asks = [
+        (
+            h("h4", f"{p.title}: {a.question}"),
+            h(
+                "ul",
+                [h("li", h("strong", k), " ", x) for k, x in a.decide],
+                class_="plain",
+            ),
         )
-        for q in questions
+        for a in p.asks
     ]
-    return _more(QUESTIONS_LABEL.format(n=len(items)), h("ol", items))
+    places = _places(run_id, p.first)
+    return [
+        asks or h("h4", p.title),
+        h("p", h("strong", "Where to look:")) if asks and places else None,
+        places,
+        _more(f"{len(p.more)} more like these", _places(run_id, p.more))
+        if p.more
+        else None,
+    ]
 
 
 def _tag(g: Group) -> Html:
@@ -298,19 +317,8 @@ def _test(run_id: str, g: Group, t: Test) -> Html:
         "section",
         h("h3", t.name, id=f"t{t.id}"),
         h("p", _tag(g), " ", t.summary),
-        h("p", t.partly) if t.partly else None,
-        [
-            (
-                h("h4", p.title),
-                _places(run_id, p.first),
-                _more(f"{len(p.more)} more like these", _places(run_id, p.more))
-                if p.more
-                else None,
-            )
-            for p in t.places
-        ],
+        [_list(run_id, p) for p in t.places],
         _more(t.quiet_label, _places(run_id, t.quiet)) if t.quiet else None,
-        _questions(run_id, t.questions) if t.questions else None,
         _more(
             "About this test",
             h("p", h("strong", "What TOBI does: "), t.coverage),
@@ -344,17 +352,14 @@ def _run_page(s: Settings, run_id: str) -> Response:
         return _page(run_id, h("h1", run_id), h("p", r + "."))
     v = view(r, run_dir, s.run_ttl_hours)
     title = f"Results for {v.address}"
-    facts = [
-        (h("dt", k), h("dd", h("a", x, href=x) if x == v.link else x))
-        for k, x in v.facts
-    ]
+    facts = [(h("dt", k), h("dd", x)) for k, x in v.facts]
     files = [
         h("li", h("a", name, href=f"/runs/{run_id}/{file}"), f": {what}")
         for file, name, what in FILES
     ]
     return _page(
         title,
-        h("h1", title),
+        h("h1", "Results for ", h("a", v.link, href=v.link) if v.link else v.address),
         h("dl", facts, class_="fields"),
         h("h2", "Download to keep"),
         h("ul", files, class_="plain"),

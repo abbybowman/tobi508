@@ -126,7 +126,8 @@ until the items under "Before a hosted deployment" are done.
   another user signed in to the same computer can open it.
   `--format markdown` writes the same content to `results.md` in the run's
   folder, with page text escaped so that it cannot become a link, a picture,
-  HTML or a GitHub mention.
+  HTML or a GitHub mention. It also writes copies of the run's screenshots,
+  with a border, to `results-pictures/` there; the originals do not change.
 - **No secrets in the repository.** Keys (for example the agent eval's
   model API keys) go in environment variables or `.env`, which git ignores.
 

@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 import uvicorn
 from markdown_it import MarkdownIt
+from PIL import Image
 from playwright.async_api import async_playwright
 from starlette.testclient import TestClient
 
@@ -49,12 +50,13 @@ def _finding(test: str, outcome: Outcome, **kw) -> Finding:
 
 
 def _question(qid: str, text: str) -> OpenQuestion:
+    """As 4.D asks it, or one with no words for a person (J9)."""
     return OpenQuestion(
         question_id=qid,
         test_id=TestId("4.D"),
         kind="choice",
         choices=["yes", "no", "unsure"],
-        instance="i1",
+        instance=qid.split("-")[1],
         question=text,
         rubric="Rubric " + text,
         input={},
@@ -71,7 +73,7 @@ def make_run(settings, run_id: str = RUN, text: str = "", **kw) -> Path:
         (shots / name).write_bytes(PIXEL)
     (shots / "bad.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
     (d / "evidence" / "4d.json").write_text("{}")
-    unsure = _question("4.D-i2-J1", "Second question " + text)
+    unsure = _question("4.D-page-J9", "Second question " + text)
     report = Report(
         run_id=run_id,
         target="https://www.example.gov/a?b=1",
@@ -88,11 +90,13 @@ def make_run(settings, run_id: str = RUN, text: str = "", **kw) -> Path:
             _finding(
                 "4.D",
                 Outcome.NEEDS_REVIEW,
-                summary="Two buttons need a look. " + text,
+                summary="This test is not finished yet: 2 questions about it are "
+                "still open. Two buttons need a look. " + text,
                 partly_checked="Partly checked: 1 place(s) still need a person",
                 instances=[
                     Instance(
                         outcome=Outcome.NEEDS_REVIEW,
+                        description="i1 [M11 NEEDS_REVIEW] button",
                         plain="Button one shows a faint ring. " + text,
                         evidence_refs=[
                             "evidence/4d.json",
@@ -174,15 +178,14 @@ def test_a_run_shows_results_explanations_pictures_and_what_to_check(settings, w
     assert "The search field has no label." in text
     assert "Button one shows a faint ring." in text
     assert f'src="/runs/{RUN}/evidence/shots/a-on.png"' in text
-    assert "1 of 2: With keyboard focus" in text
+    assert "<figcaption>Screenshot:</figcaption><a " in text  # above its picture
     assert "2 more like these" in text  # 8 shown, all 10 there
     assert "Field 9." in text
-    assert "1 place that passed or did not apply" in text
+    assert "1 other place passed or did not apply" in text
     # Both kinds of question a person settles, and their own picture.
-    assert "Questions to settle, as written for a model (2)" in text
-    assert (
-        "First question" in text and "The model was unsure: </strong>Too dark" in text
-    )
+    assert "What to check: Can you see that this element has keyboard focus?" in text
+    assert "What to check: Second question" in text
+    assert "Why the LLM was unsure: </strong>Too dark" in text
     assert "/evidence/shots/q.png" in text
     # The command's words, not the agent's.
     assert "--tests 5.D --no-time-limit" in text and "--other-pages" in text
@@ -229,11 +232,31 @@ def test_markdown_says_what_the_page_says(settings, capsys, monkeypatch):
     assert "ertified" not in text
     assert text.index("## Failed (1)") < text.index("## Needs a person (2)")
     assert "| 4.D | Focus visible | Needs a person |" in text
-    assert "![1 of 2: With keyboard focus](evidence/shots/a-on.png)" in text
+    assert (
+        "1 of 3, screenshot:\n\n  ![1 of 3, screenshot](results-pictures/a-on.png)"
+        in text
+    )
     assert "Button one shows a faint ring." in text and "Field 9." in text
-    assert "**2 open questions.**" in text and "How to decide" not in text
-    assert "- The model was unsure: Too dark." in text
+    # The question comes with the place it is about, in a person's words.
+    asked = text.index("#### What to check: Can you see that this element")
+    assert asked < text.index("- **Passes if** something") < text.index("Button one")
+    assert "First question" not in text and "#### What to check: Second" in text
+    assert "Why the LLM was unsure: Too dark." in text
+    # The result says once that the test is not finished.
+    assert "not finished" not in text and "Partly checked" not in text
     assert "`--tests 5.D --no-time-limit`" in text and "other_pages" not in text
+
+
+def test_markdown_pictures_are_copies_with_a_gray_border(settings, capsys, monkeypatch):
+    shot = make_run(settings) / "evidence" / "shots" / "a-on.png"
+    Image.new("RGB", (20, 10), "white").save(shot)
+    before = shot.read_bytes()
+    _markdown(settings, capsys, monkeypatch)
+    with Image.open(shot.parents[2] / "results-pictures" / "a-on.png") as copy:
+        assert copy.size == (24, 14)
+        assert copy.getpixel((0, 0)) == runmarkdown.GRAY
+        assert copy.getpixel((2, 2)) == (255, 255, 255)
+    assert shot.read_bytes() == before  # the evidence itself is not changed
 
 
 def test_markdown_shows_a_hostile_pages_text_as_text(settings, capsys, monkeypatch):
@@ -249,7 +272,7 @@ def test_markdown_shows_a_hostile_pages_text_as_text(settings, capsys, monkeypat
     links = {c.attrs["href"] for c in inline if c.type == "link_open"}
     assert links and all(u.startswith("https://www.w3.org/WAI/") for u in links)
     pictures = {c.attrs["src"] for c in inline if c.type == "image"}
-    assert pictures == {f"evidence/shots/{n}.png" for n in ("a-on", "a-off")}
+    assert pictures == {f"results-pictures/{n}.png" for n in ("a-on", "a-off", "q")}
     raw = {c.content for c in inline + tokens if "html" in c.type}
     assert raw == {"<!-- -->"}  # after each @, so that GitHub notifies no one
     assert "@octocat" not in text and "https://evil" not in text
