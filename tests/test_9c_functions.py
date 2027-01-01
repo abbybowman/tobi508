@@ -186,8 +186,8 @@ CASES = {
     ),
     # The address carries the page shared, so it differs on every page.
     "share-this-page-renamed": (
-        "u38-share",
-        "u39-share-renamed",
+        "u38-social",
+        "u39-social-b",
         [],
         {("Share on Social", "Tell your friends")},
         set(),
@@ -224,8 +224,8 @@ CASES = {
         set(),
     ),
     "scripted-share-renamed": (
-        "u38-share",
-        "u48-scripted-share",
+        "u38-social",
+        "u48-social-c",
         [],
         {("Share on Social", "Tell your friends")},
         set(),

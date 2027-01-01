@@ -442,6 +442,12 @@ def _retry_round(out: Path, c: dict, answers: list) -> list | None:
 
 
 _URL = re.compile(r"http://(?:127\.0\.0\.1|localhost):\d+(/[^\s\"'#?]*)")
+# The same inside another address's query (a share link), or with no scheme
+# (9.C's text of what a click showed).
+_CARRIED = re.compile(
+    r"(http%3A%2F%2F)?(?:127\.0\.0\.1|localhost)(?:%3A|:)\d+((?:%2F|/)[^\s\"'#?)&]*)",
+    re.I,
+)
 
 
 # A fixture page named by its path alone (step 26's "compared with"
@@ -479,6 +485,14 @@ def scrub(folder: Path) -> None:
 
     for f in sorted(folder.rglob("*.json")):
         text = _URL.sub(neutral, f.read_text())
+        text = _CARRIED.sub(
+            lambda m: (
+                (m.group(1) or "")
+                + "example.gov"
+                + name_of(m.group(2).replace("%2F", "/").replace("%2f", "/"))
+            ),
+            text,
+        )
         f.write_text(_PATH.sub(lambda m: name_of(m.group(1)), text))
 
 
