@@ -820,6 +820,8 @@ SUMMARY_WHOLE_MAX = 400
 
 
 FAIL_SUMMARY_MAX = 1500
+# Ends a shortened summary in a tool result (person.py drops it).
+MORE = " (More: tobi_explain.)"
 
 
 def _capped(text: str) -> str:
@@ -827,7 +829,7 @@ def _capped(text: str) -> str:
         return text
     cut = text.rfind(". ", 0, FAIL_SUMMARY_MAX)
     cut = cut + 1 if cut > 0 else FAIL_SUMMARY_MAX
-    return text[:cut].rstrip() + " (More: tobi_explain.)"
+    return text[:cut].rstrip() + MORE
 
 
 def _first_sentence(text: str) -> str:
@@ -840,7 +842,7 @@ def _first_sentence(text: str) -> str:
     if len(first) > SUMMARY_VIEW_MAX:
         cut = first.rfind(" ", 0, SUMMARY_VIEW_MAX)
         first = first[: cut if cut > 0 else SUMMARY_VIEW_MAX].rstrip(" ,;:") + "..."
-    return first if first == text else first + " (More: tobi_explain.)"
+    return first if first == text else first + MORE
 
 
 class FindingView(BaseModel):

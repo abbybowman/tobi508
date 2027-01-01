@@ -291,8 +291,8 @@ Secrets for keys and tokens) and hand it to the cluster admins. A
 separate namespace adds nothing but proof of a documented deployment.
 
 **What ran.** The image (`:latest`) in the dev environment under Podman,
-`--network host -e MCP_HOST=127.0.0.1` (way 3 of
-[get-started.md](get-started.md)), reached from a laptop through
+`--network host -e MCP_HOST=127.0.0.1` (as in
+[get-started.md](get-started.md#run-tobi-on-a-remote-server)), reached from a laptop through
 `ssh -L 8000:127.0.0.1:8000`, Claude Code connected over HTTP: 4.C on
 https://www.section508.gov/ came back PASS (93 Tab and 94 Shift+Tab
 presses, no open question). The first live run from a VAST dev

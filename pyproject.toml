@@ -14,8 +14,9 @@ dependencies = [
 ]
 
 [project.scripts]
-# Lets you run the server with `uv run tobi508`.
-tobi508 = "tobi508.app:main"
+# `uv run tobi508` starts the MCP server; `uv run tobi508 test <url>` tests a
+# page with no agent (cli.py).
+tobi508 = "tobi508.cli:main"
 # List or cancel every user's runs, inside the server's container (admin.py).
 tobi508-admin = "tobi508.admin:main"
 

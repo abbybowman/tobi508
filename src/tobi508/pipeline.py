@@ -1027,7 +1027,12 @@ async def run_tt_tests(
     ctx_ref: list = []
 
     async with EgressProxy(settings, log=run.log) as proxy, async_playwright() as pw:
-        browser = await launch_browser(pw, settings, proxy)
+        try:
+            browser = await launch_browser(pw, settings, proxy)
+        except BaseException:
+            # No browser: a tool error, which leaves no run folder.
+            shutil.rmtree(run.dir, ignore_errors=True)
+            raise
         extra_browsers: dict[tuple[bool, bool], Browser] = {}  # on first need
         # Every browser this run started, to close at the end (a dead one too).
         launched: list[Browser] = [browser]

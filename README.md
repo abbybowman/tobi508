@@ -11,7 +11,7 @@ TOBI (`tobi508` in code) is an MCP server that runs the [DHS Trusted Tester](htt
 
 ## How TOBI works
 
-![How TOBI tests a page. Solid lines are built; dashed are planned. A developer's AI agent asks the TOBI MCP server to test a page. The server records the page once in real Chrome and runs every check on the recording; walks it with the keyboard, fills in forms, watches for motion and compares pages; and its rules, one spec per Trusted Tester test citing the DHS PDF, decide PASS, FAIL, DOES NOT APPLY or NEEDS REVIEW. A PASS or DOES NOT APPLY is held back to NEEDS REVIEW when a test did not read everything. When a rule needs a judgment it asks an open question, which the server judge, a pinned model given evidence, pictures and a rubric, answers yes, no or unsure; unsure goes to a person (planned: a signed-in review page). Results go into a draft pre-SCRT report and back to the agent, which explains them.](docs/diagrams/tobi-flow.png)
+![How TOBI tests a page. Solid lines are built; dashed are planned. A developer's LLM agent asks the TOBI MCP server to test a page. The server records the page once in real Chrome and runs every check on the recording; walks it with the keyboard, fills in forms, watches for motion and compares pages; and its rules, one spec per Trusted Tester test citing the DHS PDF, decide PASS, FAIL, DOES NOT APPLY or NEEDS REVIEW. A PASS or DOES NOT APPLY is held back to NEEDS REVIEW when a test did not read everything. When a rule needs a judgment it asks an open question, which the server judge, a pinned model given evidence, pictures and a rubric, answers yes, no or unsure; unsure goes to a person (planned: a signed-in review page). Results go into a draft pre-SCRT report and back to the agent, which explains them.](docs/diagrams/tobi-flow.png)
 
 - **Rules decide every outcome.** Each test has one rules spec in [specs/rules/](specs/rules/), every row citing the Trusted Tester PDF page it rests on. Every report records each spec's version.
 - **One recording per page.** Key presses and form entries go to the recording, never the live site, and every check sees the same page.
@@ -114,14 +114,22 @@ Time limits, per-test budgets, measured timings and running several pages at onc
 
 ## Use it
 
-**[Get started](docs/how-to/get-started.md)** covers Windows, macOS and Linux, from a clone or from the container image, and connecting Claude Code. No sign-in is needed to run it yourself. The short version, from a clone with [uv](https://docs.astral.sh/uv/) and Google Chrome:
+**[Get started](docs/how-to/get-started.md)** has step-by-step instructions for Windows, macOS, Linux and Docker. You don't need to sign in to run TOBI yourself.
+
+If you have [uv](https://docs.astral.sh/uv/) and Google Chrome, download this repository and run these commands in its folder to connect TOBI to Claude Code:
 
 ```bash
 cp .env.example .env && uv sync
 claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
 ```
 
-Or with only Docker:
+You can also [test a page without an LLM](docs/how-to/get-started.md#test-a-page-without-an-llm): anything TOBI's rules can't decide is left for a person. Run the first command above, then:
+
+```bash
+uv run tobi508 test https://www.section508.gov/
+```
+
+To use TOBI with Claude Code and Docker, without downloading the repository:
 
 ```bash
 claude mcp add tobi508 -- docker run -i --rm -e MCP_TRANSPORT=stdio ghcr.io/abbybowman/tobi508:latest
