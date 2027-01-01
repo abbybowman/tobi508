@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bridge repairs</title>
+<style>
+body{font-family:sans-serif;margin:0} .skip{position:absolute;left:-999px} .skip:focus{left:8px;top:8px;background:#fff}
+header{background:#162e51;color:#fff;padding:8px} header a{color:#fff} nav ul{list-style:none;margin:0;padding:0;display:flex;gap:12px}
+footer ul{list-style:none;display:flex;gap:12px} 
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><p>An official website of the Example Agency.</p><a href="/9x/a1-home.html"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Example Agency home" width="40" height="20"></a>
+<form role="search" action="/9x/search.html"><label for="q">Search the site</label> <input id="q" name="q" type="search"> <button type="submit">Search</button></form>
+<nav aria-label="Main"><ul><li><a href="/9x/a1-home.html">Home</a></li><li><a href="/9x/a2-benefits.html">Benefits</a></li><li><a href="/9x/services.html">Services</a></li><li><a href="/9x/about.html">About us</a></li><li><a href="/9x/contact.html">Contact</a></li></ul></nav></header>
+<main id="main" tabindex="-1"><h1>Bridge repairs</h1><p>The bridge is open.</p><div class="tools"><button type="button" id="r-panel" aria-expanded="false" aria-controls="a1">r-panel</button><div id="a1" hidden>Opening hours <span style="display:none">Staff only</span><a href="/9x/map.html" aria-label="Map"><svg width="9" height="9"><title>x</title></svg></a></div>
+<button type="button" id="r-tab-on" role="tab" aria-selected="true" aria-controls="a2">r-tab-on</button><button type="button" id="r-tab-off" role="tab" aria-selected="false" aria-controls="a3">r-tab-off</button><div id="a2">Ferry times</div><div id="a3" hidden>Bridge times</div>
+<div><button type="button" id="r-drop" aria-expanded="false" data-bs-toggle="dropdown">r-drop</button><ul class="dropdown-menu" style="display:none"><li>Small file</li><li>Large file</li></ul></div>
+<button type="button" id="r-tip" data-bs-toggle="tooltip" data-bs-trigger="focus" data-bs-html="true" data-bs-title="&lt;b>Open&lt;/b> until noon">r-tip</button>
+<button type="button" id="r-slide" data-bs-target="#car" data-bs-slide-to="1">r-slide</button><div id="car"><div class="carousel-item">First slide</div><div class="carousel-item" style="display:none">Second slide</div></div>
+<button type="button" id="r-copy" data-link="https://example.test/a">r-copy</button><button type="button" id="r-copy-jq" data-link="https://example.test/b">r-copy-jq</button>
+<button type="button" id="n-missing" aria-expanded="false" aria-controls="none">n-missing</button>
+<button type="button" id="n-empty" aria-expanded="false" aria-controls="b1">n-empty</button><div id="b1" hidden></div>
+<button type="button" id="n-on-show" aria-expanded="false" aria-controls="b2">n-on-show</button><div id="b2">Already here</div>
+<button type="button" id="n-not-said" aria-controls="b3">n-not-said</button><div id="b3" hidden>Filter</div>
+<button type="button" id="n-server" aria-expanded="false" aria-controls="b4" onclick="fetch('/9x/x.json')">n-server</button><div id="b4" hidden>Wait</div>
+<button type="button" id="n-server-script" aria-expanded="false" aria-controls="b5">n-server-script</button><div id="b5" hidden>Wait</div>
+<button type="button" id="n-in-hidden" aria-expanded="false" aria-controls="b6">n-in-hidden</button><div hidden><div id="b6" hidden>Deep</div></div>
+<button type="button" id="n-same-id-1" aria-expanded="false" aria-controls="b7">n-same-id-1</button><button type="button" id="n-same-id-2" aria-expanded="false" aria-controls="b7">n-same-id-2</button><div id="b7" hidden>One</div><div id="b7" hidden>Two</div>
+<button type="button" id="n-tip-hint" data-bs-toggle="tooltip" data-bs-title="Prints this page" onclick="print()">n-tip-hint</button>
+<button type="button" id="n-tip-print" data-bs-toggle="tooltip" data-bs-trigger="focus" data-bs-title="Prints this page" onclick="print()">n-tip-print</button>
+<button type="button" id="n-copy-two" data-link="https://example.test/c" data-home="https://example.test/">n-copy-two</button>
+<button type="button" id="n-copy-other" data-home="https://example.test/">n-copy-other</button>
+<button type="button" id="n-copy-opens" data-link="https://example.test/d">n-copy-opens</button>
+<button type="button" id="n-scroll" onclick="document.getElementById('car').scrollLeft+=90">n-scroll</button></div></main>
+<footer><ul><li><a href="/9x/privacy.html">Privacy</a></li><li><a href="/9x/accessibility.html">Accessibility</a></li><li><a href="/9x/foia.html">FOIA</a></li></ul><p>Example Agency, 100 Main Street.</p></footer>
+<script>const on=(id,f)=>document.getElementById(id).addEventListener('click',f);
+const copy=(e)=>navigator.clipboard.writeText(e.currentTarget.dataset.link);
+on('r-copy',copy);on('n-copy-two',copy);on('n-copy-other',()=>navigator.clipboard.writeText(document.title));
+on('n-copy-opens',(e)=>{navigator.clipboard.writeText(e.currentTarget.dataset.link);location.href='/9x/a1-home.html'});
+on('n-server-script',()=>{fetch('/9x/x.json')});
+// A page-wide jQuery handler, as jQuery keeps it.
+const jq=function(){navigator.clipboard.writeText($(this).attr('data-link'))};
+window.jQuery={_data:(n)=>n===document?{click:[{selector:'#r-copy-jq',handler:jq}]}:undefined};</script>
+</body></html>
