@@ -2,13 +2,21 @@
 what it asks, on pages whose names cannot give the answer away. Rules before
 any answer; no judge runs here."""
 
+import asyncio
+import json
+import math
+import time
+from types import SimpleNamespace
+
 import pytest
 
 from tobi508.checks import t9c
+from tobi508.checks.base import OUT_OF_BUDGET_MSG
+from tobi508.checks.t9c_functions import AndiPage, Comp
 from tobi508.models import TestId
 from tobi508.pipeline import evidence_name
 
-from .harness import run_shared
+from .harness import run_shared, run_tests
 
 SKIP = ("Skip to main content", "Skip to main content")
 
@@ -312,3 +320,121 @@ async def test_function_first(case, settings, server):
         name, n = NOT_CLICKED[case]
         got = [c for p in st.pages for c in p.comps if c.andi_name == name]
         assert len(got) == n and not any(c.result for c in got)
+
+
+J2_SAME = {"choice": "pairs", "same_pairs": [[1, 1]]}
+
+
+@pytest.mark.parametrize(
+    ("answers", "outcome", "rows"),
+    [
+        # One control under two names, as a click shows it: then J1.
+        ({"J2": J2_SAME, "J1": {"choice": "inconsistent"}}, "FAIL", {"C4"}),
+        ({"J2": {"choice": "none"}}, "PASS", set()),
+        (
+            {"J2": {"choice": "pairs", "maybe_pairs": [[1, 1]]}},
+            "NEEDS_REVIEW",
+            {"L3"},
+        ),
+        ({"J2": {"choice": "unsure"}}, "NEEDS_REVIEW", {"L3"}),
+        # Not in the lists, or "pairs" with none: no answer.
+        (
+            {"J2": {"choice": "pairs", "same_pairs": [[1, 7]]}},
+            "NEEDS_REVIEW",
+            {"L3"},
+        ),
+        ({"J2": {"choice": "pairs"}}, "NEEDS_REVIEW", {"L3"}),
+    ],
+)
+async def test_what_clicks_showed_is_asked_without_names(
+    answers, outcome, rows, settings, server
+):
+    asked_first: list = []
+    got = await run_tests(
+        settings,
+        f"{server.base}/9x/u50-files.html",
+        ["9.C"],
+        {"9.C": answers},
+        other_pages=[f"{server.base}/9x/u51-files-renamed.html"],
+        asked=asked_first,
+    )
+    (q,) = asked_first
+    assert q.question_id.endswith("-J2")
+    shown = json.dumps(q.input)
+    assert "Deck plan" in shown and "Timetable" in shown
+    assert "Downloads" not in shown and "Get the papers" not in shown
+    f = got["9.C"]
+    assert f.outcome.value == outcome, f.rows
+    assert rows <= {r.rpartition(":")[2] for r in f.rows}, f.rows
+
+
+async def test_what_the_run_opened_before_is_not_clicked_again(settings, server):
+    """5.A opens the tested page's menu (reveal.py); 9.C reads what appeared
+    there and clicks only the other page's."""
+    pages = "u50-files", "u51-files-renamed"
+    alone, _ = await read(settings, server, *pages)
+    beside, _ = await read(settings, server, *pages, tests=("5.A", "9.C"))
+    shows = lambda st: [  # noqa: E731
+        c.result["shows"] for p in st.pages for c in p.comps if c.result
+    ]
+    assert shows(alone) == shows(beside) and len(shows(alone)) == 2
+    assert "kinds" not in next(c.result for c in beside.pages[0].comps if c.result)
+
+
+def _page(n: int, *names: str) -> AndiPage:
+    return AndiPage(
+        n=n,
+        ran=True,
+        url=f"https://x.test/{n}",
+        comps=[
+            Comp(k=k, css=f"#b{k}", role="button", andi_name=x, act={"build": x})
+            for k, x in enumerate(names)
+        ],
+    )
+
+
+async def _clicked(monkeypatch, n: int, deadline: float = math.inf):
+    """9.C's clicks on two pages of `n` buttons each, none of which does a
+    thing, and how many ran at once."""
+    now, most = 0, 0
+
+    async def press(*_a, **_k):
+        nonlocal now, most
+        now += 1
+        most = max(most, now)
+        await asyncio.sleep(0)
+        now -= 1
+        return {"kinds": []}
+
+    monkeypatch.setattr(t9c, "press", press)
+    st = t9c.State9C(
+        pages=[_page(0, *(f"a{i}" for i in range(n))), _page(1, *"bc")],
+    )
+    ctx = SimpleNamespace(
+        cache={},
+        pages=[SimpleNamespace(n=1, har_sha=None, new_page=None)],
+        new_page=None,
+        quiet_ms=0,
+        clicks_at_once=3,
+    )
+    ctx.out_of_time = lambda record: (
+        time.monotonic() > deadline and not record.append(OUT_OF_BUDGET_MSG)
+    )
+    await t9c.click(ctx, st)
+    t9c.match(st)
+    return st, most
+
+
+async def test_clicks_run_three_at_once_and_stop_at_twenty(monkeypatch):
+    st, most = await _clicked(monkeypatch, 5)
+    assert (st.clicks, most, st.incomplete) == (7, 3, [])
+    st, _ = await _clicked(monkeypatch, 25)
+    assert st.clicks == 22 and "Only 20 of the 25" in st.incomplete[0]
+
+
+async def test_out_of_time_is_never_a_pass(monkeypatch):
+    st, _ = await _clicked(monkeypatch, 2, deadline=0)
+    assert st.clicks == 0 and st.incomplete
+    st.unclear.clear()  # even with nothing else left open
+    f = t9c.evaluate(st, [])
+    assert (f.outcome.value, f.rows[-1]) == ("NEEDS_REVIEW", "G3")

@@ -98,7 +98,7 @@ Wrong PASS or DOES NOT APPLY results found on test pages built to probe each tes
 - **5.A-5.C:** fields inside a closed web component ([known limits](docs/KNOWN-LIMITS.md#5a-to-5h-forms)).
 - **5.D:** ticking an item removes it, the list fills up again, and focus lands on a different item ([known limits](docs/KNOWN-LIMITS.md#5a-to-5h-forms)).
 - **Any test:** a page that looks finished, then draws a form or controls many seconds later ([known limits](docs/KNOWN-LIMITS.md#every-test)).
-- **9.C:** links or icons in a page's content that do the same thing under different names (buttons and fields are compared since 9.C 1.14.0; [roadmap](docs/ROADMAP.md#later)).
+- **9.C:** links in a page's running text, or built differently on each page, that go to the same address under different names.
 <!-- known-gaps:end -->
 
 Most of the pages that found them are in [the code review](docs/reviews/2026-11-11-code-review.md). [KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md) has every known limit, including what TOBI leaves for a person.

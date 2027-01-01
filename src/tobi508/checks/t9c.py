@@ -356,6 +356,12 @@ async def click(ctx: RunContext, st: State9C) -> None:
         for c in todo[p.n].values():
             groups[(c.act.get("build"), said(c))].append(c)
         jobs += [one(p, g, known) for g in list(groups.values())[:CLICK_MAX]]
+        if len(groups) > CLICK_MAX:
+            where = f"other page {p.n}" if p.n else "the tested page"
+            st.incomplete.append(
+                f"Only {CLICK_MAX} of the {len(groups)} controls of {where} whose "
+                "code does not say what they do were tried."
+            )
     await asyncio.gather(*jobs)
 
 

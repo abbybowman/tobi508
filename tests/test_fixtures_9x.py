@@ -179,10 +179,9 @@ EXPECTED: dict[str, tuple[str, list[str], dict[str, str], dict]] = {
     # are not paired by address (round 2: Home and Help, key Pass). The
     # header, menu and search still agree. "renamed" above is the nearest
     # case that must still FAIL: the same change in the menu.
-    # Step 19b (9.C 1.14.0; #138, Abby 2026-11-22): controls in the pages'
-    # own content are paired by function, then asked about (J1). By their
-    # first word: "Subscribe to updates" and "Subscribe" (inconsistent:
-    # FAIL) ...
+    # Buttons in the pages' own content are matched by what a click does
+    # (1.15.0), then asked about (J1). One sign-up panel, opened by
+    # "Subscribe to updates" and by "Subscribe" (inconsistent: FAIL) ...
     "content-button-same-action-word": (
         "s1-subscribe-updates",
         ["s2-subscribe"],
@@ -190,33 +189,34 @@ EXPECTED: dict[str, tuple[str, list[str], dict[str, str], dict]] = {
         {"9.C": {"J1": {"choice": "inconsistent"}}},
     ),
     # ... and the pair that must not FAIL: "Download report" and "Download
-    # map" do different things (J1: different function, dropped). Not the
-    # rubric's own examples, so the judge eval tests judging, not copying.
+    # map" each download a file, not the same one (J1: different function,
+    # dropped). Not the rubric's own examples, so the judge eval tests
+    # judging, not copying.
     "content-buttons-same-word-different-things": (
         "s3-download-report",
         ["s4-download-map"],
         {"9.C": "PASS"},
         {"9.C": {"J1": {"choice": "different_function"}}},
     ),
-    # By their place in the content: "Share this page" and "Send to a
-    # friend" in the same spot (inconsistent: FAIL) ...
+    # No word in common, one share panel: "Share this page" and "Send to a
+    # friend" (inconsistent: FAIL) ...
     "content-button-same-place": (
         "s5-share",
         ["s6-send"],
         {"9.C": "FAIL"},
         {"9.C": {"J1": {"choice": "inconsistent"}}},
     ),
-    # ... and the pair that must not FAIL: "Share this page" and "Print" in
-    # that spot do different things.
+    # ... and "Share this page" and "Print" in that same spot do different
+    # things, as the clicks show: no match, and nothing to ask.
     "content-buttons-same-place-different-things": (
         "s5-share",
         ["s7-print-here"],
         {"9.C": "PASS"},
-        {"9.C": {"J1": {"choice": "different_function"}}},
+        {},
     ),
     # ... and filters are not paired at all: a checkbox's name is a value
     # ("Mars (499)" / "Mars and its moons", round 1's search and missions
-    # pages, key Pass), not an action; only buttons pair by word or place.
+    # pages, key Pass), not an action; and a value is not compared.
     "content-filters-not-paired": (
         "s8-filter-mars-count",
         ["s9-filter-mars-moons"],
@@ -232,21 +232,20 @@ EXPECTED: dict[str, tuple[str, list[str], dict[str, str], dict]] = {
         {"9.C": "PASS"},
         {},
     ),
-    # ... a title that says something else is still asked about: the same
-    # action on different items is consistent ...
+    # ... and a title that names the card's own item is no difference.
     "cards-title-names-item": (
         "t3-cards-title-names-item",
         ["t2-cards-no-title"],
         {"9.C": "PASS"},
-        {"9.C": {"J1": {"choice": "consistent"}}},
+        {},
     ),
-    # ... and so is a title that repeats the name when one side is not a web
-    # address: an email link and a page do different things (dropped).
+    # One name on an email link and on a link to a page: two functions, so
+    # they are not matched and nothing is asked.
     "same-name-email-and-page": (
         "t4-press-office-email",
         ["t5-press-office-page"],
         {"9.C": "PASS"},
-        {"9.C": {"J1": {"choice": "different_function"}}},
+        {},
     ),
     "body-links-reworded": (
         "g1-body-links",
@@ -406,11 +405,11 @@ ROWS = {
     ("nav-css-order", "9.B"): ["N4"],
     ("renamed", "9.C"): ["C1"] * 10 + ["C4", "C4"],
     ("paging", "9.C"): ["C1", "C3", "C3"],
-    ("cards-title-repeats-name", "9.C"): ["C1"] * 14,
-    ("cards-title-names-item", "9.C"): ["C1"] * 12 + ["C3"] * 2,
-    ("same-name-email-and-page", "9.C"): ["C1"] * 12 + ["C5"],
-    ("unnamed-controls-only", "9.C"): ["C0", "C0"],
-    ("unnamed-controls-beside-named", "9.C"): ["C1", "C1", "C0"],
+    ("cards-title-repeats-name", "9.C"): ["C1"] * 13,
+    ("cards-title-names-item", "9.C"): ["C1"] * 13,
+    ("same-name-email-and-page", "9.C"): ["C1"] * 12,
+    ("unnamed-controls-only", "9.C"): ["C0"],
+    ("unnamed-controls-beside-named", "9.C"): ["C1", "C1"],
 }
 
 
@@ -463,25 +462,58 @@ async def test_page_over_the_cap_is_not_performed(case, settings, server, drafts
     assert got["9.C"].rows[-1] == "G3", got["9.C"].rows
 
 
+def _menu_link(k, name, href, region="navigation", key="", desc="", role="link"):
+    """Built evidence: one link or button as 9.C reads it."""
+    from tobi508.checks.t9c_functions import Comp
+
+    return Comp(
+        k=k,
+        css=f"a{k}",
+        role=role,
+        href=href,
+        region_role=region,
+        regions=[key] if key else [],
+        andi_name=name,
+        andi_desc=desc,
+        act={"raw": href, "build": "a"},
+    )
+
+
+def _compared(here, there):
+    """[(what a match's names are, the names here, the names there)]"""
+    from tobi508.checks.t9c_functions import AndiPage, compare
+
+    a = AndiPage(n=0, ran=True, url="https://x.test/a", comps=here)
+    b = AndiPage(n=1, ran=True, url="https://x.test/b", comps=there)
+    return [
+        (m.result, [c.andi_name for c in m.here], [c.andi_name for c in m.there])
+        for m in compare(a, b).matches
+    ]
+
+
 def test_9c_page_over_the_cap_is_never_pass_or_dna():
-    """A page over the read cap has controls that were never paired, so
-    agreeing pairs (G5) or no pairs (A3) cannot decide (spec 1.1.0). Built
+    """A page over the read cap has controls that were never read, so
+    agreeing matches (G5) or none (A3) cannot decide (spec 1.1.0). Built
     evidence: no fixture page this large is worth vendoring."""
-    from tobi508.checks.t9c import AndiPage, Comp, Pair, State9C, evaluate
+    from tobi508.checks.t9c import AndiPage, State9C, evaluate, match
 
-    def page(n, truncated):
-        c = Comp(k=0, css="a", role="link", href="/home", andi_name="Home")
-        return AndiPage(n=n, ran=True, truncated=truncated, comps=[c])
+    def state(cut=(), there="/home"):
+        pages = [
+            AndiPage(n=n, ran=True, truncated=n in cut, url=f"https://x.test/p{n}x")
+            for n in (0, 1)
+        ]
+        pages[0].comps = [_menu_link(0, "Home", "/home")]
+        pages[1].comps = [_menu_link(0, "Home", there)]
+        st = State9C(pages=pages)
+        match(st)
+        return st
 
-    pair = Pair(id="p1-0", page=1, here=0, there=0, by="destination")
-    full = State9C(pages=[page(0, False), page(1, False)], pairs=[pair])
-    assert evaluate(full, []).outcome.value == "PASS"
-    over = State9C(pages=[page(0, False), page(1, True)], pairs=[pair])
-    f = evaluate(over, [])
+    assert evaluate(state(), []).outcome.value == "PASS"
+    f = evaluate(state(cut=(1,)), [])
     assert (f.outcome.value, f.rows[-1]) == ("NEEDS_REVIEW", "G3"), f.rows
     assert "other page 1" in f.summary
-    none = State9C(pages=[page(0, True), page(1, False)], pairs=[])
-    assert evaluate(none, []).outcome.value == "NEEDS_REVIEW"
+    assert evaluate(state(there="/b"), []).outcome.value == "DNA"
+    assert evaluate(state((0,), "/b"), []).outcome.value == "NEEDS_REVIEW"
 
 
 @pytest.mark.parametrize("case", ["lab-pages", "links-only-in-main"])
@@ -593,74 +625,41 @@ def test_9b_page_over_the_cap_is_never_dna():
     )
 
 
-def test_9c_pairs_by_destination_only_inside_a_repeated_block():
-    """1.5.0 (fix 14): the same address from the pages' own content is not a
-    repeated component; from the header, menu, search or footer it is. Built
-    evidence: the page pair is g1/g2 against a5-renamed."""
-    from tobi508.checks.t9c import AndiPage, Comp, make_pairs
-
-    def comp(k, region, name, href="/apply"):
-        return Comp(
-            k=k, css=f"a{k}", role="link", href=href, region_role=region, andi_name=name
-        )
-
-    here = AndiPage(
-        n=0,
-        ran=True,
-        comps=[
-            comp(0, "", "benefits application guide"),
-            comp(1, "navigation", "Apply"),
-        ],
-    )
-    there = AndiPage(
-        n=1,
-        ran=True,
-        comps=[comp(0, "", "See how to apply"), comp(1, "navigation", "Apply now")],
-    )
-    got = [(p.here, p.there, p.by) for p in make_pairs(here, there)]
-    assert got == [(1, 1, "destination")], got
-    # A sidebar (complementary) is not a repeated block either.
-    side = AndiPage(n=0, ran=True, comps=[comp(0, "complementary", "Related guide")])
-    side2 = AndiPage(n=1, ran=True, comps=[comp(0, "complementary", "Learn more")])
-    assert make_pairs(side, side2) == []
+def test_9c_one_address_in_running_text_is_no_repeated_component():
+    """Spec Terms: links in running text are worded for their sentence; the
+    same address in a menu is one component. Built evidence: the page pair
+    is g1/g2 against a5-renamed."""
+    here = [
+        _menu_link(0, "benefits application guide", "/apply", ""),
+        _menu_link(1, "Apply", "/apply"),
+    ]
+    there = [
+        _menu_link(0, "See how to apply", "/apply", ""),
+        _menu_link(1, "Apply now", "/apply"),
+    ]
+    here[0].act["in_text"] = there[0].act["in_text"] = True
+    assert _compared(here, there) == [("differ", ["Apply"], ["Apply now"])]
+    # Built differently (a card's picture, a title): two components.
+    there[0].act |= {"in_text": False, "build": "a.card"}
+    here[0].act["in_text"] = False
+    assert _compared(here, there) == [("differ", ["Apply"], ["Apply now"])]
 
 
 @pytest.mark.parametrize(
-    ("role", "here", "there", "desc", "row"),
+    ("desc", "names"),
     [
-        # Both open web addresses: a description equal to the name is none.
-        ("link", "https://x.gov/1", "https://x.gov/2", "Go to this page", "C1"),
-        ("link", "https://x.gov/1", "https://x.gov/2", " go to  THIS page", "C1"),
-        # It says something else: asked.
-        ("link", "https://x.gov/1", "https://x.gov/2", "Opens in a new window", "J1?"),
-        # One side is no web address, or it is no link: asked.
-        ("link", "", "https://x.gov/2", "Go to this page", "J1?"),
-        ("link", "https://x.gov/1", "", "Go to this page", "J1?"),
-        ("link", "#part", "https://x.gov/2", "Go to this page", "J1?"),
-        ("link", "mailto:a@x.gov", "https://x.gov/2", "Go to this page", "J1?"),
-        ("link", "", "", "Go to this page", "J1?"),
-        ("button", "", "", "Go to this page", "J1?"),
+        # A description that only repeats the name is none ...
+        ("Go to this page", "same"),
+        (" go to  THIS page", "same"),
+        # ... one that says something else is asked about.
+        ("Opens in a new window", "differ"),
     ],
 )
-def test_9c_a_description_that_repeats_the_name(role, here, there, desc, row):
-    """Spec 9.C Terms: a description that only repeats its own link's name
-    counts as none only when both links go to web addresses."""
-    from tobi508.checks.t9c import AndiPage, Comp, State9C, _row, make_pairs
-
-    def page(n, href, d):
-        c = Comp(
-            k=0,
-            css="a",
-            role=role,
-            href=href,
-            andi_name="Go to this page",
-            andi_desc=d,
-        )
-        return AndiPage(n=n, ran=True, comps=[c])
-
-    pages = [page(0, here, desc), page(1, there, "")]
-    st = State9C(pages=pages, pairs=make_pairs(*pages))
-    assert [_row(st, p)[0] for p in st.pairs] == [row]
+def test_9c_a_description_that_repeats_the_name(desc, names):
+    """Spec 9.C Terms, *agree*."""
+    here = [_menu_link(0, "Go to this page", "/x", desc=desc)]
+    there = [_menu_link(0, "Go to this page", "/x")]
+    assert [m[0] for m in _compared(here, there)] == [names]
 
 
 async def test_the_tested_page_again_with_other_bytes_is_not_compared(
@@ -731,47 +730,30 @@ def test_text_share_and_near_copy():
     assert text_share(page("u", []), page("u", [])) == 0.0
 
 
-def test_9c_destination_pairs_only_within_one_block():
+def test_9c_one_address_is_one_component_only_within_one_block():
     """1.10.0 (step 6f): round 1's "Home" pairs. A footer link and a story
     bar's logo go to one address and are not one component; a breadcrumb and
     the story bar are both navigation but named differently. The same footer
-    on two pages still pairs, worded however it is."""
-    from tobi508.checks.t9c import AndiPage, Comp, make_pairs
+    on two pages still matches, worded however it is."""
 
-    def comp(k, region, key, name):
-        return Comp(
-            k=k,
-            css=f"a{k}",
-            role="link",
-            href="https://x.test",
-            region_role=region,
-            regions=[key],
-            andi_name=name,
-        )
+    def link(k, region, key, name):
+        return _menu_link(k, name, "https://x.test", region, key)
 
-    here = AndiPage(
-        n=0,
-        ran=True,
-        comps=[
-            comp(0, "contentinfo", "contentinfo|@1", "Home"),
-            comp(1, "navigation", "navigation|Breadcrumbs", "Home"),
-        ],
+    here = [
+        link(0, "contentinfo", "contentinfo|@1", "Home"),
+        link(1, "navigation", "navigation|Breadcrumbs", "Home"),
+    ]
+    story = [link(0, "navigation", "navigation|#feature-nav", "Return home")]
+    assert _compared(here, story) == []
+    # Positional names say nothing: navigation @2 here and @1 there match.
+    got = _compared(
+        [link(0, "navigation", "navigation|@2", "Home")],
+        [link(0, "navigation", "navigation|@1", "Start")],
     )
-    story = AndiPage(
-        n=1,
-        ran=True,
-        comps=[comp(0, "navigation", "navigation|#feature-nav", "Return home")],
+    assert got == [("differ", ["Home"], ["Start"])]
+    # The same footer, worded two ways, still matches (and fails).
+    got = _compared(
+        [link(0, "contentinfo", "contentinfo|@1", "Sign in")],
+        [link(0, "contentinfo", "contentinfo|@1", "Log in")],
     )
-    assert make_pairs(here, story) == []
-    # Positional names say nothing: navigation @2 here and @1 there pair.
-    a = AndiPage(n=0, ran=True, comps=[comp(0, "navigation", "navigation|@2", "Home")])
-    b = AndiPage(n=1, ran=True, comps=[comp(0, "navigation", "navigation|@1", "Start")])
-    assert [(p.here, p.there) for p in make_pairs(a, b)] == [(0, 0)]
-    # The same footer, worded two ways, still pairs (and fails).
-    f1 = AndiPage(
-        n=0, ran=True, comps=[comp(0, "contentinfo", "contentinfo|@1", "Sign in")]
-    )
-    f2 = AndiPage(
-        n=1, ran=True, comps=[comp(0, "contentinfo", "contentinfo|@1", "Log in")]
-    )
-    assert [(p.here, p.there) for p in make_pairs(f1, f2)] == [(0, 0)]
+    assert got == [("differ", ["Sign in"], ["Log in"])]

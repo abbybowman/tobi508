@@ -70,10 +70,6 @@ has. A row filed as an issue is worked as
 
 ## Later
 
-- **9.C: links and icons in the pages' own content** that do the same
-  thing under different names (pairing content links by place gave 83
-  pairs on rounds 2 and 3, all different things, 2026-11-22). An icon
-  pairs only once the ANDI read keeps the image's address.
 - **4.E's dialogs on focus could read `cause.py`** (who moved focus; 5.D
   1.16.0, #167).
 - **A list of the rules' judgment calls:** the calls the specs make where
