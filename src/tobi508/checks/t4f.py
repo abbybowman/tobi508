@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from PIL import Image, ImageDraw, ImageFont
 from pydantic import BaseModel, Field
 
 from tobi508 import reveal
@@ -36,6 +37,7 @@ from tobi508.walk import KeyboardWalk, drawn_late
 # Spec constants.
 ROW_TOLERANCE_MIN = 8
 BADGE_MAX = 60
+BADGE_RGB = (204, 0, 0)  # the order image's #c00
 MIN_DRAWN_PX = 4  # a stop smaller than this each way has no visible box
 HOOK = "order4f"
 
@@ -113,6 +115,13 @@ J1_QUESTION = (
     "does_not_preserve, does_not_matter (order cannot affect meaning here), or "
     "unsure, and give your reasons in a few plain words."
 )
+# 1.22.0 (#223): what opened, lettered on a picture of the page with it open.
+OPENED_QUESTION = (
+    " Image B shows the page with input.opened.opened_by open; the letters on it "
+    "are the tool's, and input.opened.revealed names what each letter marks (no "
+    "letter: it is not in the picture)."
+)
+MAX_LETTERS = 20
 # 1.13.0 (step 33a): a long page's order list skips from its first BADGE_MAX
 # elements to the ones the signals name.
 GAP_QUESTION = (
@@ -264,6 +273,7 @@ class Inst4F(BaseModel):
     keys: list[str] = Field(default_factory=list)
     detail: dict[str, Any] = Field(default_factory=dict)
     j1: dict[str, Any] | None = None
+    opened_image: str | None = None  # R with signals: the page with it open
 
 
 class State4F(BaseModel):
@@ -611,6 +621,51 @@ def signals(
     return out + scattered(fwd)
 
 
+def _letter(i: int) -> str:
+    return chr(ord("a") + i)
+
+
+def _opened_picture(ctx: RunContext, trig, inside: set[str], n: int):
+    """(picture, revealed): a copy of reveal.py's picture of the page with the
+    trigger open, a letter on each opened element that takes focus, and those
+    elements by letter and name. The picture is None when it cannot be made."""
+    from tobi508.opened import stop_key
+
+    w = trig.walked
+    named = {x.stop.path_key: x.stop.name for x in [*w.steps, *w.onward] if x.stop.name}
+    items = [x for x in trig.items if stop_key(x.key) in inside][:MAX_LETTERS]
+    revealed: list[dict[str, Any]] = [
+        {"letter": None, "name": named.get(stop_key(x.key)) or x.name} for x in items
+    ]
+    if not trig.picture or not items:
+        return None, revealed
+    try:
+        img = Image.open(ctx.rel / trig.picture).convert("RGB")
+        d = ImageDraw.Draw(img)
+        k = trig.picture_dpr
+        font = ImageFont.load_default(size=round(12 * k))
+        for i, x in enumerate(items):
+            if x.box is None or x.box[2] < MIN_DRAWN_PX or x.box[3] < MIN_DRAWN_PX:
+                continue
+            x0, y0 = x.box[0] * k, x.box[1] * k
+            x1, y1 = x0 + x.box[2] * k, y0 + x.box[3] * k
+            if x1 <= 0 or y1 <= 0 or x0 >= img.width or y0 >= img.height:
+                continue
+            d.rectangle([x0, y0, x1, y1], outline=BADGE_RGB, width=max(1, round(2 * k)))
+            # The letter sits above the corner, so it covers no text.
+            bx, by = max(0, x0 - 4 * k), max(0, y0 - 14 * k)
+            d.rectangle([bx, by, bx + 14 * k, by + 15 * k], fill=BADGE_RGB)
+            d.text((bx + 4 * k, by), _letter(i), fill="white", font=font)
+            revealed[i]["letter"] = _letter(i)
+        if not any(x["letter"] for x in revealed):
+            return None, revealed
+        out = ctx.shots / f"4f-opened-{n}.png"
+        img.save(out)
+        return out.resolve().relative_to(ctx.rel.resolve()).as_posix(), revealed
+    except Exception:
+        return None, [{**x, "letter": None} for x in revealed]
+
+
 def _trigger_label(trig) -> str:
     """By its visible text, with what a screen reader hears when that
     differs (reveal.named; round 3's "All" button, heard as "All All")."""
@@ -777,6 +832,10 @@ async def _reveal_shared(ctx: RunContext, st: State4F) -> None:
                         ),
                     }
                 )
+        if inst.signals:
+            # For J1 and for a person (1.22.0, #223): which elements opened.
+            inst.opened_image, revealed = _opened_picture(ctx, trig, inside, n)
+            inst.detail["revealed"] = revealed
         st.instances.append(inst)
 
 
@@ -1008,8 +1067,6 @@ def _overlap(a: list[float], b: list[float]) -> bool:
 
 def _crop(full: Path, boxes: list[list[float]], dpr: float, out: Path) -> bool:
     """Cut `boxes` out of the full-page order image and stack them."""
-    from PIL import Image
-
     img = Image.open(full).convert("RGB")
     parts = []
     for x, y, w, h in boxes:
@@ -1230,6 +1287,9 @@ def questions_for(st: State4F, evidence_refs: list[str]) -> list[OpenQuestion]:
             ]
         if inst.kind == "R":
             extra["opened"] = inst.detail
+        opened_image = f"{base}/{inst.opened_image}" if inst.opened_image else None
+        if opened_image:
+            extra["image_b_opened"] = opened_image
         out.append(
             OpenQuestion(
                 question_id=f"4.F-{inst.id}-J1",
@@ -1239,7 +1299,8 @@ def questions_for(st: State4F, evidence_refs: list[str]) -> list[OpenQuestion]:
                 instance=inst.id,
                 question=J1_QUESTION
                 + (GAP_QUESTION if gap else "")
-                + (NOT_DRAWN_QUESTION if st.undrawn else ""),
+                + (NOT_DRAWN_QUESTION if st.undrawn else "")
+                + (OPENED_QUESTION if opened_image else ""),
                 rubric=J1_RUBRIC + (NOT_DRAWN_RUBRIC if st.undrawn else ""),
                 input={
                     "part": "the whole page"
@@ -1258,7 +1319,7 @@ def questions_for(st: State4F, evidence_refs: list[str]) -> list[OpenQuestion]:
                 },
                 # The full page stays evidence for a person; the crop is J1's.
                 evidence_paths=evidence_refs
-                + [x for x in dict.fromkeys((image, full)) if x],
+                + [x for x in dict.fromkeys((image, opened_image, full)) if x],
             )
         )
     return out
@@ -1484,9 +1545,9 @@ def evaluate(st: State4F, evidence_refs: list[str]) -> Finding:
                 outcome=row.outcome,
                 plain=sentences[-1][1],
                 description=f"{inst.id} [{row.id} {row.outcome.value}] {inst.kind} {inst.label}",
-                evidence_refs=[st.order_image]
-                if st.order_image and inst.signals
-                else [],
+                evidence_refs=[
+                    x for x in (inst.opened_image, st.order_image) if x and inst.signals
+                ],
             )
         )
     page = first_match(PAGE_ROWS, {"results": results, "incomplete": st.incomplete})

@@ -40,6 +40,10 @@ INDICATOR_MARGIN_PX = 8  # "touching" for J1's facts and the ring bands
 # the element, 4 px wide, or a soft glow can end past 8 px. Widened once a
 # neighbour's ring could no longer pass an element (M6's both-ways count).
 REGION_MARGIN_PX = 16
+# The tool's box on J1's image B sits this far outside the element: past what
+# counts as touching it, inside the region every picture shows (1.15.0, #223:
+# at 2 px it covered all of a 1 px ring, fixture F09).
+MARK_GAP_PX = 12
 PIXEL_DELTA_VISIBLE = 8
 PIXEL_DELTA_STRONG = 40
 MIN_CHANGED_PX = 12
@@ -129,7 +133,8 @@ SNAP_FN = """function (useActive, itemId) {
 J1_QUESTION = (
     "Image A shows part of a web page without keyboard focus; image B shows the "
     "same part with keyboard focus on the outlined element: the magenta box in B "
-    "is the tool's mark for the element, drawn on a copy, not part of the page. "
+    "is the tool's mark, drawn on a copy a little way outside the element, not "
+    "part of the page. "
     "Image C marks the "
     "pixels that differ. Image D, when given, shows the same part just before "
     "focus reached the element, with focus on the element before it; image A is "
@@ -890,8 +895,8 @@ def _marked_on(rel: Path, e: dict[str, Any]) -> str | None:
         dpr = e.get("dpr") or 1
         cp = e["clip_view"]
         x, y, w, h = e["self_rect"]
-        box = [(x - cp[0]) * dpr - 2, (y - cp[1]) * dpr - 2]
-        box += [box[0] + w * dpr + 3, box[1] + h * dpr + 3]
+        x, y, w, h = _grow([x - cp[0], y - cp[1], w, h], MARK_GAP_PX)
+        box = [x * dpr, y * dpr, (x + w) * dpr - 1, (y + h) * dpr - 1]
         ImageDraw.Draw(img).rectangle(box, outline=MARK_RGB, width=max(1, round(dpr)))
         out = e["on"].replace("-on.png", "-on-marked.png")
         img.save(rel / out)

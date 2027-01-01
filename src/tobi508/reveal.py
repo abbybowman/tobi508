@@ -46,6 +46,7 @@ from tobi508.models import Stop
 from tobi508.observe import observe
 from tobi508.traverse import PATH_JS, Session, open_session, screenshot, settle
 
+MAX_ITEMS = 40  # opened elements named for 4.F's evidence
 MAX_TRIGGERS = 20
 MAX_SETS = 3  # check box or radio sets tried inside one opened trigger
 MAX_OPTIONS = 2  # options chosen in each set
@@ -176,6 +177,29 @@ TABS_FN = (
 )
 
 
+# The name and place on the screen of elements of the top document, by path.
+ITEMS_FN = (
+    "(chain, paths) => {"
+    + _COMMON_JS
+    + """
+  if (chainOf().join(' >> ') !== chain) return null;
+  return paths.map((p) => { const el = find(p); if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const t = el.getAttribute('aria-label') || el.innerText || (el.labels && el.labels[0] && el.labels[0].innerText) ||
+      el.getAttribute('title') || (el.querySelector('img') || {}).alt || '';
+    return { name: t.trim().split(/\\s+/).join(' ').slice(0, 80), box: [r.x, r.y, r.width, r.height] }; });
+}"""
+)
+
+
+class Item(BaseModel):
+    """Something focusable the opening showed (4.F J1's image B)."""
+
+    key: str  # "chain|path", as Walked.source_focusable
+    name: str = ""
+    box: list[float] | None = None  # on `Opened.picture`, in CSS px
+
+
 class Option(BaseModel):
     """One option chosen inside opened content."""
 
@@ -216,6 +240,8 @@ class Opened(BaseModel):
     dialog: bool = False
     read: bool | None = None  # ANDI read the opened state (None: not asked)
     picture: str | None = None
+    picture_dpr: float = 1.0
+    items: list[Item] = Field(default_factory=list)  # at most MAX_ITEMS
     options: list[Option] = Field(default_factory=list)
     # The Tab walk through what it opened (opened.py; 4.C, 4.E, 4.D, 5.D).
     walked: opened.Walked | None = None
@@ -431,6 +457,15 @@ async def _state(s: Session) -> dict[str, tuple[bool, bool]]:
         for p, foc, fld in got["items"]:
             out[f"{pre}|{p}"] = (bool(foc), bool(fld))
     return out
+
+
+async def _items(s: Session, keys: list[str]) -> list[Item]:
+    """The opened elements by name, and for the top document's their place on
+    the picture just taken. Facts for 4.F's evidence; nothing decides on them."""
+    top = [k[1:] for k in keys if k.startswith("|")]
+    got = (await _call_first(s, ITEMS_FN, ["", top]) or []) if top else []
+    at = {f"|{p}": x for p, x in zip(top, got, strict=False) if x}
+    return [Item(key=k, **at.get(k, {})) for k in keys]
 
 
 async def _in_region(s: Session, new: list[str], controls: str) -> list[str] | None:
@@ -821,9 +856,13 @@ async def _open_one(ctx, walk, out: Reveal, n: int, stop, why, hooks) -> None:
             ctx.shots.mkdir(parents=True, exist_ok=True)
             await screenshot(s.page, path=str(shot), animations="disabled")
             rec.picture = shot.resolve().relative_to(ctx.rel.resolve()).as_posix()
+            rec.picture_dpr = float(
+                await s.traversal.reader.evaluate_top("devicePixelRatio") or 1
+            )
         except Exception:
             pass
         new_foc = [k for k in info["new"] if info["after"][k][0]]
+        rec.items = await _items(s, new_foc[:MAX_ITEMS])
         if walking and new_foc and not read:
             # Nothing reads this load after the walk: walk it here.
             rec.walked = await opened.walk(

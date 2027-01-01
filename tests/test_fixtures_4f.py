@@ -499,3 +499,27 @@ def test_hedged_j1_is_unsure(choice, reasons, by, row):
         j1={"choice": choice, "reasons": reasons, "decided_by": by},
     )
     assert first_match(t4f.INSTANCE_ROWS, inst).id == row
+
+
+async def test_what_opened_is_lettered_for_the_judge(settings, server):
+    """1.22.0 (#223): image B shows the menu open with a letter on each thing
+    it revealed, and the input names them: an agent could not tell which
+    element had opened from the closed page and a count."""
+    from PIL import Image
+
+    got = await run_check(
+        settings,
+        f"{server.base}/4f/f36-menu-options-reached-late.html",
+        TestId.T4F,
+        "does_not_preserve",
+    )
+    [q] = got["asked"]
+    shown = q.input["opened"]["revealed"]
+    assert [x["letter"] for x in shown] == list("abcdefghijklmnopqrst")[: len(shown)]
+    assert shown and all(x["name"] for x in shown), shown
+    assert "Image B shows the page" in q.question
+    rid = got["run_id"]
+    pic = q.input["image_b_opened"]
+    assert pic in q.evidence_paths
+    img = Image.open(settings.runs_dir / rid / pic.split(rid + "/", 1)[1])
+    assert (204, 0, 0) in {c for _, c in img.convert("RGB").getcolors(1 << 24)}
