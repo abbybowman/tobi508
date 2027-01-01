@@ -266,10 +266,32 @@ async def click_page(
             c.act["result"] = got
 
 
+def identity(c: Comp) -> tuple:
+    return c.role, area(c), said(c), c.act.get("build"), c.act.get("controls")
+
+
+def same_controls(main: AndiPage, other: AndiPage) -> set[tuple]:
+    """Identities of the unclear controls both pages have: one control under
+    one name cannot be a component named two ways, so a click tells nothing."""
+    a, b = ({identity(c) for c in p.comps if needs_click(c, p)} for p in (main, other))
+    return a & b
+
+
 async def click_unclear(st: State9C, opens: dict[int, Any], quiet_ms: int) -> None:
+    main = st.pages[0]
+    todo: dict[int, dict[int, Comp]] = {p.n: {} for p in st.pages}
+    for o in st.pages[1:]:
+        related = st.kinship is None or not st.kinship.almost_nothing(o.n)
+        if not related:
+            continue
+        found = any(m.result == "same" for m in compare(main, o).matches)
+        skip = same_controls(main, o) if found else set()
+        for p in (main, o):
+            for c in p.comps:
+                if needs_click(c, p) and identity(c) not in skip:
+                    todo[p.n][c.k] = c
     for p in st.pages:
-        todo = [c for c in p.comps if needs_click(c, p)]
-        await click_page(p, opens[p.n], quiet_ms, todo)
+        await click_page(p, opens[p.n], quiet_ms, list(todo[p.n].values()))
 
 
 def result(c: Comp, page: AndiPage) -> tuple[str, list[str]]:
@@ -443,6 +465,12 @@ def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
     step(by_address(main), by_address(other))
     if not related:
         return out
+
+    # The same control on both pages: no match, and nothing to ask.
+    if any(m.result == "same" for m in out.matches):
+        twins = same_controls(main, other)
+        done_a.update(c.k for c in a if needs_click(c, main) and identity(c) in twins)
+        done_b.update(c.k for c in b if needs_click(c, other) and identity(c) in twins)
 
     # 4. What a click did; what the code said (2 and 3) still counts, so that a
     # reset button matches a script that clears the same field.

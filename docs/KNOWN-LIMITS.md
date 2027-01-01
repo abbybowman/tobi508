@@ -146,6 +146,7 @@ Each section has two tables:
 | 9.B | PASS | Links in the main content, outside any menu, are in a different order | None recorded |
 | 9.C | PASS | Links or icons in the pages' own content do the same thing under different names | Test page |
 | 9.C | PASS | A link in the content does the same job on each page ("Next story" / "Keep reading") but goes to another address under another name, and neither the code nor a page number says it is the next page | Test page |
+| 9.C | PASS | A button has the same name and code on both pages but does something else on one of them, which another button there does under another name | None recorded |
 | 9.C | PASS | The only controls the pages share have the same name but do different things, so the test should not apply | None recorded |
 | 9.C | PASS | A page's whole menu was renamed, so it looks like another part of the site and is left out | None recorded |
 | 9.C | PASS | Pictures that are not controls are named differently from page to page | None recorded |

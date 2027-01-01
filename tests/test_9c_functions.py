@@ -95,7 +95,7 @@ CASES = {
     "copy-same-name": (
         "u14-copy",
         "u16-copy-same-name",
-        ["copy this page's address"],
+        [],
         set(),
         set(),
     ),
@@ -126,15 +126,15 @@ CASES = {
     "menu-words-on-page": (
         "u25-menu-words-on-page",
         "u26-menu",
-        ["show: Bridges | Ferries"],
-        set(),
+        [],
+        {("Topics", "Subjects")},
         set(),
     ),
     "off-screen-until-scrolled": (
         "u27-off-screen",
         "u28-off-screen-other-page",
-        ["show: Send by email"],
-        set(),
+        [],
+        {("Share", "Send")},
         set(),
     ),
     # The bar slides in, and is visible, only once the page is scrolled.
@@ -156,7 +156,7 @@ CASES = {
     "card-buttons-other-items": (
         "u33-card-buttons",
         "u34-card-buttons-other-items",
-        ["open its own item"],
+        [],
         set(),
         set(),
     ),
@@ -212,7 +212,7 @@ CASES = {
         "u19-no-effect-same-name",
         [],
         set(),
-        {("Boost", "Boost")},
+        set(),
     ),
     # Unclear on one page only: it may be the other page's unmatched button.
     "no-effect-and-copy": (
@@ -240,6 +240,10 @@ CASES = {
 }
 
 
+# The same control on both pages: no click, and no question.
+SAME_CONTROL = {"no-effect-same-name": "Boost", "copy-same-name": "Copy link"}
+
+
 @pytest.mark.parametrize("case", sorted(CASES))
 async def test_function_first(case, settings, server, monkeypatch):
     monkeypatch.setattr(t9c, "SCRATCH_CLICK", True, raising=False)
@@ -264,3 +268,6 @@ async def test_function_first(case, settings, server, monkeypatch):
     matched = getattr(d, "matched", set())
     assert set(same) <= matched, matched
     assert d.outcome == ("NEEDS REVIEW" if ask or person else "PASS")
+    if name := SAME_CONTROL.get(case):
+        both = [c for p in st.pages for c in p.comps if c.andi_name == name]
+        assert len(both) == 2 and not any("result" in c.act for c in both)
