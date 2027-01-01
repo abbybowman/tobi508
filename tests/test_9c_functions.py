@@ -182,6 +182,21 @@ CASES = {
         set(),
         {("Boost", "Boost")},
     ),
+    # Unclear on one page only: it may be the other page's unmatched button.
+    "no-effect-and-copy": (
+        "u17-no-effect",
+        "u14-copy",
+        [],
+        set(),
+        {("Boost", "Copy link")},
+    ),
+    "copy-and-no-effect": (
+        "u14-copy",
+        "u17-no-effect",
+        [],
+        set(),
+        {("Copy link", "Boost")},
+    ),
     # Known limit: the code gives two addresses and no "next".
     "onward-link-no-clue": (
         "u20-onward-no-clue",

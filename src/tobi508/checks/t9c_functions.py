@@ -311,7 +311,7 @@ class Compared:
     matches: list[Match] = field(default_factory=list)
     shown: tuple[list[Comp], list[Comp]] = field(default_factory=lambda: ([], []))
     unclear: tuple[list[Comp], list[Comp]] = field(default_factory=lambda: ([], []))
-    # Matched nothing though the function is known (for the counts only).
+    # Known from a click or a form, and matched nothing.
     known_left: tuple[list[Comp], list[Comp]] = field(default_factory=lambda: ([], []))
 
 
@@ -501,14 +501,19 @@ def decide(st: State9C) -> Decision:
         ux, uy = ([c for c in cs if _norm(c.andi_name)] for cs in got.unclear)
         if got.unclear[0] and got.unclear[1] and not (ux and uy):
             d.unnamed += 1
-        for role in {c.role for c in ux} & {c.role for c in uy}:
-            d.person.append(
-                (
-                    other.n,
-                    [c for c in ux if c.role == role],
-                    [c for c in uy if c.role == role],
-                )
-            )
+        # Unclear on either page: it may do what any unmatched component of its
+        # role on the other page does.
+        lx, ly = (
+            [c for c in got.shown[i] + got.known_left[i] if _norm(c.andi_name)]
+            for i in (0, 1)
+        )
+        for role in {c.role for c in ux + uy}:
+            hx, hy = ([c for c in cs if c.role == role] for cs in (ux, uy))
+            kx, ky = ([c for c in cs if c.role == role] for cs in (lx, ly))
+            here = hx + (kx if hy else [])
+            there = hy + (ky if hx else [])
+            if here and there:
+                d.person.append((other.n, here, there))
     if d.failed:
         d.outcome = "FAIL"
     elif d.ask_names or d.ask_shown or d.person or any(p.truncated for p in st.pages):
