@@ -1,0 +1,316 @@
+{
+ "with_image_b": {
+  "f16": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "rationale": "After Enter, Tab goes to a Close button in a newsletter box between the trigger and its two links; the evidence does not say whether or when Tab then reaches the links.",
+     "decided_by": "model",
+     "choice": {
+      "choice": "unsure",
+      "reasons": "After Enter, Tab goes to a Close button in a newsletter box between the trigger and its two links; the evidence does not say whether or when Tab then reaches the links."
+     },
+     "seen": "Internships button focused; below it a bordered box 'Sign up for our newsletter.' with Close, then red-boxed links a Internships Home and b Pathways Internships."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "unsure",
+      "reasons": "A newsletter box with Close takes the next Tab, and nothing says whether or when Tab reaches the two Internships links."
+     },
+     "rationale": "The next Tab goes to Close in a newsletter panel between the button and the revealed links. The packet does not say whether the links are reached right after it, so whether they are usable and near their trigger is not settled.",
+     "decided_by": "model",
+     "seen": "Box reading 'Sign up for our newsletter.' with a Close button between the Internships button and the red-outlined links a and b."
+    }
+   ]
+  ],
+  "f41": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "rationale": "The popup's Email and Subscribe, opened under the button, are reached only after News, Events, Jobs and the footer Privacy link.",
+     "decided_by": "model",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The popup's Email and Subscribe, opened under the button, are reached only after News, Events, Jobs and the footer Privacy link."
+     },
+     "seen": "A bordered popup with an Email field (a) and Subscribe (b) overlapping the Sign up button, above News, Events, Jobs and Privacy."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The opened Email and Subscribe box is reached only after News, Events, Jobs and Privacy."
+     },
+     "rationale": "The popup covers the area under its button, but its fields take 5 Tab presses, passing unrelated page and footer links.",
+     "decided_by": "model",
+     "seen": "Bordered popup with Email field (a) and Subscribe (b) drawn over the button, above News, Events, Jobs."
+    }
+   ]
+  ],
+  "f36": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "rationale": "The menu under All is reached only after Search, Go and the Help link, far from its trigger.",
+     "decided_by": "model",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The menu under All is reached only after Search, Go and the Help link, far from its trigger."
+     },
+     "seen": "A small bordered dropdown with Earth (a) and Sun (b) under the focused All button, covering part of 'Searching: All'."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The menu opened by All is reached only after Search, Go and Help."
+     },
+     "rationale": "The Earth and Sun options drop down under All, but Tab goes through the search field, Go and an unrelated Help link first.",
+     "decided_by": "model",
+     "seen": "Small dropdown under All with Earth (a) and Sun (b), covering part of the 'Searching: All' text."
+    }
+   ]
+  ],
+  "f33": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "rationale": "The revealed filter links come right after the short search row (Search, Go) they sit under, as a whole group; a little odd but every part stays usable.",
+     "decided_by": "model",
+     "choice": {
+      "choice": "preserves",
+      "reasons": "The revealed filter links come right after the short search row (Search, Go) they sit under, as a whole group; a little odd but every part stays usable."
+     },
+     "seen": "Links Earth (a), Sun (b), Planets (c) in a row just under the focused More filters button, Search field and Go."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "preserves",
+      "reasons": "The filter links come right after the search row they belong to, as one group with nothing unrelated between."
+     },
+     "rationale": "Tab passes only Search and Go before reaching Earth, Sun and Planets; the filters stay together and go with the search. Borderline, since they come after Go.",
+     "decided_by": "model",
+     "seen": "Links Earth, Sun, Planets in a row just under More filters, their letter tags covering parts of the words."
+    }
+   ]
+  ],
+  "f08": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "rationale": "The Services menu items are reached only after About, Jobs and the page's Main link, far from the trigger.",
+     "decided_by": "model",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The Services menu items are reached only after About, Jobs and the page's Main link, far from the trigger."
+     },
+     "seen": "Focused Services button, About, Jobs, Main link, then a bulleted list Passports (a) and Visas (b)."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The Services submenu is reached only after About, Jobs and the main content link."
+     },
+     "rationale": "Passports and Visas belong to Services, but Tab goes through the other navigation links and into the main content first.",
+     "decided_by": "model",
+     "seen": "List with Passports (a) and Visas (b) appearing below 'Main link', away from the Services button."
+    }
+   ]
+  ]
+ },
+ "without_image_b": {
+  "f41": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "Sign-up content is reached only after News, Events, Jobs and Privacy, far from its button."
+     },
+     "rationale": "Focus does not move into what the button opens; Tab passes four unrelated links before reaching it.",
+     "decided_by": "model",
+     "seen": "Red numbered outlines; 'Updates' heading above the Sign up for updates button, News/Events/Jobs links below, Privacy under them."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "Content opened by 'Sign up for updates' is reached only after News, Events, Jobs and Privacy, far from its button."
+     },
+     "rationale": "Content opened by 'Sign up for updates' is reached only after News, Events, Jobs and Privacy, far from its button.",
+     "decided_by": "model",
+     "seen": "Numbered red boxes: About, Contact, then 'Updates' heading, 'Sign up for updates' button, News, Events, Jobs, Privacy below; no opened content visible."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "What the sign-up button opens is reached only after News, Events, Jobs and Privacy links."
+     },
+     "rationale": "Focus does not move into the opened content and Tab passes four unrelated links before reaching it, far from its trigger.",
+     "seen": "Red numbered boxes; 'Sign up for updates' button (3) under the 'Updates' heading, then News, Events, Jobs (4-6) and Privacy (7) below. Opened content is not shown.",
+     "decided_by": "model"
+    }
+   ]
+  ],
+  "f36": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The content opened by All is reached only after Search, Go and the Help link."
+     },
+     "rationale": "Focus does not move into what All opens; Tab goes through the search field, Go and Help first, so the choices are cut off from their button.",
+     "decided_by": "model",
+     "seen": "Heading 'Search', an All button outlined in red, and the line 'Searching: All' under it."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "What 'All' opens is reached only after the search box, Go and the Help link, so focus leaves the menu's trigger and passes the whole row first."
+     },
+     "rationale": "What 'All' opens is reached only after the search box, Go and the Help link, so focus leaves the menu's trigger and passes the whole row first.",
+     "decided_by": "model",
+     "seen": "'Search' heading, boxes 1 All, 2 empty search field, 3 Go, 4 Help; text 'Searching: All' below; no open menu visible."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "What the 'All' button opens is reached only after Search, Go and the Help link."
+     },
+     "rationale": "The opened content (apparently search scope options) is separated from its trigger by the search box, Go and an unrelated Help link.",
+     "seen": "All button, 'Search' label and box, Go, Help link in one row, with 'Searching: All' text below. No opened list visible.",
+     "decided_by": "model"
+    }
+   ]
+  ],
+  "f33": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "preserves",
+      "reasons": "The filters come whole just after the search field and Go, the form they go with."
+     },
+     "rationale": "Only the rest of the same search row lies between More filters and its filters; the rubric accepts a group of options reached after the content it goes with.",
+     "decided_by": "model",
+     "seen": "Heading 'Search', a More filters button outlined in red, a Search label and a clipped field numbered 2."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "preserves",
+      "reasons": "The opened filters come whole right after the search field and Go that they belong with; a set of options reached after its content keeps meaning and stays usable."
+     },
+     "rationale": "The opened filters come whole right after the search field and Go that they belong with; a set of options reached after its content keeps meaning and stays usable.",
+     "decided_by": "model",
+     "seen": "'Search' heading, boxes 1 More filters, 2 empty search field, 3 Go in one row; no opened filters visible."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "preserves",
+      "reasons": "The opened filters come right after the search box and Go, the form they go with; nothing unrelated in between."
+     },
+     "rationale": "A set of filter controls reached whole after the search form it belongs to keeps meaning and stays usable; only two related controls are passed.",
+     "seen": "'More filters' button, 'Search' label and empty box, Go button in one row under the 'Search' heading. The filters are not shown.",
+     "decided_by": "model"
+    }
+   ]
+  ],
+  "f08": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The Services menu is reached only after About, Jobs and the page's Main link."
+     },
+     "rationale": "Focus does not move into the menu; Tab passes the other navigation links and main content before reaching it.",
+     "decided_by": "model",
+     "seen": "Services button with About and Jobs links beside it and 'Main link' below, all outlined in red."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "The Services menu's content is reached only after About, Jobs and Main link, far from its trigger and past unrelated links."
+     },
+     "rationale": "The Services menu's content is reached only after About, Jobs and Main link, far from its trigger and past unrelated links.",
+     "decided_by": "model",
+     "seen": "Red boxes 1 Services button, 2 About, 3 Jobs in a top row and 4 Main link below; no open menu visible."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "does_not_preserve",
+      "reasons": "What the Services button opens is reached only after About, Jobs and Main link."
+     },
+     "rationale": "The menu content is reached far from its trigger, after the rest of the navigation and a main content link.",
+     "seen": "Services button, About and Jobs links in a top row, 'Main link' below; numbered 1-4. Opened menu is not shown.",
+     "decided_by": "model"
+    }
+   ]
+  ]
+ },
+ "f16_with_tab_count_not_adopted": {
+  "f16": [
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "preserves",
+      "reasons": "Tab follows the drawn top-to-bottom order; only one Close button sits between the trigger and its two links, and all can be used."
+     },
+     "rationale": "Opening Internships shows a box with a Close button above the two revealed links. Tab reaches Close first, then the links on the second press. This is one extra stop that matches the visual order, not content reached far from its trigger.",
+     "decided_by": "model",
+     "seen": "A bordered box under the Internships button reads 'Sign up for our newsletter.' with a Close button; links marked a and b sit below it."
+    }
+   ],
+   [
+    {
+     "question_id": "4.F-r1-J1",
+     "choice": {
+      "choice": "preserves",
+      "reasons": "Tab goes button, Close, the two internship links, following the drawn top-to-bottom order; only one stop sits before the menu links."
+     },
+     "rationale": "The opened area sits directly under Internships: a newsletter box with Close, then the two links. The links are reached on the second Tab, right after Close, so they are not far from their trigger and no group or sequence is split.",
+     "decided_by": "model",
+     "seen": "A bordered box under the Internships button reading 'Sign up for our newsletter.' with a Close button, above the bulleted links lettered a and b, then 'After'."
+    }
+   ]
+  ]
+ }
+}

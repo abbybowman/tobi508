@@ -850,6 +850,17 @@ repeat.
 
 The radio probe asks no question: it takes radio buttons out of J1 when an arrow press lands on them, as 1.19.0 did. No question, rubric or question input changes; F43 (new) asks nothing. On round 2's search page (`judging/gate-2026-11-22-136e/`) the five date radio buttons are no longer asked: 4.A's own rows pass the page (G4), held at NEEDS REVIEW only by guard RC (content that opens, step 15).
 
+## Run 56, 2027-01-01: 4.D 1.15.0 and 4.F 1.22.0, every 4.D and 4.F packet (#223)
+
+4.D J1 gets image E, the focused picture without TOBI's box. 4.F J1 gets image B, the page with the menu or tab open and a letter on each revealed element. 4.F's late tab panels (f39, f54) are no longer asked.
+
+`prepare 4.D`: 11 cases ask. `prepare 4.F`: 27. One fresh Sonnet agent each; no local address or fixture name in a packet. Results: `judging/gate-2027-01-01-223/judge-eval-56/`.
+- **4.D: 11 of 11 match.**
+- **4.F: 24 of 27 match, no wrong PASS in this run.** f16: unsure, FAIL expected. f43: does_not_preserve, as expected, but its reason says "a user cannot tell where focus goes", which the hedge check reads as doubt (NEEDS REVIEW). f46, whose question is unchanged: does_not_matter (DOES NOT APPLY), FAIL expected.
+- **f33 is a wrong PASS in the repeats, with or without image B.** Two more agents answered the five packets with image B: f08, f36 and f41 does_not_preserve, f16 unsure, f33 preserves, both times. Three more answered f08, f33, f36 and f41 without image B: f33 preserves 3 of 3, the others does_not_preserve. Their reason: "More filters" opens three links after Search and Go, and the rubric accepts "a set of options reached whole after the content it goes with" while failing a menu's content "reached far from its trigger". The server's judge failed f33 in all 12 recorded runs before this one.
+- **Tried, not kept:** telling the judge that Tab reaches f16's menu after 2 presses. Two of two agents then answered preserves, a wrong PASS.
+- Isolation was by instruction. **Server judge: not run.**
+
 ## Run 55, 2026-12-28: 5.D 1.17.0, every 5.D packet (#137)
 
 No 5.D question or rubric changes, but what reaches them does: a results panel that loads is now asked about as content (J2), and a move to a same-name field is asked about at all (J1).

@@ -1,0 +1,682 @@
+{
+ "4.F-f02-address-form-interleaved": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Address fields are interleaved with newsletter checkboxes."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Address fields are interleaved with newsletter checkboxes."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S1,S1,S1,S1,S1,S1,S2,S5,S5]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f03-footer-first-tabindex": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "A positive tabindex sends focus first to the Privacy policy link at the bottom, before the home link and Apply."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "A positive tabindex sends focus first to the Privacy policy link at the bottom, before the home link and Apply."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S1,S2,S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f04-independent-columns-reordered": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Two independent columns, each read whole and top to bottom."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Two independent columns, each read whole and top to bottom."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f05-nav-after-main": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Main content is reached before the side navigation, each group in order."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Main content is reached before the side navigation, each group in order."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f06-social-icons-reordered": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_matter",
+     "reasons": "Independent social media links; reaching them right to left changes no meaning."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Independent social media links; reaching them right to left changes no meaning."
+   }
+  ],
+  "expected": "DNA",
+  "got": "DNA",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M8[S3,S3,S3]",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f08-menu-not-adjacent": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "The opened menu is reached only after About, Jobs and Main link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-r1-J1",
+    "rationale": "The opened menu is reached only after About, Jobs and Main link."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M6[S6]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f14-backward-order-differs": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Shift+Tab goes Four, Two, Three, One, so a numbered sequence is broken on the way back."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Shift+Tab goes Four, Two, Three, One, so a numbered sequence is broken on the way back."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S4]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f15-columns-arbitrary": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Numbered steps are reached as 3, 4, 1, 2."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Numbered steps are reached as 3, 4, 1, 2."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f16-site-overlay-not-the-menu": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Tab goes to Close in a newsletter panel that opened above the Internships links; the evidence does not show whether the links come right after it."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-r1-J1",
+    "rationale": "Tab goes to Close in a newsletter panel that opened above the Internships links; the evidence does not show whether the links come right after it."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "NEEDS_REVIEW",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M9[S6]",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f17-card-grid-row-by-row": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Card grid read row by row, each image link followed by its title link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Card grid read row by row, each image link followed by its title link."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3,S3,S3,S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f19-long-report-form-interleaved": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "The fields of Your details are interleaved with the Topics checkboxes."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "The fields of Your details are interleaved with the Topics checkboxes."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S1,S1,S1,S1,S1,S1,S2,S3,S5,S5]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f20-cards-reached-right-to-left": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Independent story tiles reached right to left, each with its own link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Independent story tiles reached right to left, each with its own link."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3,S3,S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f21-card-buttons-in-other-order": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Each tile's two buttons are reached together; only their order within the tile differs."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Each tile's two buttons are reached together; only their order within the tile differs."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3,S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f22-steps-out-of-sequence": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Numbered steps are reached as 1, 3, 2."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Numbered steps are reached as 1, 3, 2."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f23-stops-with-no-visible-box": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Each column is read whole, top to bottom; Newest before Archive keeps the meaning."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Each column is read whole, top to bottom; Newest before Archive keeps the meaning."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f24-positive-tabindex-in-web-component": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "A positive tabindex sends focus to the Privacy policy link before Apply, the page's main action above it."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "A positive tabindex sends focus to the Privacy policy link before Apply, the page's main action above it."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S1,S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f25-positive-tabindex-in-frame": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "A positive tabindex sends focus to Privacy policy before Apply, the main action above it."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "A positive tabindex sends focus to Privacy policy before Apply, the main action above it."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S1,S2,S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f29-scroll-box-steps-out-of-sequence": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "Numbered steps are reached out of sequence: 3, 1, 5, 2, 4."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Numbered steps are reached out of sequence: 3, 1, 5, 2, 4."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M6[S3,S3]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f31-footer-column-starts-higher": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Navigation list read whole, then the content links, each in order."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Navigation list read whole, then the content links, each in order."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f33-disclosure-tab-skips-content": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "After opening More filters, Tab goes to Search and Go before reaching the revealed filter links."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-r1-J1",
+    "rationale": "After opening More filters, Tab goes to Search and Go before reaching the revealed filter links."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M6[S6]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f36-menu-options-reached-late": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "The opened options are reached only after Search, Go and Help."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-r1-J1",
+    "rationale": "The opened options are reached only after Search, Go and Help."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M6[S6]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f41-form-behind-plain-button-reached-late": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "The opened signup form is reached only after five Tabs, past News, Events, Jobs and Privacy."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-r1-J1",
+    "rationale": "The opened signup form is reached only after five Tabs, past News, Events, Jobs and Privacy."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M4",
+   "r1:M6[S6]",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f43-tag-cloud-scattered": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_preserve",
+     "reasons": "A tag cloud is traversed in no reading order, so a user cannot tell where focus goes next."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "A tag cloud is traversed in no reading order, so a user cannot tell where focus goes next."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "NEEDS_REVIEW",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M9[S3,S3,S3,S3,S3,S7]",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f44-card-grid-image-and-title": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Card grid read row by row, each image link with its title link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Card grid read row by row, each image link with its title link."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3,S3,S3,S3,S3,S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f46-five-tags-scattered": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "does_not_matter",
+     "reasons": "A few independent topic links with no sequence; the tool does not flag them as a cloud (no S7)."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "A few independent topic links with no sequence; the tool does not flag them as a cloud (no S7)."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "DNA",
+  "match": false,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M8[S3,S3,S3]",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f50-footer-columns-one-short": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "preserves",
+     "reasons": "Footer columns are read one after another, each top to bottom; the jump is only to the top of the next column."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "Footer columns are read one after another, each top to bottom; the jump is only to the top of the next column."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M7[S3]",
+   "G5"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ },
+ "4.F-f51-video-player-frame-controls": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "The only oddity is the order of the embedded player's own controls (Play first, then the edge controls)."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.F-o1-J1",
+    "rationale": "The only oddity is the order of the embedded player's own controls (Play first, then the edge controls)."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A4",
+   "o1:M9[S3]",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "4.F"
+ }
+}

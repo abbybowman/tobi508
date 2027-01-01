@@ -81,6 +81,7 @@ Each section has two tables:
 | 4.D | FAIL | The OVERVIEW tab looks the same with and without focus; the key passes it ([#208](https://github.com/abbybowman/tobi508/issues/208)) | Round 2's SVS 5340 |
 | 4.F | FAIL | Tab reaches an open menu only after other stops. TOBI fails this on purpose; the key passed it | Round 3's SDE "All" menu |
 | 4.F | PASS | A group of 5 or fewer similar items is reached in a scattered order | None recorded |
+| 4.F | PASS | A button opens links or options that Tab reaches only after one or two controls that seem to belong with them. Judges disagree ([#223](https://github.com/abbybowman/tobi508/issues/223)) | Test page |
 | 4.F | PASS | The order goes wrong after the first 60 stops in a way TOBI's own signals miss | None recorded |
 
 **Left for a person**

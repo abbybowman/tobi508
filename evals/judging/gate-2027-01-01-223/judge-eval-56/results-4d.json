@@ -1,0 +1,409 @@
+{
+ "4.D-act-dd9628d8": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "yes",
+     "reasons": "A navy square marker appears touching the left of the focused WCAG link; markers flank the focused link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d2-J1",
+    "rationale": "A navy square marker appears touching the left of the focused WCAG link; markers flank the focused link."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M6",
+   "d2:M9",
+   "d3:M6",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f09-faint-outline": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "A 1px ring of #F4F4F4 on white surrounds Apply; too faint to tell."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d1-J1",
+    "rationale": "A 1px ring of #F4F4F4 on white surrounds Apply; too faint to tell."
+   },
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "A 1px ring of #F4F4F4 on white surrounds Renew; too faint to tell."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d2-J1",
+    "rationale": "A 1px ring of #F4F4F4 on white surrounds Renew; too faint to tell."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M11",
+   "d2:M11",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f14-menubar-roving-no-indicator": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "no",
+     "reasons": "Nothing changes on or around Home; the only difference is the ring on After, the next element."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d2-J1",
+    "rationale": "Nothing changes on or around Home; the only difference is the ring on After, the next element."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M6",
+   "d2:M10",
+   "d3:M6",
+   "d4:M8",
+   "d5:M8",
+   "d6:M8",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f16-faint-color-and-counter": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Only the link text colour shifts very slightly (about #003366 to #00406F); too faint to tell."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d1-J1",
+    "rationale": "Only the link text colour shifts very slightly (about #003366 to #00406F); too faint to tell."
+   },
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "Only the link text colour shifts very slightly (about #003366 to #00406F); too faint to tell."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d2-J1",
+    "rationale": "Only the link text colour shifts very slightly (about #003366 to #00406F); too faint to tell."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M11",
+   "d2:M11",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f19-small-icon-faint-ring": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "A ring around the E circle exists but is near white on white, too faint to tell."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d1-J1",
+    "rationale": "A ring around the E circle exists but is near white on white, too faint to tell."
+   },
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "A ring around the S circle exists but is near white on white, too faint to tell."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d2-J1",
+    "rationale": "A ring around the S circle exists but is near white on white, too faint to tell."
+   },
+   {
+    "choice": {
+     "choice": "unsure",
+     "reasons": "A ring around the M circle exists but is near white on white, too faint to tell."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d3-J1",
+    "rationale": "A ring around the M circle exists but is near white on white, too faint to tell."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M11",
+   "d2:M11",
+   "d3:M11",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f20-script-moves-focus-off-one-link": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "yes",
+     "reasons": "A black rounded outline surrounds the focused link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d7-J1",
+    "rationale": "A black rounded outline surrounds the focused link."
+   },
+   {
+    "choice": {
+     "choice": "yes",
+     "reasons": "A black rounded outline surrounds the focused link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d8-J1",
+    "rationale": "A black rounded outline surrounds the focused link."
+   },
+   {
+    "choice": {
+     "choice": "yes",
+     "reasons": "A black rounded outline surrounds the focused link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d9-J1",
+    "rationale": "A black rounded outline surrounds the focused link."
+   },
+   {
+    "choice": {
+     "choice": "yes",
+     "reasons": "A black rounded outline surrounds the focused link."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d10-J1",
+    "rationale": "A black rounded outline surrounds the focused link."
+   }
+  ],
+  "expected": "NEEDS_REVIEW",
+  "got": "NEEDS_REVIEW",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M6",
+   "d2:M6",
+   "d3:M6",
+   "d4:M6",
+   "d5:M6",
+   "d6:M6",
+   "d7:M9",
+   "d8:M9",
+   "d9:M9",
+   "d10:M9",
+   "WK",
+   "G3"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f27-no-focus-indicator-in-web-component": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "no",
+     "reasons": "Nothing changes on or around Benefits; the only difference is the ring on After, the next element."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d2-J1",
+    "rationale": "Nothing changes on or around Benefits; the only difference is the ring on After, the next element."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M6",
+   "d2:M10",
+   "d3:M6",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f30-next-outline-over-image-link": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "no",
+     "reasons": "The dashed outline appears only in A, so it belongs to the next element; B shows no indicator."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-d2-J1",
+    "rationale": "The dashed outline appears only in A, so it belongs to the next element; B shows no indicator."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M6",
+   "d2:M10",
+   "d3:M6",
+   "d4:M6",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f34-menu-closes-when-focus-leaves": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "yes",
+     "reasons": "A thick dark blue outline surrounds Earth when focused."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-o1-J1",
+    "rationale": "A thick dark blue outline surrounds Earth when focused."
+   },
+   {
+    "choice": {
+     "choice": "yes",
+     "reasons": "A thick dark blue outline surrounds Sun when focused."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-o2-J1",
+    "rationale": "A thick dark blue outline surrounds Sun when focused."
+   },
+   {
+    "choice": {
+     "choice": "yes",
+     "reasons": "A thick dark blue outline surrounds Moon when focused."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-o3-J1",
+    "rationale": "A thick dark blue outline surrounds Moon when focused."
+   }
+  ],
+  "expected": "PASS",
+  "got": "PASS",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M6",
+   "d2:M6",
+   "d3:M6",
+   "o1:M9",
+   "o2:M9",
+   "o3:M9",
+   "G4"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f35-menu-items-show-no-focus": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "no",
+     "reasons": "Nothing on or around Moon changes; the only difference is the ring on Contact, the next element."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-o3-J1",
+    "rationale": "Nothing on or around Moon changes; the only difference is the ring on Contact, the next element."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M6",
+   "d2:M6",
+   "d3:M6",
+   "o1:M8",
+   "o2:M8",
+   "o3:M10",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ },
+ "4.D-f36-tabs-arrow-keys-panel-no-indicator": {
+  "answers": [
+   {
+    "choice": {
+     "choice": "no",
+     "reasons": "No change on Engineer jobs; the only difference is the ring on More about careers, the next element."
+    },
+    "j1": null,
+    "j2": null,
+    "q": "4.D-o2-J1",
+    "rationale": "No change on Engineer jobs; the only difference is the ring on More about careers, the next element."
+   }
+  ],
+  "expected": "FAIL",
+  "got": "FAIL",
+  "match": true,
+  "rejected": [],
+  "rows": [
+   "A3",
+   "d1:M6",
+   "d2:M6",
+   "d3:M6",
+   "d4:M6",
+   "d5:M6",
+   "o1:M6",
+   "o2:M10",
+   "G2"
+  ],
+  "still_open": [],
+  "tt": "4.D"
+ }
+}
