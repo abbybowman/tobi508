@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 from tobi508.checks.t9c import AndiPage, Comp, State9C, _norm, same_block
 from tobi508.site import NAV_ROLES, norm_href
@@ -48,8 +48,22 @@ def _step(frm: str, to: str) -> int | None:
     return moved[0] if len(moved) == 1 else None
 
 
+def shares(c: Comp, page: AndiPage) -> str:
+    """The site and path that a link hands this page's own address to."""
+    to = urlsplit(urljoin(page.url, c.act.get("raw") or ""))
+    here = urlsplit(page.url)
+    if not to.netloc or to.netloc == here.netloc:
+        return ""
+    own = re.escape("://" + here.netloc + here.path.rstrip("/"))
+    return (
+        to.netloc + to.path
+        if re.search(own + r"/?(?=$|[?#&\s])", unquote(to.query))
+        else ""
+    )
+
+
 def relative(page: AndiPage) -> dict[int, str]:
-    """Next, previous and jump links of one page: Comp.k -> function."""
+    """Next, previous, jump and share links of one page: Comp.k -> function."""
     out: dict[int, str] = {}
     by_build = defaultdict(list)
     for c in page.comps:
@@ -60,6 +74,8 @@ def relative(page: AndiPage) -> dict[int, str]:
         if c.act.get("lands"):
             where = c.act["lands"]
             out[c.k] = "jump to the " + {"main": "main content"}.get(where, where)
+        elif where := shares(c, page):
+            out[c.k] = "share this page on " + where
         elif "next" in rel:
             out[c.k] = "next page"
         elif "prev" in rel or "previous" in rel:
@@ -315,15 +331,17 @@ class Compared:
     known_left: tuple[list[Comp], list[Comp]] = field(default_factory=lambda: ([], []))
 
 
-def _names(fn: str, where: str, xs, ys, key=said) -> list[Match]:
+def _names(
+    fn: str, where: str, xs, ys, key=said, any_block: bool = False
+) -> list[Match]:
     """Names used on both sides agree; names left on both, in one block, are
     one component named two ways."""
     nx, ny = {key(c) for c in xs}, {key(c) for c in ys}
     out = []
     lx = [c for c in xs if key(c) not in ny]
     ly = [c for c in ys if key(c) not in nx]
-    lx = [x for x in lx if any(same_block(x, y) for y in ly)]
-    ly = [y for y in ly if any(same_block(x, y) for x in lx)]
+    lx = [x for x in lx if any_block or any(same_block(x, y) for y in ly)]
+    ly = [y for y in ly if any_block or any(same_block(x, y) for x in lx)]
     if lx and ly:
         hx, hy = (any(_norm(c.andi_name) for c in cs) for cs in (lx, ly))
         res = "differ" if hx and hy else "one_unnamed" if hx or hy else "no_name"
@@ -334,6 +352,13 @@ def _names(fn: str, where: str, xs, ys, key=said) -> list[Match]:
         also = [c for c in ys if key(c) in nx]
         out.append(Match(fn, where, agree, also, "same" if named else "no_name"))
     return out
+
+
+def same_address_build(c: Comp) -> tuple[str, ...]:
+    """A styled link keeps only its ancestors' tags: a spacing class on a list
+    does not make another component."""
+    own, *above = (c.act.get("build") or "").split(" < ")
+    return own, *([x.split(".")[0] for x in above] if own.partition(".")[2] else above)
 
 
 def _builds(comps: list[Comp], page: AndiPage) -> dict[str, list[Comp]]:
@@ -361,14 +386,16 @@ def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
     done_a: set[int] = set()
     done_b: set[int] = set()
 
-    def step(fa, fb) -> None:
+    def step(fa, fb, any_block: bool = False) -> None:
         ga, gb = defaultdict(list), defaultdict(list)
         for src, f, dst, done in ((a, fa, ga, done_a), (b, fb, gb, done_b)):
             for c in src:
                 if c.k not in done and f(c):
                     dst[f(c)].append(c)
         for key in ga.keys() & gb.keys():
-            out.matches.extend(_names(key[1], key[0], ga[key], gb[key]))
+            out.matches.extend(
+                _names(key[1], key[0], ga[key], gb[key], any_block=any_block)
+            )
             done_a.update(c.k for c in ga[key])
             done_b.update(c.k for c in gb[key])
 
@@ -377,6 +404,7 @@ def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
     step(
         lambda c: (area(c), ra[c.k]) if c.k in ra else None,
         lambda c: (area(c), rb[c.k]) if c.k in rb else None,
+        any_block=True,  # their blocks' labels and ids differ by page
     )
     done_a.update(ra)
     done_b.update(rb)
@@ -407,7 +435,7 @@ def compare(main: AndiPage, other: AndiPage, related: bool = True) -> Compared:
                 return None
             what = ("download " if c.act.get("download") else "go to ") + to
             if area(c) == "content":
-                return "content", what, c.act.get("build")
+                return "content", what, same_address_build(c)
             return area(c), what
 
         return f

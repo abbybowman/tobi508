@@ -167,6 +167,38 @@ CASES = {
         {("Download", "Save files")},
         set(),
     ),
+    # The two pagers' labels differ; the next page is the next page.
+    "next-in-other-block": (
+        "u36-pager-label",
+        "u37-pager-other-label",
+        [],
+        {("Next page", "Onward")},
+        set(),
+    ),
+    # The address carries the page shared, so it differs on every page.
+    "share-this-page-renamed": (
+        "u38-share",
+        "u39-share-renamed",
+        [],
+        {("Share on Social", "Tell your friends")},
+        set(),
+    ),
+    # One link; a spacing class on its list differs.
+    "styled-link-renamed": (
+        "u40-styled-link",
+        "u41-styled-link-renamed",
+        [],
+        {("Follow us", "Our Social page")},
+        set(),
+    ),
+    # A card's picture and another list's title: two components.
+    "picture-and-title-link": (
+        "u42-picture-link",
+        "u43-title-link",
+        [],
+        set(),
+        set(),
+    ),
     # Nothing shows what these do: a person decides, whatever the names.
     "no-effect-other-name": (
         "u17-no-effect",
