@@ -12,9 +12,13 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-from tobi508.runview import QUESTIONS_LABEL, Picture, Place, RunView, Test
+from tobi508.runview import Picture, Place, RunView, Test
 
 NAME = "results.md"
+QUESTIONS_AT = (
+    "To read the full wording and how to decide, run `uv run tobi508 results` and "
+    "open this run."
+)
 _SPECIAL = re.compile(r"([\\`*_\[\]<>|~&$#])")
 # A list, heading or rule that would start at the beginning of a line.
 _START = re.compile(r"^(\s*)(?:([-+=])|(\d+)([.)]))")
@@ -64,17 +68,12 @@ def _test(t: Test, word: str) -> list[str]:
     if t.quiet:
         out += ["", f"{t.quiet_label}."]
     if t.questions:
-        out += ["", f"**{QUESTIONS_LABEL.format(n=len(t.questions))}**", ""]
-        for n, q in enumerate(t.questions, 1):
-            pad = " " * len(f"{n}. ")
-            out += [
-                f"{n}. {esc(q.text)}",
-                "",
-                f"{pad}**How to decide:** {esc(q.rubric)}",
-            ]
-            if q.unsure:
-                out += ["", f"{pad}**The model was unsure:** {esc(q.unsure)}"]
-            out += [*_pictures(q.pictures, pad), ""]
+        # Not their text, which is long and written for a model.
+        n = len(t.questions)
+        out += ["", f"**{n} open question{'s' if n != 1 else ''}.** {QUESTIONS_AT}"]
+        out += [""] + [
+            f"- The model was unsure: {esc(q.unsure)}" for q in t.questions if q.unsure
+        ]
     if t.links:
         links = ", ".join(f"[{esc(name)}]({url})" for name, url in t.links)
         out += ["", f"W3C: understanding {links}"]

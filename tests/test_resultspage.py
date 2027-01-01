@@ -231,7 +231,8 @@ def test_markdown_says_what_the_page_says(settings, capsys, monkeypatch):
     assert "| 4.D | Focus visible | Needs a person |" in text
     assert "![1 of 2: With keyboard focus](evidence/shots/a-on.png)" in text
     assert "Button one shows a faint ring." in text and "Field 9." in text
-    assert "**The model was unsure:** Too dark." in text
+    assert "**2 open questions.**" in text and "How to decide" not in text
+    assert "- The model was unsure: Too dark." in text
     assert "`--tests 5.D --no-time-limit`" in text and "other_pages" not in text
 
 
@@ -248,7 +249,7 @@ def test_markdown_shows_a_hostile_pages_text_as_text(settings, capsys, monkeypat
     links = {c.attrs["href"] for c in inline if c.type == "link_open"}
     assert links and all(u.startswith("https://www.w3.org/WAI/") for u in links)
     pictures = {c.attrs["src"] for c in inline if c.type == "image"}
-    assert pictures == {f"evidence/shots/{n}.png" for n in ("a-on", "a-off", "q")}
+    assert pictures == {f"evidence/shots/{n}.png" for n in ("a-on", "a-off")}
     raw = {c.content for c in inline + tokens if "html" in c.type}
     assert raw == {"<!-- -->"}  # after each @, so that GitHub notifies no one
     assert "@octocat" not in text and "https://evil" not in text
