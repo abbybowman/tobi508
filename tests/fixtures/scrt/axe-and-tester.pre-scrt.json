@@ -1,0 +1,50 @@
+{
+ "format": "pre-scrt/0.2",
+ "disclaimer": "This file includes results that are not a certified Trusted Tester's.",
+ "certified": false,
+ "Product": {
+  "P_Name": "Example form",
+  "P_Location": "https://example.gov/form"
+ },
+ "Contributors": [
+  {
+   "C_Key": "axe",
+   "C_Type": "Tool",
+   "C_Name": "axe-core",
+   "C_Version": "4.10",
+   "C_Desc": "Automated accessibility rules"
+  },
+  {
+   "C_Key": "sam",
+   "C_Type": "Person",
+   "C_Name": "Sam Example",
+   "C_ID": "TT-0001"
+  }
+ ],
+ "Criteria": [
+  {
+   "TestID": "5.C",
+   "TestResult": "Fail",
+   "TestedBy": "axe",
+   "TestedDate": "2026-12-01T10:00:00Z",
+   "AssistedBy": [],
+   "TesterComment": "A field has no name."
+  },
+  {
+   "TestID": "5.A",
+   "TestResult": "Pass",
+   "TestedBy": "sam",
+   "TestedDate": "2026-12-01T11:00:00Z",
+   "AssistedBy": [
+    "axe"
+   ]
+  },
+  {
+   "TestID": "4.A",
+   "TestResult": null,
+   "TestedBy": null,
+   "TestedDate": null,
+   "AssistedBy": []
+  }
+ ]
+}

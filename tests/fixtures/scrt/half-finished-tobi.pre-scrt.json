@@ -1,0 +1,81 @@
+{
+ "format": "pre-scrt/0.2",
+ "disclaimer": "This file includes results that are not a certified Trusted Tester's.",
+ "certified": false,
+ "Product": {
+  "P_Name": "Example form",
+  "P_Location": "https://example.gov/form"
+ },
+ "runs": [
+  {
+   "run_id": "r1",
+   "versions": {
+    "tobi508": "0.1.0"
+   }
+  }
+ ],
+ "Contributors": [
+  {
+   "C_Key": "tobi",
+   "C_Type": "Tool",
+   "C_Name": "TOBI",
+   "C_Version": "0.1.0",
+   "C_Desc": "Runs Trusted Tester checks in Chrome and applies fixed rules"
+  },
+  {
+   "C_Key": "claude",
+   "C_Type": "Tool",
+   "C_Name": "Claude Sonnet",
+   "C_Version": "5.6",
+   "C_Desc": "Language model that answered TOBI's open questions"
+  },
+  {
+   "C_Key": "sam",
+   "C_Type": "Person",
+   "C_Name": "Sam Example",
+   "C_ID": null
+  }
+ ],
+ "Criteria": [
+  {
+   "TestID": "4.C",
+   "TestResult": "Pass",
+   "TestedBy": "tobi",
+   "TestedDate": "2026-12-01T10:00:00Z",
+   "AssistedBy": [],
+   "run": "r1"
+  },
+  {
+   "TestID": "4.D",
+   "TestResult": "Fail",
+   "TestedBy": "tobi",
+   "TestedDate": "2026-12-01T10:05:00Z",
+   "AssistedBy": [
+    "claude"
+   ],
+   "run": "r1"
+  },
+  {
+   "TestID": "4.F",
+   "TestResult": null,
+   "TestedBy": "tobi",
+   "TestedDate": "2026-12-01T10:05:00Z",
+   "AssistedBy": [
+    "claude",
+    "sam"
+   ],
+   "run": "r1",
+   "needs_review": true,
+   "TesterComment": "One question is still open."
+  },
+  {
+   "TestID": "1.A",
+   "TestResult": null,
+   "TestedBy": null,
+   "TestedDate": null,
+   "AssistedBy": [],
+   "needs_review": true,
+   "TesterComment": "This test was not started: the tool does not perform this test yet."
+  }
+ ]
+}

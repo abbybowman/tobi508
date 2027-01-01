@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from playwright.async_api import async_playwright
 
 from tobi508 import scrt
@@ -29,15 +30,22 @@ PNG = (
 
 
 def _pre_scrt() -> str:
-    tool = scrt.Source(by="tool", run_id="r1", outcome="PASS", spec_version="1.0.0")
+    tool = {"TestedBy": "tobi", "run": "r1"}
+    people = [
+        scrt.Contributor(C_Key="tobi", C_Type="Tool", C_Name="TOBI", C_Version="1.0"),
+        scrt.Contributor(C_Key="claude", C_Type="Tool", C_Name="Claude Sonnet"),
+        scrt.Contributor(
+            C_Key="sam", C_Type="Person", C_Name=HOSTILE, C_ID="TT-SECRET"
+        ),
+    ]
     rows = [
-        scrt.Row(TestID="4.A", TestResult=scrt.ScrtResult.PASS, source=tool),
+        scrt.Row(TestID="4.A", TestResult=scrt.ScrtResult.PASS, **tool),
         scrt.Row(
             TestID="5.C",
             TestResult=scrt.ScrtResult.FAIL,
             TesterComment=HOSTILE,
             ImageSrc=PNG,
-            source=tool,
+            **tool,
         ),
         scrt.Row(
             TestID="5.C",
@@ -45,21 +53,21 @@ def _pre_scrt() -> str:
             location="javascript:alert(1)",
             ImageSrc="https://example.gov/x.png",
             parent=1,
-            source=tool,
+            **tool,
         ),
         scrt.Row(
             TestID="9.A",
             needs_review=True,
-            source=scrt.Source(by="tool", outcome="NEEDS_REVIEW"),
+            AssistedBy=["claude", "sam"],
+            **tool,
         ),
         scrt.Row(
             TestID="1.A",
             needs_review=True,
-            TesterComment="This test could not be performed: not yet.",
-            source=scrt.Source(by="tool", outcome="NEEDS_REVIEW", performed=False),
+            TesterComment="This test was not started: not yet.",
         ),
     ]
-    return scrt.dump(scrt.PreScrt(Criteria=rows))
+    return scrt.dump(scrt.PreScrt(Contributors=people, Criteria=rows))
 
 
 async def _open(pw):
@@ -109,13 +117,14 @@ async def test_viewer_shows_scrt_and_pre_scrt_files_as_text(tmp_path):
         assert await page.locator("#results tbody tr").count() == 5
         assert "pre-SCRT file" in await page.inner_text("#status")
         banner = await page.inner_text("#banner.warn")
-        assert "not a Trusted Tester's record" in banner
+        assert "not a formal Trusted Tester report" in banner
+        assert "no certified Trusted Tester is named" in banner
         assert scrt.PreScrt().disclaimer in banner
 
         needs = page.locator("#results tbody tr", has_text="9.A")
-        assert "Needs review: a person must decide" in await needs.inner_text()
+        assert "Not finished: a person needs to complete it" in await needs.inner_text()
         not_done = page.locator("#results tbody tr", has_text="1.A")
-        assert "This test could not be performed" in await not_done.inner_text()
+        assert "Not started" in await not_done.inner_text()
 
         # File text is shown as text and runs nothing; only data: images show.
         hostile = page.locator("#results tbody tr").nth(1)
@@ -129,18 +138,22 @@ async def test_viewer_shows_scrt_and_pre_scrt_files_as_text(tmp_path):
         assert "https://example.gov/x.png" in await child.inner_text()
 
         # Filters: only rows needing a person.
-        # A blank the tool left for a person is told apart from a test it
-        # did not run; the source is behind "Audit details".
-        assert "TOBI tested this and could not decide" in await needs.inner_text()
-        assert "Not tested by TOBI" in await not_done.inner_text()
-        assert "Needs review" not in await not_done.inner_text()
+        # A test someone started is told apart from one no one did; who is
+        # behind "Who tested this", never with a Trusted Tester number.
+        assert "Not finished" not in await not_done.inner_text()
+        audit = await needs.locator("details.audit").text_content()
+        assert "Tested by: TOBI 1.0" in audit and "r1" in audit
+        assert "Assisted by: Claude Sonnet, " + HOSTILE in audit
+        people = await page.locator("#contributors").text_content()
+        assert "Given in the file (not shown)" in people
+        assert "TT-SECRET" not in await page.content()
         assert await page.locator("#results details.audit[open]").count() == 0
         assert await page.locator("#results .c-rem:visible").count() == 0
         assert await page.locator("#results td.c-shot img:visible").count() == 1
 
-        # Filters: only the rows left for a person.
+        # Filters: only the tests left to do, started or not.
         await page.check("#filter-person")
-        assert await page.locator("#results tbody tr:visible").count() == 1
+        assert await page.locator("#results tbody tr:visible").count() == 2
 
         # Compare with the SCRT sample: results side by side, differences marked.
         await page.set_input_files("#compare-file", str(SAMPLE))
@@ -234,3 +247,100 @@ async def test_served_viewer_opens_a_local_file_and_requests_nothing(tmp_path):
             await browser.close()
     finally:
         srv.should_exit = True
+
+
+async def test_viewer_converts_a_file_tagged_before_0_2():
+    # A saved round 2 record, tagged "pre-scrt/1" (0.1): shown as TOBI reads it.
+    old = (
+        ROOT
+        / "evals/judging/round2/results/arm-a-g1-1/runs"
+        / "20261108T013747Z-67aa10/pre-scrt.json"
+    )
+    doc = scrt.parse(old.read_text())
+    tests = {r.TestID: r for r in doc.Criteria if r.parent is None}
+    blank = [r for r in tests.values() if r.TestResult is None]
+    not_done = sum(not r.started for r in blank)
+    unfinished = len(blank) - not_done
+    assert not_done and unfinished
+    async with async_playwright() as pw:
+        browser, page, errors, _ = await _open(pw)
+        await page.set_input_files("#primary-file", str(old))
+        await page.wait_for_selector("#results")
+        counts = await page.inner_text("ul.summary")
+        counts = counts.replace("\n", "")
+        assert (
+            f"{unfinished}Not finished" in counts and f"{not_done}Not started" in counts
+        )
+        [tobi] = doc.Contributors
+        shown = await page.locator("#contributors").text_content()
+        assert shown == f"TOBI {tobi.C_Version} (tool). {tobi.C_Desc}."
+        details = await page.locator("dt", has_text="Format").first.evaluate(
+            "e => e.nextElementSibling.textContent"
+        )
+        assert details == "pre-scrt/1, shown converted to pre-scrt/0.2"
+        await browser.close()
+    assert errors == []
+
+
+async def test_viewer_tells_a_scrt_files_two_blanks_apart(tmp_path):
+    file = tmp_path / "blank.json"
+    rows = [
+        {"TestID": "4.A", "TestResult": "", "TesterComment": "Could not reach it"},
+        {"TestID": "4.C", "TestResult": ""},
+    ]
+    file.write_text(json.dumps([{"Criteria": rows}]))
+    async with async_playwright() as pw:
+        browser, page, _, _ = await _open(pw)
+        await page.set_input_files("#primary-file", str(file))
+        shown = await page.locator("#results td.c-result").all_text_contents()
+        assert shown == ["Not finished: a person needs to complete it", "Not started"]
+        await browser.close()
+
+
+async def test_viewer_refuses_what_tobi_refuses(tmp_path):
+    sam = {"C_Key": "sam", "C_Type": "Person"}
+    row = {"TestID": "4.C", "TestResult": "Pass"}
+    cases = [
+        ([sam], row, "has a result but no TestedBy"),
+        ([sam], {**row, "TestedBy": "lee"}, "not in Contributors"),
+        ([sam], {**row, "TestedBy": "sam", "AssistedBy": "lee"}, "not in Contributors"),
+        ([sam, sam], {"TestID": "4.C"}, "C_Key of its own"),
+        ([{**sam, "C_Type": "AI"}], {"TestID": "4.C"}, "Person or Tool"),
+    ]
+    async with async_playwright() as pw:
+        browser, page, _, _ = await _open(pw)
+        for n, (people, r, message) in enumerate(cases):
+            text = json.dumps(
+                {"format": scrt.FORMAT, "Contributors": people, "Criteria": [r]}
+            )
+            with pytest.raises(scrt.NotAReport):
+                scrt.parse(text)
+            bad = tmp_path / f"bad{n}.json"
+            bad.write_text(text)
+            await page.set_input_files("#primary-file", str(bad))
+            await page.locator("#error", has_text=message).wait_for()
+            assert await page.locator("#results").count() == 0
+        await browser.close()
+
+
+async def test_viewer_shows_the_example_files_as_tobi_reads_them():
+    async with async_playwright() as pw:
+        browser, page, errors, _ = await _open(pw)
+        for file in sorted((FIXTURES / "scrt").glob("*.pre-scrt.json")):
+            doc = scrt.parse(file.read_text())
+            await page.set_input_files("#primary-file", str(file))
+            await page.locator("#status", has_text=file.name).wait_for()
+            for n, r in enumerate(doc.Criteria):
+                shown = await page.locator("#results tbody tr").nth(n).text_content()
+                want = (
+                    r.TestResult.value
+                    if r.TestResult
+                    else "Not finished"
+                    if r.started
+                    else "Not started"
+                )
+                assert want in shown
+                for key in filter(None, [r.TestedBy, *r.AssistedBy]):
+                    assert doc.contributor(key).C_Name in shown
+        await browser.close()
+    assert errors == []

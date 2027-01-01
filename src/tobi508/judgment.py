@@ -226,8 +226,15 @@ def record_answers(
     return accepted, errors
 
 
-def current_answer(report: Report, question_id: str) -> Answer | None:
-    """The answer in force: the latest from a person, else the latest."""
-    got = [r.answer for r in report.answers if r.answer.question_id == question_id]
-    human = [a for a in got if a.decided_by is DecidedBy.HUMAN]
+def current_record(report: Report, question_id: str) -> RecordedAnswer | None:
+    """The answer in force, with when it was given: the latest from a person,
+    else the latest."""
+    got = [r for r in report.answers if r.answer.question_id == question_id]
+    human = [r for r in got if r.answer.decided_by is DecidedBy.HUMAN]
     return (human or got or [None])[-1]
+
+
+def current_answer(report: Report, question_id: str) -> Answer | None:
+    """The answer in force."""
+    r = current_record(report, question_id)
+    return r.answer if r else None

@@ -2,7 +2,7 @@
 
 TOBI runs part of the DHS Trusted Tester 5.1.3 process for Section 508 on a web page, in a real Chrome browser, and says plainly what it found and what still needs a person. One person maintains it, and help from anyone is welcome: accessibility testers, developers, federal staff and members of the public.
 
-You don't need to write code to help, and you don't need to use AI. The most useful thing right now is telling us about results you think are wrong.
+You don't need to write code to help, and you don't need to use an LLM. The most useful thing right now is telling us about results you think are wrong.
 
 ## Scope
 
@@ -34,7 +34,7 @@ Outside its scope:
 
 TOBI's results have to be trustworthy, so every change keeps these. A pull request that breaks one will be sent back, however good the rest is. Specs and code cite them by number ("CONTRIBUTING.md principle 2").
 
-1. **TOBI never claims certification.** Its results are agent-assisted, not a certified Trusted Tester's. Every report and tool response says so, and a report can't be marked certified (`Report.certified` is always `False`). Nothing TOBI produces, and nothing in this repository, calls a tested page "certified", "compliant" or "Section 508 conformant".
+1. **TOBI never claims certification.** Its results are agent-assisted, not a certified Trusted Tester's. Every saved report file (`report.json` and the pre-SCRT file) and MCP tool response says so. The command line's summary leaves it out, because nobody would mistake it for a Trusted Tester's report. A report can't be marked certified (`Report.certified` is always `False`). Nothing TOBI produces, and nothing in this repository, calls a tested page "certified", "compliant" or "Section 508 conformant".
 2. **Only the rules spec decides an outcome.** Every PASS, FAIL or DOES NOT APPLY comes from a test's spec in `specs/rules/`: never from the code that collects evidence, the judge, the tools or the tests. Each spec is versioned, and every report records the version it used. A test TOBI can't perform is NEEDS REVIEW, "This test could not be performed", with the reason. NOT TESTED is used only where the TT text names it (3.A). More on specs: [specs/README.md](specs/README.md).
 3. **A false PASS is the worst mistake.** When a rule can't decide, the outcome is NEEDS REVIEW. TOBI never defaults to PASS, never infers a PASS from missing evidence, and prefers NEEDS REVIEW to a low-confidence answer. It never gives PASS or DOES NOT APPLY on an incomplete reading of the page. Where careful testers disagree about how WCAG applies to a situation, and no reading clearly gives people a better experience, TOBI leaves it NEEDS REVIEW so the agency's own testers can use their judgment.
 4. **Every version is pinned and recorded.** Dependencies are locked in `uv.lock`, Playwright is pinned exactly, and ANDI and jQuery are vendored with SHA-256 hashes (`third_party/PROVENANCE.json`). Every report records the versions it ran with (ANDI, jQuery, Playwright, browser, OS, Python, each rules spec and the judging model) and the window size the page was tested at.
@@ -130,7 +130,7 @@ Start a Discussion first: a new test touches the keyboard walk, the spec format 
 - `docs/plans/` and `docs/solutions/` are being retired as their contents move into issues and the main docs. Don't add to them. Fix a file there only when it's significantly wrong (not just out of date) and can't be deleted yet.
 - `docs/research/` holds research notes that specs cite as evidence. New research goes in the issue.
 
-## Using an AI coding agent
+## Using a coding agent
 
 You're welcome to, and much of TOBI was built that way. The instructions for coding agents (Claude Code, Copilot, Codex and others) are in [AGENTS.md](AGENTS.md), which sends them here first. You're responsible for what you submit: in your pull request, say what you checked and what you assumed.
 

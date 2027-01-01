@@ -280,7 +280,7 @@ def _server(rd, arm_dir, keys, key_tt, cs) -> dict:
                 key_tt[url], adjudicated.get(page_key(url)), c["tests"]
             )
             tv = rollup(
-                [side[t].result if side[t].performed else None for t in c["tests"]]
+                [side[t].result if side[t].started else None for t in c["tests"]]
             )
             crit.append(
                 Verdict.NOT_SCORED

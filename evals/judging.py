@@ -56,6 +56,7 @@ from evals.scoring import (  # noqa: E402
 from evals.scoring import score as score_page  # noqa: E402
 from tobi508 import scrt  # noqa: E402
 from tobi508.compare import compare, page_key  # noqa: E402
+from tobi508.models import Report  # noqa: E402
 
 MAX_ROUNDS = 3
 # Everything score() reads to decide what counts: a change after the reveal
@@ -423,6 +424,7 @@ def score(rd: Path) -> dict:
     comparisons: list[tuple[str, str, Score | None, str]] = []
     by_page: dict[str, Score] = {}
     decided: dict[str, dict[str, int]] = {}
+    audit: dict[str, dict[str, dict]] = {}
     for n, (url, h) in enumerate(pages, 1):
         pid = f"p{n:02d}"
         key, ref = keys.get(url, (None, None))
@@ -441,7 +443,11 @@ def score(rd: Path) -> dict:
         )
         comparisons.append((pid, url, c, ""))
         by_page[pid] = c
-        decided[pid] = _decided(rd / "results" / pid / "report.json")
+        rep = _report(rd / "results" / pid / "report.json")
+        # The questions any judge's answer (the server's or an agent's) is in
+        # force for; none without a report.
+        decided[pid] = decided_tests(rep, who="any") if rep else {}
+        audit[pid] = _audit(rep) if rep else {}
     done = [c for _, _, c, _ in comparisons if c]
     tot = totals(done)
     # A skipped page leaves the rates silently otherwise: "no false PASS" on
@@ -476,7 +482,11 @@ def score(rd: Path) -> dict:
                 "skipped": why or None,
                 "counts": c.counts if c else None,
                 "same_page": c.comparison.same_page if c else None,
-                "disagreements": [_flat(t) for t in c.disagreements()] if c else [],
+                "disagreements": [
+                    _flat(t, audit.get(pid, {})) for t in c.disagreements()
+                ]
+                if c
+                else [],
             }
             for pid, url, c, why in comparisons
         ],
@@ -487,30 +497,37 @@ def score(rd: Path) -> dict:
     return out
 
 
-def _decided(report: Path) -> dict[str, int]:
-    """Per TT test, the questions any judge's answer (the server's or an
-    agent's) is in force for, from the page's report; none without one."""
-    if not report.is_file():
-        return {}
-    from tobi508.models import Report
-
-    return decided_tests(
-        Report.model_validate_json(report.read_text("utf-8")), who="any"
+def _report(path: Path) -> Report | None:
+    return (
+        Report.model_validate_json(path.read_text("utf-8")) if path.is_file() else None
     )
 
 
-def _flat(t: ScoredTest) -> dict:
+def _audit(rep: Report) -> dict[str, dict]:
+    """Per TT test, the tool's outcome, spec version and spec rows (pre-scrt/0.2
+    rows leave them to the run)."""
+    return {
+        f.test_id.value: {
+            "tool_outcome": f.outcome.value,
+            "spec_version": rep.versions.rules_spec.get(f.test_id.value),
+            "rows": list(f.rows),
+        }
+        for f in rep.findings
+    }
+
+
+def _flat(t: ScoredTest, audit: dict[str, dict]) -> dict:
     """One disagreement: the key's answer, the tool's and its audit trail."""
-    tool = t.test.second.source
+    a = audit.get(t.test.test_id, {})
     return {
         "test_id": t.test.test_id,
         "test_name": t.test.test_name,
         "verdict": t.verdict.value,
         "key": t.test.first.result.value if t.test.first.result else None,
         "tool": t.test.second.result.value if t.test.second.result else None,
-        "tool_outcome": tool.outcome if tool else None,
-        "spec_version": tool.spec_version if tool else None,
-        "rows": tool.rows if tool else [],
+        "tool_outcome": a.get("tool_outcome"),
+        "spec_version": a.get("spec_version"),
+        "rows": a.get("rows", []),
     }
 
 
@@ -609,14 +626,14 @@ def _markdown(out: dict, comparisons, done: list[Score]) -> str:
                 "The answer key names no page; it was matched to this page by "
                 "its hash only."
             )
-        bad = c.disagreements()
+        bad = page["disagreements"]
         if not bad:
             lines += ["No disagreements.", ""]
             continue
         lines.append("")
         lines.append("| Test | Verdict | Tester | Tool | Tool outcome | Spec | Rows |")
         lines.append("| --- | --- | --- | --- | --- | --- | --- |")
-        for d in map(_flat, bad):
+        for d in bad:
             lines.append(
                 f"| {d['test_id']} | {d['verdict']} | {d['key'] or ''} | "
                 f"{d['tool'] or ''} | {d['tool_outcome'] or ''} | "

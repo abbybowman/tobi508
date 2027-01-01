@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, Field
 
 from tobi508 import catalog
-from tobi508.scrt import PreScrt, Row, ScrtResult, Source
+from tobi508.scrt import PreScrt, Row, ScrtResult
 
 _ORDER = (ScrtResult.FAIL, ScrtResult.PASS, ScrtResult.DNA, ScrtResult.NOT_TESTED)
 
@@ -53,14 +53,13 @@ class Side(BaseModel):
 
     result: ScrtResult | None
     rows: int = Field(description="Rows for this test (a parent plus child issues).")
-    performed: bool = Field(
-        description="False when the file's maker (the tool) did not perform it."
+    started: bool = Field(
+        description="False when a row has no TestedBy: no one started the test."
     )
     needs_review: bool = Field(
         description="A blank the tool left for a person (pre-SCRT files)."
     )
     comment: str | None = None
-    source: Source | None = None
 
 
 class TestComparison(BaseModel):
@@ -102,10 +101,9 @@ def _side(rows: list[Row]) -> Side:
     return Side(
         result=summary(rows),
         rows=len(rows),
-        performed=bool(rows) and all(r.source.performed for r in rows),
+        started=bool(rows) and all(r.started for r in rows),
         needs_review=any(r.needs_review for r in rows),
         comment=rows[0].TesterComment if rows else None,
-        source=rows[0].source if rows else None,
     )
 
 

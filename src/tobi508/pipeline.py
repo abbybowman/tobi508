@@ -905,9 +905,9 @@ def _evaluate(
 
 def _mark_partly_checked(report: Report) -> None:
     """A NEEDS_REVIEW finding that found places or asked questions was
-    checked in part: Finding.partly_checked says what is left, and its
-    pre-SCRT row counts as performed (Abby, 2026-11-23). TT's "could not be
-    performed" note stays (TT p. 5: a test not completed). Wording and
+    checked in part: Finding.partly_checked says what is left (Abby,
+    2026-11-23). TT's "could not be performed" note stays (TT p. 5: a test
+    not completed). Wording and
     bookkeeping only: no outcome changes. Every run and every re-evaluation
     after answers comes through _evaluate, so this is the one place it is
     set."""
@@ -1027,7 +1027,12 @@ async def run_tt_tests(
     ctx_ref: list = []
 
     async with EgressProxy(settings, log=run.log) as proxy, async_playwright() as pw:
-        browser = await launch_browser(pw, settings, proxy)
+        try:
+            browser = await launch_browser(pw, settings, proxy)
+        except BaseException:
+            # No browser: a tool error, which leaves no run folder.
+            shutil.rmtree(run.dir, ignore_errors=True)
+            raise
         extra_browsers: dict[tuple[bool, bool], Browser] = {}  # on first need
         # Every browser this run started, to close at the end (a dead one too).
         launched: list[Browser] = [browser]
@@ -1527,6 +1532,7 @@ async def _judge_phase(
     report = Report.model_validate_json(run.report_path.read_text("utf-8"))
     report.judge = apijudge.judge_record(settings, stats)
     run.write_json(run.report_path, report)
+    scrt.write_for_run(run.dir, run.report_path, report)  # its hash is this report's
     return report, _load_states(run)
 
 

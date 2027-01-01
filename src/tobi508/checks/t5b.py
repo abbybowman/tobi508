@@ -606,7 +606,9 @@ class Check5B:
         return await collect(ctx, walk)
 
     def evaluate(self, state: State5B, evidence_refs: list[str]) -> Finding:
-        return evaluate(state, evidence_refs)
+        f = evaluate(state, evidence_refs)
+        f.other_answers = [f"5.A-{k}" for k in state.a5]
+        return f
 
     def questions(self, state: State5B, evidence_refs: list[str]) -> list[OpenQuestion]:
         return questions_for(state, evidence_refs)
