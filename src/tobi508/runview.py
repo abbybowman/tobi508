@@ -73,7 +73,6 @@ _WAITING = re.compile(
     r"^This test is not finished yet: \d+ questions? about it (?:is|are) still open\."
     f"|^{re.escape(REVIEW_HEAD)}"
 )
-_OPEN = " A judgment question about it is still open, so we could not decide yet."
 _BELOW = " (Each place below says what was found there.)"
 
 
@@ -271,8 +270,12 @@ def _check(
 def _summary(f: Finding, listed: bool) -> str:
     """The summary without what the result and the lists under it say."""
     text = summary_text(f).replace(_BELOW, "")
+    for i in f.instances:  # summary_text leaves out only the first places
+        if i.plain and f.outcome not in QUIET:
+            text = text.replace(i.plain, "", 1)
+    text = re.sub(r" {2,}", " ", text).strip()
     if listed:
-        text = _WAITING.sub("", text).replace(_OPEN, "").strip()
+        text = ask.without_open(_WAITING.sub("", text)).strip()
     return for_person(text)
 
 

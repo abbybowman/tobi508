@@ -511,12 +511,11 @@ def ask(q: OpenQuestion) -> Ask:
 
 def element(q: OpenQuestion) -> str:
     """The name, in quotes, of the element 4.D asks about; "" when it has none
-    or the question is another test's. From the page: escape it."""
-    return (
-        _quoted((q.input.get("element") or {}).get("name"))
-        if _key(q) == "4.D-J1"
-        else ""
-    )
+    a person could read (an icon font's character), or the question is another
+    test's. From the page: escape it."""
+    name = (q.input.get("element") or {}).get("name") or ""
+    readable = _key(q) == "4.D-J1" and any(c.isalnum() for c in name)
+    return _quoted(name) if readable else ""
 
 
 # ── What TOBI recorded that the answer depends on ────────────────────────────
@@ -564,6 +563,10 @@ def facts(q: OpenQuestion, place: int = 0) -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     if key in ("2.A-J2", "2.B-J3", "2.C-J2"):
         found = [("Text on the page", _quoted(i.get("text")))]
+    elif key == "2.B-J1":
+        found = [("What moves", _words(i.get("content")))]
+    elif key == "5.H-J2":
+        found = [("Shown after TOBI sent the form", _quoted(i.get("after_submit")))]
     elif key in ("2.B-J2", "2.C-J1"):
         found = [("The control", _quoted((i.get("mechanism") or {}).get("name")))]
     elif key == "2.D-J1":
@@ -625,6 +628,35 @@ _REPEATS = (
     ),
     (
         re.compile(
+            r"^We could not tell whether what screen readers announce for (.*) "
+            r"includes everything shown next to it\. Please check it with a screen "
+            r"reader\.$"
+        ),
+        r"\1",
+    ),
+    (
+        re.compile(
+            r"; please check whether (?:something else on the page does the same "
+            r"thing(?: without timing)?|it matters)\.$"
+        ),
+        ".",
+    ),
+    (
+        re.compile(
+            r"^We could not decide whether (.*) lets keyboard users skip the repeated "
+            r"content; a person should try it: "
+        ),
+        r"To try \1: ",
+    ),
+    (
+        re.compile(
+            r"^We could not tell whether (?:the error for (.*) says how to fix it|a "
+            r"correct value for (.*) could be known)\. Please look: "
+        ),
+        r"An error appeared for \1\2. To see it, ",
+    ),
+    (
+        re.compile(
             r"^We could not tell whether (.*) has a label people can see\. "
             r"Please look at it\.$"
         ),
@@ -660,3 +692,17 @@ def without_the_question(sentence: str) -> str:
     for pattern, new in _REPEATS:
         sentence = pattern.sub(new, sentence)
     return sentence
+
+
+_OPEN = re.compile(
+    r"; a question about it is still open"
+    r"| A judgment question about it is still open, so we could not decide yet\."
+    r"| ?A question about which button sends the form is still open"
+    r"(?: \(asked under 5\.F\))?\."
+)
+
+
+def without_open(summary: str) -> str:
+    """A test's summary without saying that a question is open, when the
+    questions follow it."""
+    return _OPEN.sub("", summary)
