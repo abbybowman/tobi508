@@ -40,10 +40,6 @@ INDICATOR_MARGIN_PX = 8  # "touching" for J1's facts and the ring bands
 # the element, 4 px wide, or a soft glow can end past 8 px. Widened once a
 # neighbour's ring could no longer pass an element (M6's both-ways count).
 REGION_MARGIN_PX = 16
-# The tool's box on J1's image B sits this far outside the element: past what
-# counts as touching it, inside the region every picture shows (1.15.0, #223:
-# at 2 px it covered all of a 1 px ring, fixture F09).
-MARK_GAP_PX = 12
 PIXEL_DELTA_VISIBLE = 8
 PIXEL_DELTA_STRONG = 40
 MIN_CHANGED_PX = 12
@@ -133,8 +129,9 @@ SNAP_FN = """function (useActive, itemId) {
 J1_QUESTION = (
     "Image A shows part of a web page without keyboard focus; image B shows the "
     "same part with keyboard focus on the outlined element: the magenta box in B "
-    "is the tool's mark, drawn on a copy a little way outside the element, not "
-    "part of the page. "
+    "is the tool's mark for the element, drawn on a copy, not part of the page. "
+    "Image E, when given, is B without that box, which can cover a thin focus "
+    "outline: use B to find the element and E to see how it looks. "
     "Image C marks the "
     "pixels that differ. Image D, when given, shows the same part just before "
     "focus reached the element, with focus on the element before it; image A is "
@@ -895,8 +892,8 @@ def _marked_on(rel: Path, e: dict[str, Any]) -> str | None:
         dpr = e.get("dpr") or 1
         cp = e["clip_view"]
         x, y, w, h = e["self_rect"]
-        x, y, w, h = _grow([x - cp[0], y - cp[1], w, h], MARK_GAP_PX)
-        box = [x * dpr, y * dpr, (x + w) * dpr - 1, (y + h) * dpr - 1]
+        box = [(x - cp[0]) * dpr - 2, (y - cp[1]) * dpr - 2]
+        box += [box[0] + w * dpr + 3, box[1] + h * dpr + 3]
         ImageDraw.Draw(img).rectangle(box, outline=MARK_RGB, width=max(1, round(dpr)))
         out = e["on"].replace("-on.png", "-on-marked.png")
         img.save(rel / out)
@@ -1027,6 +1024,8 @@ def _attempts_from(
                     ),
                     "off": judge_copy(rel, e["off"]),
                     "on": judge_copy(rel, marked or e["on"]),
+                    # 1.15.0 (#223): the box covers all of a 1 px ring (F09).
+                    **({"on_plain": judge_copy(rel, e["on"])} if marked else {}),
                     "diff": judge_copy(rel, inst.diff_image)
                     if inst.diff_image
                     else None,
@@ -1527,6 +1526,7 @@ def questions_for(st: State4D, evidence_refs: list[str]) -> list[OpenQuestion]:
             f"{base}/{j.get('on') or e['on']}",
         ] + ([f"{base}/{j.get('diff') or inst.diff_image}"] if inst.diff_image else [])
         before = f"{base}/{j.get('before') or e['before']}" if e.get("before") else None
+        plain = f"{base}/{j['on_plain']}" if j.get("on_plain") else None
         out.append(
             OpenQuestion(
                 question_id=f"4.D-{inst.id}-J1",
@@ -1543,8 +1543,9 @@ def questions_for(st: State4D, evidence_refs: list[str]) -> list[OpenQuestion]:
                     "image_b_on": imgs[1],
                     "image_c_changed": imgs[2] if len(imgs) > 2 else None,
                     "image_d_before": before,
+                    **({"image_e_on_unmarked": plain} if plain else {}),
                 },
-                evidence_paths=evidence_refs + imgs + ([before] if before else []),
+                evidence_paths=evidence_refs + imgs + [x for x in (before, plain) if x],
             )
         )
     return out

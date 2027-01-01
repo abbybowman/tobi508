@@ -652,8 +652,8 @@ def _opened_picture(ctx: RunContext, trig, inside: set[str], n: int):
             if x1 <= 0 or y1 <= 0 or x0 >= img.width or y0 >= img.height:
                 continue
             d.rectangle([x0, y0, x1, y1], outline=BADGE_RGB, width=max(1, round(2 * k)))
-            # The letter sits above the corner, so it covers no text.
-            bx, by = max(0, x0 - 4 * k), max(0, y0 - 14 * k)
+            # Beside the element, so the letter covers none of its text.
+            bx, by = min(x1, img.width - 14 * k), max(0, y0)
             d.rectangle([bx, by, bx + 14 * k, by + 15 * k], fill=BADGE_RGB)
             d.text((bx + 4 * k, by), _letter(i), fill="white", font=font)
             revealed[i]["letter"] = _letter(i)

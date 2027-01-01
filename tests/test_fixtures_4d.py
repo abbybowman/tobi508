@@ -350,38 +350,20 @@ async def test_f30_before_by_replay(settings, server, monkeypatch):
     assert float(re.findall(r"(\d+) px", caption.description)[3]) >= t4d.MIN_CHANGED_PX
 
 
-async def test_the_tools_box_covers_no_focus_ring(settings, server):
-    """1.15.0 (#223): the box on J1's image B was 2 px outside the element and
-    covered every pixel of a 1 px ring. The ring is now inside the box, clear
-    of it."""
-    from PIL import Image, ImageChops
+async def test_the_judge_also_gets_the_picture_without_the_box(settings, server):
+    """1.15.0 (#223): the box on J1's image B covered every pixel of a 1 px
+    ring. Image E is the same picture without it."""
+    from PIL import Image
 
     got = await run_check(
         settings, f"{server.base}/4d/f09-faint-outline.html", TestId.T4D, "unsure"
     )
-    shots = [
-        p
-        for p in (settings.runs_dir / got["run_id"]).rglob("*-on-marked.png")
-        if p.with_name(p.name.replace("-on-marked", "-off")).exists()
-    ]
-    assert shots
-    for p in shots:
-
-        def read(kind, p=p):
-            return Image.open(p.with_name(p.name.replace("-on-marked", kind))).convert(
-                "RGB"
-            )
-
-        def mask(a, b):
-            return (
-                ImageChops.difference(a, b).convert("L").point(lambda v: 255 * (v > 0))
-            )
-
-        on = read("-on")
-        box, ring = mask(on, read("-on-marked")), mask(on, read("-off"))
-        assert box.getbbox(), p.name
-        # Inside the box: nothing of the tool's, and the page's own ring.
-        x0, y0, x1, y1 = box.getbbox()
-        inside = (x0 + 4, y0 + 4, x1 - 4, y1 - 4)
-        assert not box.crop(inside).getbbox(), p.name
-        assert ring.crop(inside).getbbox(), p.name
+    assert got["asked"]
+    for q in got["asked"]:
+        assert q.input["image_e_on_unmarked"] in q.evidence_paths
+        seen = {}
+        for k in ("image_b_on", "image_e_on_unmarked"):
+            path = q.input[k].split(got["run_id"] + "/", 1)[1]
+            img = Image.open(settings.runs_dir / got["run_id"] / path).convert("RGB")
+            seen[k] = (255, 0, 255) in {c for _, c in img.getcolors(1 << 24)}
+        assert seen == {"image_b_on": True, "image_e_on_unmarked": False}
