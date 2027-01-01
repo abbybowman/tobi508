@@ -136,6 +136,10 @@ EXPECTED: dict[str, dict] = {
         "outcome": "PASS",
         "says": "Tab goes through the rest of its tab list and then into its panel",
     },
+    # W3C's and WebAIM's tabs pattern (#223): one Tab stop for the tab list,
+    # arrow keys between tabs, and Tab goes straight to the open panel. TOBI
+    # does not open the tabs that are not selected here: Tab never reaches them.
+    "f53-tabs-arrow-keys-then-panel": {"outcome": "PASS"},
     # The near miss: other links come between the tab list and the panels.
     "f39-tab-panel-after-other-links": {
         "outcome": "FAIL",
