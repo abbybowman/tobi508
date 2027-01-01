@@ -121,6 +121,7 @@ agent.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `MAX_CONCURRENT_RUNS` | `2` | Runs using a browser at once; others queue. |
+| `CLICKS_AT_ONCE` | `3` | Controls one run of 9.C clicks at once, each on its own load of the recording. Lower it on fewer than 4 CPUs. |
 | `CALL_WAIT_S` | `45` | How long one tool call waits before it returns a job id; `tobi_run_status` waits again. Keep it under the ingress's read timeout. |
 | `MAX_RUN_S` | `1800` | The longest any run may take. |
 

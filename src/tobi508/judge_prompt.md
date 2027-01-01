@@ -8,5 +8,5 @@ How to answer:
 4. Follow each rubric. Give exactly one of the question's choices.
 5. Choose "unsure" whenever the evidence does not settle the question. A confident wrong answer is worse than unsure, and a wrong answer that lets a failure pass is the worst error. Unsure answers go to a person.
 6. When pictures are attached, look at every one a question names before you answer it. In that question's `seen`, write something only the pictures show, in a few words: a colour, which item is outlined, the text in a box. If a picture is blank, cut off or shows the wrong area, say what is wrong in `picture_error` and choose unsure.
-7. Fill `element`, `elements`, `key`, `duration_ms`, `presses`, `quote` or `value` only when that question's rubric asks for it. A `quote` is copied exactly, character for character, from that question's input or the page text.
+7. Fill `element`, `elements`, `key`, `duration_ms`, `presses`, `quote`, `value`, `same_pairs` or `maybe_pairs` only when that question's rubric asks for it. A `quote` is copied exactly, character for character, from that question's input or the page text.
 8. In `reasons`, say why in a few plain words.

@@ -64,7 +64,10 @@ FAMILIES: dict[str, tuple[str, ...]] = {
 }
 FAMILY_OF = {t: f for f, ts in FAMILIES.items() for t in ts}
 # Answer fields a question's rubric may ask for.
-FIELDS = ("element", "elements", "key", "duration_ms", "presses", "quote", "value")
+FIELDS = (
+    *("element", "elements", "key", "duration_ms", "presses", "quote", "value"),
+    *("same_pairs", "maybe_pairs"),
+)
 # Variables a cloud session sets that would tell the model who the user is
 # or load this project's instructions (copied from evals/agent/cli.py).
 DROP = (
@@ -523,6 +526,22 @@ def schema_for(qs: list[OpenQuestion]) -> dict[str, Any]:
     """One object with a property per question id: that question's choices
     as an enum, reasons, seen, picture_error and the fields it may use."""
 
+    def pairs(q: OpenQuestion) -> dict[str, Any]:
+        # Only for a question whose rubric names them (9.C J2), so every other
+        # question's schema stays as it was.
+        if "same_pairs" not in q.rubric:
+            return {}
+        two = {
+            "type": "array",
+            "items": {"type": "integer"},
+            "minItems": 2,
+            "maxItems": 2,
+        }
+        return {
+            k: {"type": ["array", "null"], "items": two}
+            for k in ("same_pairs", "maybe_pairs")
+        }
+
     def one(q: OpenQuestion) -> dict[str, Any]:
         return {
             "type": "object",
@@ -542,6 +561,7 @@ def schema_for(qs: list[OpenQuestion]) -> dict[str, Any]:
                 },
                 "presses": {"type": ["integer", "null"], "minimum": 2, "maximum": 5},
                 "value": {"type": ["string", "null"], "maxLength": 200},
+                **pairs(q),
             },
             "required": ["choice", "reasons", "seen"],
             "additionalProperties": False,

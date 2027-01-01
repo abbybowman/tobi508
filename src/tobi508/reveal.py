@@ -34,6 +34,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from collections import Counter
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -41,6 +42,7 @@ from pydantic import BaseModel, Field
 from tobi508 import labels, opened
 from tobi508.jslib import JSLIB
 from tobi508.observe import observe
+from tobi508.press import appeared, read_texts
 from tobi508.traverse import PATH_JS, Session, open_session, screenshot, settle
 
 MAX_TRIGGERS = 20
@@ -176,6 +178,9 @@ class Opened(BaseModel):
     # What opened inside the region it names (aria-controls; top document,
     # reveal keys): 4.F's revealed content (its pass R's, 1.16.0).
     in_region: list[str] | None = None
+    # The texts that appeared (top document), for 9.C, which then does not
+    # press the control again. None when 9.C did not run.
+    shows: list[str] | None = None
     status: str = NOT_TRIED
     reason: str = ""
     by: str = ""  # "Enter" or "a click"
@@ -409,11 +414,15 @@ async def _open_to(
     )
     info: dict[str, Any] = {}
     try:
+        read = "9.C" in ctx.selected and not stop.frame_chain and not choose
+        texts = Counter(await read_texts(s.page) if read else [])
         before = await _state(s)
         got = await _focus(s, stop.frame_chain, stop.css_path)
         if got is None:
             info["status"] = NOT_FOUND
             return s, info
+        if read:  # again: what moves by itself did not appear by pressing
+            texts |= Counter(await read_texts(s.page))
         # Enter first, as the keyboard does it; a click when it showed
         # nothing (a control only a mouse operates), as 4.A's pointer check.
         eff = await observe(
@@ -436,6 +445,8 @@ async def _open_to(
             info["status"] = NAVIGATED
             return s, info
         new = sorted(set(after) - set(before))
+        if read:
+            info["shows"] = appeared(texts, await read_texts(s.page))
         again = await _focus(s, stop.frame_chain, stop.css_path, peek=True)
         info |= {
             "text": got.get("text", ""),
@@ -647,6 +658,7 @@ async def _open_one(ctx, walk, out: Reveal, n: int, stop, why, hooks) -> None:
             return
         rec.by = info["by"]
         rec.text = info.get("text", "")
+        rec.shows = info.get("shows")
         rec.new_elements, rec.new_focusable, rec.new_fields = _counts(info)
         rec.new_field_paths = _top_fields(info["new"], info["after"])
         rec.dialog = bool(info["dialog"])

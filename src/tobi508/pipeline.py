@@ -326,6 +326,7 @@ def _context(
         shots=run.evidence_dir / "shots",
         rel=run.dir,
         third_party=settings.third_party_dir,
+        clicks_at_once=settings.clicks_at_once,
     )
 
 

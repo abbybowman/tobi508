@@ -458,6 +458,13 @@ class ChoiceAnswer(BaseModel):
         max_length=200,
         description="Numbers of the items the answer names (5.B J1).",
     )
+    # 9.C J2: [number in input.here, number in input.there] each.
+    same_pairs: list[tuple[int, int]] | None = Field(
+        default=None, max_length=200, description="Pairs that are the same (9.C J2)."
+    )
+    maybe_pairs: list[tuple[int, int]] | None = Field(
+        default=None, max_length=200, description="Pairs that may be (9.C J2)."
+    )
 
 
 class Answer(BaseModel):

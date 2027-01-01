@@ -1,11 +1,12 @@
-"""9.C matched by function (t9c_functions, not wired in yet): what the
-prototype matches, and what it asks, on pages whose names cannot give the
-answer away. Rules before any answer; no judge runs here."""
+"""9.C matches by what components do (t9c_functions.py): what it matches, and
+what it asks, on pages whose names cannot give the answer away. Rules before
+any answer; no judge runs here."""
 
 import pytest
 
-from tobi508.checks import t9c, t9c_functions
+from tobi508.checks import t9c
 from tobi508.models import TestId
+from tobi508.pipeline import evidence_name
 
 from .harness import run_shared
 
@@ -278,31 +279,36 @@ NOT_CLICKED = {
 }
 
 
-@pytest.mark.parametrize("case", sorted(CASES))
-async def test_function_first(case, settings, server, monkeypatch):
-    monkeypatch.setattr(t9c, "SCRATCH_CLICK", True, raising=False)
-    here, there, same, ask, person = CASES[case]
+async def read(settings, server, here, there, tests=("9.C",)):
+    """(the run's state for 9.C, its report) before any question is answered."""
     res = await run_shared(
         settings,
         f"{server.base}/9x/{here}.html",
-        [TestId.T9C],
+        [TestId(t) for t in tests],
         [f"{server.base}/9x/{there}.html"],
     )
-    ev = [
-        f
-        for f in (settings.runs_dir / res.run_id).rglob("*.json")
-        if "9c" in f.name.lower()
-    ]
-    st = t9c.State9C.model_validate_json(ev[0].read_text())
-    d = t9c_functions.decide(st)
-    first = lambda cs: cs[0].andi_name  # noqa: E731
-    asked = {(first(m.here), first(m.there)) for _, m in d.ask_names}
-    left = {(first(a), first(b)) for _, a, b in getattr(d, "person", [])}
-    assert (asked, left) == (ask, person)
-    matched = getattr(d, "matched", set())
+    assert res.errors == [], res.errors
+    ev = settings.runs_dir / res.run_id / "evidence" / evidence_name(TestId.T9C)
+    return t9c.State9C.model_validate_json(ev.read_text()), res.report
+
+
+def asked(st):
+    first = lambda m: tuple(cs[0].andi_name for cs in t9c._sides(st, m))  # noqa: E731
+    return {first(m) for m in st.matches if m.names == "differ"}, {
+        first(u) for u in st.unclear
+    }
+
+
+@pytest.mark.parametrize("case", sorted(CASES))
+async def test_function_first(case, settings, server):
+    here, there, same, ask, person = CASES[case]
+    st, report = await read(settings, server, here, there)
+    assert asked(st) == (ask, person)
+    matched = {m.function for m in st.matches if m.names == "same"}
     assert set(same) <= matched, matched
-    assert d.outcome == ("NEEDS REVIEW" if ask or person else "PASS")
+    (f,) = report.findings
+    assert f.outcome.value == ("NEEDS_REVIEW" if ask or person else "PASS"), f.rows
     if case in NOT_CLICKED:
         name, n = NOT_CLICKED[case]
         got = [c for p in st.pages for c in p.comps if c.andi_name == name]
-        assert len(got) == n and not any("result" in c.act for c in got)
+        assert len(got) == n and not any(c.result for c in got)

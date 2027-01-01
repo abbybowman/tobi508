@@ -161,6 +161,7 @@ class RunContext:
     # Evidence one check collects for another in the same call (5.F's error
     # pass, which 5.G reads): keyed by the collector's name.
     cache: dict[str, Any] = field(default_factory=dict)
+    clicks_at_once: int = 3  # 9.C's clicks, each on a load of its own
     third_party: Path | None = None  # vendored ANDI (andi.install_andi_routes)
     selected: frozenset[str] = frozenset()  # TT test IDs in this call ("5.A")
     requested_url: str = ""  # the URL the caller gave, before redirects (19.A)

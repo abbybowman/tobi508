@@ -228,6 +228,9 @@ class Settings(BaseSettings):
     # Browser runs one server does at once. A run waiting for a slot does not
     # use its own time limit (round1-answers: 12 at once overloaded 4 CPUs).
     max_concurrent_runs: int = Field(default=2, ge=1, le=32)
+    # Controls one run of 9.C clicks at once, each on its own load of the
+    # recording (3: 1.5 s a click against 2.5 s one at a time, on 4 CPUs).
+    clicks_at_once: int = Field(default=3, ge=1, le=10)
     # Finished jobs kept in memory for tobi_run_status (the run folder is kept
     # for run_ttl_hours either way).
     job_keep_s: int = Field(default=86400, ge=60)
