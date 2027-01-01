@@ -724,6 +724,12 @@ async def _reveal_shared(ctx: RunContext, st: State4F) -> None:
             )
             passed = [x.stop for x in w.onward[: at or 0] if x.stop.kind == "element"]
             lists = {x.widget for x in passed}
+            own = {x.widget for x in passed[:1] if (x.role or "") == "tab"}
+            others = [
+                x
+                for x in passed
+                if (x.role or "") != "tab" or x.widget is None or x.widget not in own
+            ]
             if (
                 at is not None
                 and "tab" in (trig.why or [])
@@ -736,6 +742,20 @@ async def _reveal_shared(ctx: RunContext, st: State4F) -> None:
                 # right after the rest of its own tab list, the order of
                 # the tabs pattern (round 1's Careers page).
                 inst.detail["tab_list_first"] = True
+            elif at is not None and "tab" in (trig.why or []) and others:
+                # 1.22.0 (#223): a tab whose panel Tab reaches only after
+                # something that is not a tab of its list. Neither TT nor WCAG
+                # settles it: a person decides (M10), J1 is not asked.
+                names = [f'"{x.name}"' if x.name else "an unnamed item" for x in others]
+                inst.detail["before_panel"] = names
+                inst.signals.append(
+                    {
+                        "code": "S8",
+                        "at": " >> ".join([*trig.frame_chain, trig.css_path]),
+                        "words": f"after choosing {label}, Tab goes through other "
+                        "items before it reaches the tab's panel",
+                    }
+                )
             elif await _popup_takes_arrows(ctx, opener, trig, inside):
                 # 1.14.0 (step 33c): a menu or list the arrow keys move into
                 # and Tab leaves, as the WAI-ARIA patterns have it.
@@ -1167,6 +1187,7 @@ def questions_for(st: State4F, evidence_refs: list[str]) -> list[OpenQuestion]:
         if (
             inst.kind == "D"
             or not inst.signals
+            or _late_panel(inst)
             or inst.unreliable
             or inst.j1 is not None
         ):
@@ -1259,6 +1280,11 @@ def apply_answers(st: State4F, report) -> None:
 # ── Rules ────────────────────────────────────────────────────────────────────
 
 
+def _late_panel(i: Inst4F) -> bool:
+    """S8 (1.22.0): a tab's panel reached only after other items."""
+    return any(s["code"] == "S8" for s in i.signals)
+
+
 def _j1(i: Inst4F, choice: str) -> bool:
     """J1 answered `choice`, and, when a model answered, with reasons that do
     not hedge (1.20.0; 4.A's Terms, hedged reasons): round 1's Artemis III,
@@ -1312,6 +1338,7 @@ INSTANCE_ROWS = [
     ),
     Row("M3", lambda i: i.kind == "D", Outcome.PASS, "p. 23 HtT 3"),
     Row("M4", lambda i: not i.signals, Outcome.PASS, "p. 23 ER 1-2; G59, C27"),
+    Row("M10", _late_panel, Outcome.NEEDS_REVIEW, "Spec rule (principle 3)"),
     # M5: signals, so J1 decides (M6-M9).
     Row(
         "M6",
@@ -1371,6 +1398,12 @@ def _keys_text(keys: list[str]) -> str:
     return ", then ".join(out)
 
 
+def _few(names: list[str]) -> str:
+    """The first three names, and how many more."""
+    more = len(names) - 3
+    return ", ".join(names[:3]) + (f" and {more} more" if more > 0 else "")
+
+
 def _sentence(inst: Inst4F, rid: str) -> str:
     sig = "; ".join(s["words"] for s in inst.signals)
     reasons = ((inst.j1 or {}).get("reasons", "") or "").rstrip(". ")
@@ -1395,11 +1428,19 @@ def _sentence(inst: Inst4F, rid: str) -> str:
                 if inst.detail.get("keyboard_never_reaches_it")
                 else (
                     f"After choosing {inst.label}, Tab goes through the rest of its tab "
-                    "list and then into its panel."
+                    "list and then into its panel. Best practice: W3C and WebAIM "
+                    "recommend using the arrow keys to move between tabs, so that Tab "
+                    "goes straight to the open panel."
                     if inst.detail.get("tab_list_first")
                     else f"After opening {inst.label}, the next Tab moves into what it revealed."
                 )
             )
+        ),
+        "M10": (
+            f"After choosing {inst.label}, Tab goes through other items "
+            f"({_few(inst.detail.get('before_panel') or [])}) before it reaches the "
+            "tab's panel. Please check whether a keyboard user could still tell that "
+            "the panel goes with the tab."
         ),
         "M6": f"The focus order doesn't make sense here: {sig}. {reasons}. If you disagree, tell your assistant.",
         "M7": f"The focus order departs from the reading order ({sig}), but it still makes sense: {reasons}. If you disagree, tell your assistant.",

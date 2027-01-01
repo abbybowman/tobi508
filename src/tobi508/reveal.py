@@ -7,7 +7,9 @@ decided here (CONTRIBUTING.md principle 2): the guard rows are in the specs.
 A *trigger* is a stop of the Tab walk that announces it opens something: a
 collapsed control (`aria-expanded` false, a closed `<summary>`), one with
 `aria-haspopup`, one that names a region in `aria-controls` that is hidden, or
-a tab that is not the selected one. Form fields (including the parts of a
+a tab that is not the selected one. Tab often reaches only one tab of a tab
+list and the arrow keys the rest (the W3C and WebAIM tabs pattern, #223):
+`arrow_tabs` presses them, and each tab they reach is a trigger too. Form fields (including the parts of a
 native date input) are not triggers. Nor are the controls of a video or audio
 element's built-in player (the browser's, not the page's). A plain button with no
 such hint is not a trigger here; one that shows a hidden form field is found
@@ -40,6 +42,7 @@ from pydantic import BaseModel, Field
 
 from tobi508 import labels, opened
 from tobi508.jslib import JSLIB
+from tobi508.models import Stop
 from tobi508.observe import observe
 from tobi508.traverse import PATH_JS, Session, open_session, screenshot, settle
 
@@ -55,10 +58,15 @@ NAVIGATED = "navigated"
 NOT_FOUND = "not_found"  # could not be found or focused again
 ERROR = "error"
 NOT_TRIED = "not_tried"  # over the cap or out of time
+NOT_REACHED = "not_reached"  # a tab neither Tab nor the arrow keys reach
 
 # Why a plain opener is a trigger (#135 H-08): pressing it showed a form
 # field that was hidden (hidden.py step 1b), though it carries no marker.
 SHOWS_FORM = "shows-form"
+# Why a tab Tab does not reach is a trigger (#223): the arrow keys reach it
+# from a tab of its tab list, or no key does.
+BY_ARROWS = "arrow-keys"
+NO_KEY = "no-key"
 
 # Plain words for each reason a trigger was not opened (the evidence and the
 # guard's sentence use them).
@@ -67,6 +75,7 @@ WHY = {
     NOT_FOUND: "it could not be found again on a fresh load",
     ERROR: "opening it failed to run",
     NOT_TRIED: "it was not tried (over the limit of 20, or out of time)",
+    NOT_REACHED: "neither the Tab key nor the arrow keys reached it",
 }
 
 _COMMON_JS = (
@@ -145,6 +154,24 @@ SETS_FN = (
     sets.get(key).options.push({ css: p, label: text });
   }
   return Array.from(sets.values());
+}"""
+)
+
+# The tabs of the tab list that holds the tab at a path, in this frame:
+# [{css, name}], rendered and not disabled, and whether the list is vertical.
+TABS_FN = (
+    "(chain, css) => {"
+    + _COMMON_JS
+    + """
+  if (chainOf().join(' >> ') !== chain) return null;
+  const el = find(css);
+  const list = el && el.closest('[role=tablist]');
+  if (!list) return { tabs: [], vertical: false };
+  const tabs = Array.from(list.querySelectorAll('[role=tab]')).filter((t) => vis(t) &&
+    t.closest('[role=tablist]') === list && !t.matches(':disabled') && t.getAttribute('aria-disabled') !== 'true');
+  return { vertical: list.getAttribute('aria-orientation') === 'vertical',
+    tabs: tabs.map((t) => ({ css: path(t), tag: t.tagName.toLowerCase(),
+      name: (t.getAttribute('aria-label') || t.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80) })) };
 }"""
 )
 
@@ -298,6 +325,95 @@ def triggers(walk) -> list[tuple[Any, list[str]]]:
         if why:
             seen.add(st.path_key)
             out.append((st, why))
+    return out
+
+
+async def _call_first(s: Session, fn: str, args: list) -> Any:
+    """`fn` in the frame it accepts (it returns null in every other one)."""
+    r = s.traversal.reader
+    for _, sess, ctx in await r.frames():
+        try:
+            got = await r.call_in(sess, ctx, fn, args)
+        except Exception:
+            continue
+        if got is not None:
+            return got
+    return None
+
+
+async def arrow_tabs(ctx, walk) -> dict[str, list[tuple[Any, list[str]]]]:
+    """The tabs Tab does not reach, by the `path_key` of the walk's first stop
+    in their tab list (#223). On one fresh load, focus is put on that stop and
+    the list's arrow keys are pressed until focus stops moving to new tabs,
+    one way and then the other. A tab they reach is a trigger (BY_ARROWS),
+    with the stop focus was on; one they do not reach is kept as not opened
+    (NO_KEY). No load when the walk met no tab. Facts only."""
+    own: list[Any] = []
+    for step in walk.p1.steps:
+        st = step.stop
+        if st.kind == "element" and not st.unresolved and st.role == "tab":
+            own.append(st)
+    if not own or ctx.out_of_time():
+        return {}
+    met = {st.path_key for st in own}
+    out: dict[str, list[tuple[Any, list[str]]]] = {}
+    done: set[tuple[str, str]] = set()
+    s = await open_session(ctx.new_page, ctx.quiet_ms)
+    try:
+        for st in own:
+            chain = " >> ".join(st.frame_chain)
+            if (chain, st.css_path) in done:
+                continue
+            got = await _call_first(s, TABS_FN, [chain, st.css_path]) or {}
+            tabs = got.get("tabs") or []
+            done |= {(chain, t["css"]) for t in tabs}
+            away = {
+                t["css"]: t
+                for t in tabs
+                if (f"{chain} >> {t['css']}" if chain else t["css"]) not in met
+            }
+            if not away:
+                continue
+            found: dict[str, Any] = {}
+            keys = ["ArrowDown", "ArrowUp"] if got["vertical"] else []
+            for key in [*keys, "ArrowRight", "ArrowLeft"]:
+                if len(found) == len(away) or ctx.out_of_time():
+                    break
+                if await _focus(s, st.frame_chain, st.css_path) is None:
+                    break
+                been = {st.css_path}
+                for _ in range(len(tabs)):
+                    await s.page.keyboard.press(key)
+                    await settle(s.page, ctx.quiet_ms)
+                    here, _ = await s.traversal.reader.read()
+                    if (
+                        here.kind != "element"
+                        or here.frame_chain != st.frame_chain
+                        or here.css_path in been
+                    ):
+                        break
+                    been.add(here.css_path)
+                    if here.css_path in away:
+                        found.setdefault(here.css_path, here)
+            out[st.path_key] = [
+                (found[css], ["tab", BY_ARROWS])
+                if css in found
+                else (
+                    Stop(
+                        kind="element",
+                        key=css,
+                        frame_chain=st.frame_chain,
+                        css_path=css,
+                        tag=t["tag"],
+                        role="tab",
+                        name=t["name"],
+                    ),
+                    ["tab", NO_KEY],
+                )
+                for css, t in away.items()
+            ]
+    finally:
+        await s.close()
     return out
 
 
@@ -562,14 +678,54 @@ async def collect(ctx, walk, hooks: list | None = None) -> Reveal:
     load, and record what it showed. For 5.A-5.C each opened state is read
     with ANDI, and up to two options of each opened set are chosen."""
     trigs = triggers(walk)
+    try:
+        more = await arrow_tabs(ctx, walk)
+    except Exception:
+        # The other tabs are unknown: say so, never pass without them.
+        more = {}
+        unread = True
+    else:
+        unread = False
+    if more:
+        trigs = _in_tab_order(walk, trigs, more)
     out = Reveal(over_cap=max(0, len(trigs) - MAX_TRIGGERS))
     for n, (stop, why) in enumerate(trigs[:MAX_TRIGGERS], 1):
         await _open_one(ctx, walk, out, n, stop, why, hooks)
+    if unread:
+        out.triggers.append(
+            Opened(
+                n=len(out.triggers) + 1,
+                name="the page's tabs",
+                role="tab",
+                why=["tab"],
+                status=ERROR,
+                reason="trying the arrow keys on them failed to run",
+            )
+        )
     if out.over_cap:
         out.incomplete.append(
             f"The page has {len(trigs)} things that open; only the first "
             f"{MAX_TRIGGERS} were opened."
         )
+    return out
+
+
+def _in_tab_order(
+    walk, trigs: list[tuple[Any, list[str]]], more: dict[str, list]
+) -> list[tuple[Any, list[str]]]:
+    """The walk's triggers with each tab list's other tabs (`arrow_tabs`)
+    where the walk met the list."""
+    have = {st.path_key: (st, why) for st, why in trigs}
+    seen: set[str] = set()
+    out = []
+    for step in walk.p1.steps:
+        key = step.stop.path_key
+        if step.stop.kind != "element" or key in seen:
+            continue
+        seen.add(key)
+        if key in have:
+            out.append(have[key])
+        out += more.get(key, [])
     return out
 
 
@@ -633,6 +789,9 @@ async def _open_one(ctx, walk, out: Reveal, n: int, stop, why, hooks) -> None:
         controls=getattr(stop, "controls", None),
     )
     out.triggers.append(rec)
+    if NO_KEY in why:
+        rec.status, rec.reason = NOT_REACHED, WHY[NOT_REACHED]
+        return
     if ctx.out_of_time():
         rec.status, rec.reason = NOT_TRIED, WHY[NOT_TRIED]
         return

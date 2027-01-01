@@ -137,14 +137,19 @@ EXPECTED: dict[str, dict] = {
         "says": "Tab goes through the rest of its tab list and then into its panel",
     },
     # W3C's and WebAIM's tabs pattern (#223): one Tab stop for the tab list,
-    # arrow keys between tabs, and Tab goes straight to the open panel. TOBI
-    # does not open the tabs that are not selected here: Tab never reaches them.
-    "f53-tabs-arrow-keys-then-panel": {"outcome": "PASS"},
-    # The near miss: other links come between the tab list and the panels.
+    # arrow keys between tabs, and Tab goes straight to the open panel.
+    "f53-tabs-arrow-keys-then-panel": {"outcome": "PASS", "rows": ["M4"] * 3},
+    # 1.22.0 (#223): other links come between the tab list and the panels.
+    # Neither TT nor WCAG settles it: a person decides, J1 is not asked.
     "f39-tab-panel-after-other-links": {
-        "outcome": "FAIL",
-        "choice": "does_not_preserve",
-        "signals": {"S6"},
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M10", "M10", "M4"],
+        "says": '("How to apply", "Questions") before it reaches the tab\'s panel',
+    },
+    # The same where the arrow keys move between tabs.
+    "f54-tabs-arrow-keys-links-before-panel": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M10", "M10", "M4"],
     },
     "f37-menu-nothing-reaches": {
         "outcome": "PASS",

@@ -109,6 +109,22 @@ EXPECTED: dict[str, dict] = {
         "rows": ["M12"],
         "j2": {"gate": "no", "fields": []},
     },
+    # 1.22.0 (#223): the W3C and WebAIM tabs pattern. Tab reaches one tab and
+    # the arrow keys the rest: each is opened and walked as the others are.
+    "f58-tabs-arrow-keys-panel-traps": {
+        "outcome": "FAIL",
+        "rows": ["M11"],
+    },
+    "f59-tabs-arrow-keys-open-on-focus-panel-traps": {
+        "outcome": "FAIL",
+        "rows": ["M11"],
+    },
+    # Neither Tab nor the arrow keys reach the other tabs: not opened (RV).
+    "f60-tabs-no-key-reaches": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": [],
+        "page": ["RV"],
+    },
     "f46-menu-panel-escape": {"outcome": "PASS", "rows": ["M3"], "not": ["RC"]},
     "f47-menu-opens-plain": {"outcome": "PASS", "rows": [], "not": ["RC", "RV"]},
     "f48-modal-dialog-escape": {"outcome": "PASS", "rows": ["M3"], "not": ["RC"]},

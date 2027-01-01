@@ -147,6 +147,12 @@ EXPECTED: dict[str, dict] = {
     # F35's last item has the next link's ring in its off picture, changed one
     # way only: J1, and a correct judge says no (the blog's pattern).
     "f35-menu-items-show-no-focus": {"outcome": "FAIL", "rows": ["M8"], "choice": "no"},
+    # 1.15.0 (#223): in a tab only the arrow keys reach.
+    "f36-tabs-arrow-keys-panel-no-indicator": {
+        "outcome": "FAIL",
+        "rows": ["M10"],
+        "choice": "no",
+    },
     "f30-next-outline-over-image-link": {
         "outcome": "FAIL",
         "choice": "no",

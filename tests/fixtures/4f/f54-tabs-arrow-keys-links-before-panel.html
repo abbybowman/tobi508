@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F54 Careers</title><style>[role=tab]:focus,[role=tabpanel]:focus,a:focus{outline:3px solid #1b4f9c}</style></head><body>
+<main><h1>Careers</h1>
+<div role="tablist" aria-label="Programs">
+<button role="tab" id="t1" aria-selected="true" aria-controls="p1">Students</button>
+<button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Veterans</button>
+<button role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1">Engineers</button>
+</div>
+<p><a href="#apply">How to apply</a> <a href="#faq">Questions</a></p>
+<div role="tabpanel" id="p1" aria-labelledby="t1"><a href="#s">Student jobs</a></div>
+<div role="tabpanel" id="p2" aria-labelledby="t2" hidden><a href="#v">Veteran jobs</a></div>
+<div role="tabpanel" id="p3" aria-labelledby="t3" hidden><a href="#e">Engineer jobs</a></div>
+<p><a href="#more">More about careers</a></p></main>
+<script>
+// One Tab stop for the whole tab list: the arrow keys move between tabs,
+// Enter, Space or a click chooses one, and Tab leaves the list.
+const tabs = [...document.querySelectorAll("[role=tab]")];
+const choose = t => { for (const u of tabs) {
+  const on = u === t;
+  u.setAttribute("aria-selected", String(on));
+  u.tabIndex = on ? 0 : -1;
+  document.getElementById(u.getAttribute("aria-controls")).hidden = !on;
+} };
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => choose(t));
+  t.addEventListener("keydown", e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); tabs[(i + d + tabs.length) % tabs.length].focus(); }
+  });
+});
+</script></body></html>

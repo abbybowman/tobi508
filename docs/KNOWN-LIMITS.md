@@ -97,6 +97,8 @@ Each section has two tables:
 | 4.D | The only sign of focus is that the element moved | Whether the move is easy to see | None recorded |
 | 4.D, 4.E | A control in another site's frame drops focus as soon as it gets it | Tab into the frame | None recorded |
 | 4.E | Many dialogs open on focus, and time runs out before each is confirmed | Whether each dialog is unexpected | Round 3's community pages |
+| 4.F | After choosing a tab, Tab goes through links or other controls before it reaches the tab's panel ([#223](https://github.com/abbybowman/tobi508/issues/223)) | Whether a keyboard user could still tell that the panel goes with the tab | Test page |
+| 4.A, 4.C to 4.F, 5.A to 5.D | Some tabs can't be reached with the Tab key or the arrow keys, so TOBI does not open them | Open those tabs with a mouse and check what they show | Test page |
 | 4.F | The judge is unsure whether the order still makes sense, often on long pages and in columns | Tab through the page | Rounds 1 to 3 |
 
 ## 5.A to 5.H: forms
