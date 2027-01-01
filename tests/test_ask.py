@@ -86,8 +86,8 @@ def test_recorded_text_is_short_and_on_one_line():
         (
             "X changes slightly when it gets focus, but we could not decide whether "
             "that shows where focus is. Please look: load the page and press Tab.",
-            "X changes slightly when it gets focus. To see it, load the page and press "
-            "Tab.",
+            "TOBI could not tell whether X shows a focus indicator. To see it, load "
+            "the page and press Tab.",
         ),
         ("The page timed out.", "The page timed out."),
     ],

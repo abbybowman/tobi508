@@ -72,7 +72,7 @@ def _places(places: list[Place]) -> list[str]:
 def _list(p: PlaceList) -> list[str]:
     out = [] if p.asks else ["", f"#### {p.title}", ""]
     for a in p.asks:
-        out += ["", f"#### {p.title}: {esc(a.question)}", ""]
+        out += ["", f"#### {esc(a.question)}", ""]
         out += [f"- **{k}** {esc(x)}" for k, x in a.decide]
     if p.asks and any(x.text or x.facts or x.pictures or x.unsure for x in p.first):
         out += ["", "**Where to look:**", ""]

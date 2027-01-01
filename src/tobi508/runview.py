@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -55,9 +55,9 @@ GROUPS = (
 )
 # What a picture shows, by its file's name. The first that fits is used.
 CAPTIONS = (
-    (re.compile(r"4d/.*-on$"), "With keyboard focus"),
-    (re.compile(r"4d/.*-on-marked$"), "With keyboard focus, outlined by TOBI"),
-    (re.compile(r"4d/.*-off$"), "After focus moved to the next element"),
+    (re.compile(r"4d/.*-on$"), "Focus is on this element"),
+    (re.compile(r"4d/.*-on-marked$"), "Focus is on this element, which TOBI outlined"),
+    (re.compile(r"4d/.*-off$"), "For comparison, focus is on the next element"),
     (re.compile(r"4d/.*-before$"), "Before focus got here"),
     (re.compile(r"4d/.*-diff$"), "What differs between those two"),
     (re.compile(r"4f-order"), "The order of keyboard focus, numbered by TOBI"),
@@ -169,9 +169,11 @@ def load(run_dir: Path) -> Report | str:
         return "Its report cannot be read by this version of TOBI"
 
 
-def _pictures(run_dir: Path, refs: Iterable[str]) -> list[Picture]:
+def _pictures(run_dir: Path, refs: Iterable[str], name: str = "") -> list[Picture]:
     """The pictures among evidence paths (relative to the run, or run://
-    links to this same run), once each, in order."""
+    links to this same run), once each, in order. `name` is the element when
+    they go with 4.D's question: then without the picture of what differs,
+    which also marks the next element's ring."""
     root = run_dir.resolve()
     paths: dict[str, None] = {}
     for ref in refs:
@@ -187,13 +189,17 @@ def _pictures(run_dir: Path, refs: Iterable[str]) -> list[Picture]:
     extra = {n + "-marked" for n in names} | {
         n.removesuffix("-off") + "-before" for n in names if n.endswith("-off")
     }
+    if name:
+        extra |= {n for n in names if n.endswith("-diff")}
     kept = [p for p in paths if str(Path(p).with_suffix("")) not in extra]
     out = []
     for n, path in enumerate(kept, 1):
-        name = str(Path(path).with_suffix(""))
-        caption = next((c for p, c in CAPTIONS if p.search(name)), "Screenshot")
+        stem = str(Path(path).with_suffix(""))
+        caption = next((c for p, c in CAPTIONS if p.search(stem)), "Screenshot")
+        if name:
+            caption = caption.replace("on this element", f"on {name}")
         if len(kept) > 1:
-            caption = f"{n} of {len(kept)}, {caption[0].lower()}{caption[1:]}"
+            caption = f"{n} of {len(kept)}. {caption}"
         out.append(Picture(path, caption))
     return out
 
@@ -240,6 +246,7 @@ def _check(
             _pictures(
                 run_dir,
                 i.evidence_refs + [x for q, n in mine for x in ask.pictures(q, n)],
+                next((x for q, _ in mine if (x := ask.element(q))), ""),
             ),
             list(dict.fromkeys(x for q, n in mine for x in ask.facts(q, n))),
         )
@@ -253,6 +260,11 @@ def _check(
             out.setdefault((ask.ask(q),), []).extend(about)
         for p in about:
             p.unsure += [printable(why)] if why else []
+        # A question about one element can name it.
+        key, name = (ask.ask(q),), ask.element(q)
+        if name and len(about) == 1 and out.get(key) == about:
+            text = key[0].question.replace("this element", name)
+            out[(replace(key[0], question=text),)] = out.pop(key)
     return out
 
 

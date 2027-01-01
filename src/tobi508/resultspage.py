@@ -285,7 +285,7 @@ def _list(run_id: str, p: PlaceList) -> list[object]:
     """Places under their heading; those to check under their question."""
     asks = [
         (
-            h("h4", f"{p.title}: {a.question}"),
+            h("h4", a.question),
             h(
                 "ul",
                 [h("li", h("strong", k), " ", x) for k, x in a.decide],

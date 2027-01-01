@@ -208,7 +208,7 @@ ASKS = {
         ),
     ),
     "4.D-J1": Ask(
-        "Can you see that this element has keyboard focus?",
+        "When keyboard focus is on this element, can you see that it is?",
         (
             (
                 PASS,
@@ -219,11 +219,6 @@ ASKS = {
                 FAIL,
                 "you would not notice any change, or the only change is somewhere else "
                 "on the page, such as a slideshow.",
-            ),
-            (
-                NOTE,
-                "an outline on the next element, in the picture taken after focus "
-                "moved, does not count for this one.",
             ),
         ),
     ),
@@ -514,6 +509,16 @@ def ask(q: OpenQuestion) -> Ask:
     return found or Ask(printable(q.question), ((NOTE, printable(q.rubric)),))
 
 
+def element(q: OpenQuestion) -> str:
+    """The name, in quotes, of the element 4.D asks about; "" when it has none
+    or the question is another test's. From the page: escape it."""
+    return (
+        _quoted((q.input.get("element") or {}).get("name"))
+        if _key(q) == "4.D-J1"
+        else ""
+    )
+
+
 # ── What TOBI recorded that the answer depends on ────────────────────────────
 
 
@@ -602,6 +607,14 @@ def facts(q: OpenQuestion, place: int = 0) -> list[tuple[str, str]]:
 # ── A place's sentence, when its question follows ────────────────────────────
 
 _REPEATS = (
+    # "Changes slightly" may be the next element's focus ring, drawn close by.
+    (
+        re.compile(
+            r"^(.*) changes slightly when it gets focus, but we could not decide "
+            r"whether that shows where focus is\. Please look: "
+        ),
+        r"TOBI could not tell whether \1 shows a focus indicator. To see it, ",
+    ),
     (re.compile(r"; a question about (?:it|a value it accepts) is still open"), ""),
     (
         re.compile(

@@ -183,8 +183,8 @@ def test_a_run_shows_results_explanations_pictures_and_what_to_check(settings, w
     assert "Field 9." in text
     assert "1 other place passed or did not apply" in text
     # Both kinds of question a person settles, and their own picture.
-    assert "What to check: Can you see that this element has keyboard focus?" in text
-    assert "What to check: Second question" in text
+    assert "<h4>When keyboard focus is on this element, can you see that it is?" in text
+    assert "<h4>Second question" in text
     assert "Why the LLM was unsure: </strong>Too dark" in text
     assert "/evidence/shots/q.png" in text
     # The command's words, not the agent's.
@@ -202,6 +202,32 @@ def test_results_are_words_not_only_color(settings, web):
     # SCRT's order in the table, whatever the result.
     ids = re.findall(r'<th scope="row" class="c-id">([^<]+)</th>', text)
     assert ids == ["2.A", "4.C", "4.D", "5.A", "9.A"]
+
+
+def test_focus_visible_names_the_element_and_compares_two_pictures(settings):
+    d = make_run(settings)
+    shots = d / "evidence" / "shots" / "4d"
+    shots.mkdir()
+    ends = ("on", "off", "diff", "on-marked", "before")
+    for end in ends:
+        (shots / f"P1-0002-{end}.png").write_bytes(PIXEL)
+    r = runview.load(d)
+    q = r.open_questions[0]
+    q.input = {"element": {"role": "link", "name": "<b>Programs"}}
+    q.evidence_paths = [f"evidence/shots/4d/P1-0002-{end}.png" for end in ends]
+    f = next(f for f in r.findings if f.test_id is TestId("4.D"))
+    f.instances[0].evidence_refs = []
+    v = runview.view(r, d, settings.run_ttl_hours)
+    lists = next(t for g in v.groups for t in g.tests if t.id == "4.D").places
+    [asked] = [x for x in lists if x.first[0].text]
+    want = 'When keyboard focus is on "<b>Programs", can you see that it is?'
+    assert asked.asks[0].question == want
+    assert [p.caption for p in asked.first[0].pictures] == [
+        '1 of 2. Focus is on "<b>Programs"',
+        "2 of 2. For comparison, focus is on the next element",
+    ]
+    # Its name is page text, now in a heading too.
+    assert r"\<b\>Programs" in runmarkdown.markdown(v)
 
 
 def test_a_place_still_to_check_is_not_listed_as_failed(settings, web):
@@ -233,14 +259,14 @@ def test_markdown_says_what_the_page_says(settings, capsys, monkeypatch):
     assert text.index("## Failed (1)") < text.index("## Needs a person (2)")
     assert "| 4.D | Focus visible | Needs a person |" in text
     assert (
-        "1 of 3, screenshot:\n\n  ![1 of 3, screenshot](results-pictures/a-on.png)"
+        "1 of 3. Screenshot:\n\n  ![1 of 3. Screenshot](results-pictures/a-on.png)"
         in text
     )
     assert "Button one shows a faint ring." in text and "Field 9." in text
     # The question comes with the place it is about, in a person's words.
-    asked = text.index("#### What to check: Can you see that this element")
+    asked = text.index("#### When keyboard focus is on this element")
     assert asked < text.index("- **Passes if** something") < text.index("Button one")
-    assert "First question" not in text and "#### What to check: Second" in text
+    assert "First question" not in text and "#### Second" in text
     assert "Why the LLM was unsure: Too dark." in text
     # The result says once that the test is not finished.
     assert "not finished" not in text and "Partly checked" not in text
