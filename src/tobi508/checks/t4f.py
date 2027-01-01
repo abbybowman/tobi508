@@ -122,6 +122,7 @@ OPENED_QUESTION = (
     "letter: it is not in the picture)."
 )
 MAX_LETTERS = 20
+MAX_RELATED = 2  # S9: controls between a button and what it opened
 # 1.13.0 (step 33a): a long page's order list skips from its first BADGE_MAX
 # elements to the ones the signals name.
 GAP_QUESTION = (
@@ -621,6 +622,21 @@ def signals(
     return out + scattered(fwd)
 
 
+def _only_controls(passed: list, trig, first) -> bool:
+    """S9 (1.22.0): at most MAX_RELATED stops come before what opened, each a
+    form field or a button, and what opened is not a menu, a list of options
+    or a dialog (F85: J1 decides those). `first`: the first opened stop."""
+    if first is None or not 0 < len(passed) <= MAX_RELATED:
+        return False
+    if "popup" in (trig.why or []) or trig.dialog or first.modal or first.widget:
+        return False
+    if (first.role or "").startswith(("menuitem", "option")):
+        return False
+    return all(
+        x.control or x.tag == "button" or (x.role or "") == "button" for x in passed
+    )
+
+
 def _letter(i: int) -> str:
     return chr(ord("a") + i)
 
@@ -815,6 +831,23 @@ async def _reveal_shared(ctx: RunContext, st: State4F) -> None:
                 # 1.14.0 (step 33c): a menu or list the arrow keys move into
                 # and Tab leaves, as the WAI-ARIA patterns have it.
                 inst.detail["arrow_keys_move_into_it"] = True
+            elif at is not None and _only_controls(
+                passed, trig, w.onward[at].stop if w.onward else None
+            ):
+                # 1.22.0 (#223): what a button opens comes after one or two
+                # fields or buttons that may belong with it (F33). Judges
+                # split on it, and no source settles it: a person decides
+                # (M10), J1 is not asked.
+                names = [f'"{x.name}"' if x.name else "an unnamed item" for x in passed]
+                inst.detail["before_panel"] = names
+                inst.signals.append(
+                    {
+                        "code": "S9",
+                        "at": " >> ".join([*trig.frame_chain, trig.css_path]),
+                        "words": f"after opening {label}, Tab goes through other "
+                        "controls before it reaches what opened",
+                    }
+                )
             elif never:
                 # 1.16.0 (Abby, 2026-11-23): neither Tab nor the arrow keys
                 # reach it; that is 4.A's finding, not an order.
@@ -1342,8 +1375,9 @@ def apply_answers(st: State4F, report) -> None:
 
 
 def _late_panel(i: Inst4F) -> bool:
-    """S8 (1.22.0): a tab's panel reached only after other items."""
-    return any(s["code"] == "S8" for s in i.signals)
+    """S8, S9 (1.22.0): a tab's panel, or what a button opened, reached only
+    after other items: a person decides."""
+    return any(s["code"] in ("S8", "S9") for s in i.signals)
 
 
 def _j1(i: Inst4F, choice: str) -> bool:
@@ -1498,6 +1532,13 @@ def _sentence(inst: Inst4F, rid: str) -> str:
             )
         ),
         "M10": (
+            f"After opening {inst.label}, Tab goes through other controls "
+            f"({_few(inst.detail.get('before_panel') or [])}) before it reaches "
+            "what opened. Please check whether a keyboard user could still tell "
+            "what the button opened."
+        )
+        if any(s["code"] == "S9" for s in inst.signals)
+        else (
             f"After choosing {inst.label}, Tab goes through other items "
             f"({_few(inst.detail.get('before_panel') or [])}) before it reaches the "
             "tab's panel. Please check whether a keyboard user could still tell that "

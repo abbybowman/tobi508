@@ -65,7 +65,15 @@ EXPECTED: dict[str, dict] = {
         "choice": "does_not_preserve",
         "rows": ["M4"],
     },
+    # 1.22.0 (#223, Abby 2027-01-01): a form field and a button that go with
+    # the trigger come first. Judges split on it, so a person decides.
     "f33-disclosure-tab-skips-content": {
+        "outcome": "NEEDS_REVIEW",
+        "rows": ["M10", "M4"],
+        "says": '("Search", "Go") before it reaches what opened',
+    },
+    # The near miss: a link that has nothing to do with the trigger (J1).
+    "f55-disclosure-content-after-a-link": {
         "outcome": "FAIL",
         "choice": "does_not_preserve",
         "signals": {"S6"},

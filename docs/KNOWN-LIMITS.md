@@ -81,7 +81,6 @@ Each section has two tables:
 | 4.D | FAIL | The OVERVIEW tab looks the same with and without focus; the key passes it ([#208](https://github.com/abbybowman/tobi508/issues/208)) | Round 2's SVS 5340 |
 | 4.F | FAIL | Tab reaches an open menu only after other stops. TOBI fails this on purpose; the key passed it | Round 3's SDE "All" menu |
 | 4.F | PASS | A group of 5 or fewer similar items is reached in a scattered order | None recorded |
-| 4.F | PASS | A button opens links or options that Tab reaches only after one or two controls that seem to belong with them. Judges disagree ([#223](https://github.com/abbybowman/tobi508/issues/223)) | Test page |
 | 4.F | PASS | The order goes wrong after the first 60 stops in a way TOBI's own signals miss | None recorded |
 
 **Left for a person**
@@ -99,6 +98,7 @@ Each section has two tables:
 | 4.D, 4.E | A control in another site's frame drops focus as soon as it gets it | Tab into the frame | None recorded |
 | 4.E | Many dialogs open on focus, and time runs out before each is confirmed | Whether each dialog is unexpected | Round 3's community pages |
 | 4.F | After choosing a tab, Tab goes through links or other controls before it reaches the tab's panel ([#223](https://github.com/abbybowman/tobi508/issues/223)) | Whether a keyboard user could still tell that the panel goes with the tab | Test page |
+| 4.F | What a button opens comes after one or two other fields or buttons in the Tab order ([#223](https://github.com/abbybowman/tobi508/issues/223)) | Whether a keyboard user could still tell what the button opened | Test page |
 | 4.A, 4.C to 4.F, 5.A to 5.D | Some tabs can't be reached with the Tab key or the arrow keys, so TOBI does not open them | Open those tabs with a mouse and check what they show | Test page |
 | 4.F | The judge is unsure whether the order still makes sense, often on long pages and in columns | Tab through the page | Rounds 1 to 3 |
 
