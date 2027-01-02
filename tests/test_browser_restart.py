@@ -9,13 +9,14 @@ import json
 import urllib.error
 
 from tobi508 import apijudge
-from tobi508.checks.t4b import Check4B
+from tobi508.checks.t4a import Check4A
 from tobi508.models import TestId
 from tobi508.pipeline import run_tt_tests
 
 
 async def test_a_dead_browser_is_started_again(settings, server, monkeypatch):
-    original = Check4B.collect
+    # 4.A opens pages of its own after the crash (4.B opens none).
+    original = Check4A.collect
 
     async def crash_then_collect(self, ctx, walk):
         # Kill the replay browser, as 19.A's cancelled load did on Artemis III.
@@ -23,9 +24,9 @@ async def test_a_dead_browser_is_started_again(settings, server, monkeypatch):
         await context.browser.close()
         return await original(self, ctx, walk)
 
-    monkeypatch.setattr(Check4B, "collect", crash_then_collect)
+    monkeypatch.setattr(Check4A, "collect", crash_then_collect)
     out = await run_tt_tests(
-        settings, f"{server.base}/4b/f01-hold-space-to-switch.html", [TestId.T4B]
+        settings, f"{server.base}/4a/f01-click-only-text.html", [TestId.T4A]
     )
     assert not out.report.errors, out.report.errors
     steps = (settings.runs_dir / out.run_id / "steps.jsonl").read_text()

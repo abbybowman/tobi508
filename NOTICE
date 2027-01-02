@@ -7,5 +7,7 @@ This project includes third-party software:
   See third_party/andi/NOTICE and third_party/andi/LICENSE.md.
 - jQuery 3.7.1, Copyright OpenJS Foundation and other contributors, MIT License.
   See third_party/jquery/LICENSE.txt.
+- SCRT 5.2.0, Copyright Department of Homeland Security, MIT License.
+  See third_party/scrt/LICENSE.
 
 Provenance and SHA-256 hashes: third_party/PROVENANCE.json.

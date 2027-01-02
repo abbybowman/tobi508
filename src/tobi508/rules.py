@@ -190,10 +190,13 @@ def read_lock(rules_dir: Path) -> dict[str, tuple[str, str]]:
 if __name__ == "__main__":
     import sys
 
+    from tobi508 import ask
     from tobi508.config import settings
 
     if sys.argv[1:] != ["lock"]:
         sys.exit("usage: python -m tobi508.rules lock")
     rules_dir = Path(settings.rules_dir)
     (rules_dir / LOCK_NAME).write_text(lock_text(rules_dir), "utf-8", newline="\n")
-    print(f"wrote {rules_dir / LOCK_NAME}")
+    asks = ask.lock_text(rules_dir)
+    (rules_dir / ask.LOCK_NAME).write_text(asks, "utf-8", newline="\n")
+    print(f"wrote {rules_dir / LOCK_NAME} and {ask.LOCK_NAME}")

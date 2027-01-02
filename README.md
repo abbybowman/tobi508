@@ -116,17 +116,18 @@ Time limits, per-test budgets, measured timings and running several pages at onc
 
 **[Get started](docs/how-to/get-started.md)** has step-by-step instructions for Windows, macOS, Linux and Docker. You don't need to sign in to run TOBI yourself.
 
-If you have [uv](https://docs.astral.sh/uv/) and Google Chrome, download this repository and run these commands in its folder to connect TOBI to Claude Code:
+**Without an LLM.** If you have [uv](https://docs.astral.sh/uv/) and Google Chrome, download this repository and run these commands in its folder to [test a page](docs/how-to/get-started.md#test-a-page-without-an-llm) and open the results in your browser. Anything TOBI's rules can't decide is left for a person:
 
 ```bash
 cp .env.example .env && uv sync
-claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
+uv run tobi508 test https://www.section508.gov/
+uv run tobi508 results
 ```
 
-You can also [test a page without an LLM](docs/how-to/get-started.md#test-a-page-without-an-llm): anything TOBI's rules can't decide is left for a person. Run the first command above, then:
+**With Claude Code.** After the first command above, connect TOBI to it:
 
 ```bash
-uv run tobi508 test https://www.section508.gov/
+claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
 ```
 
 To use TOBI with Claude Code and Docker, without downloading the repository:
@@ -254,4 +255,4 @@ MIT (see [LICENSE](LICENSE)), from the GSA-TTS [mcp-hackathon-template](https://
 
 - **ANDI 29.2.2**, Copyright Social Security Administration, Apache License 2.0 ([third_party/andi/NOTICE](third_party/andi/NOTICE), [LICENSE.md](third_party/andi/LICENSE.md)). Unmodified copy; use does not imply SSA endorsement.
 - **jQuery 3.7.1**, Copyright OpenJS Foundation and other contributors, MIT ([third_party/jquery/LICENSE.txt](third_party/jquery/LICENSE.txt)).
-- **SCRT 5.2.0**, Copyright Department of Homeland Security, MIT ([third_party/scrt/LICENSE](third_party/scrt/LICENSE)). Its test rows are read as a template; its pages are used in tests, and [demo/prescrt-viewer/](demo/prescrt-viewer/) reuses its stylesheet. Use does not imply DHS endorsement.
+- **SCRT 5.2.0**, Copyright Department of Homeland Security, MIT ([third_party/scrt/LICENSE](third_party/scrt/LICENSE)). Its test rows are read as a template; its pages are used in tests, and [demo/prescrt-viewer/](demo/prescrt-viewer/) and the local results page reuse its stylesheet. Use does not imply DHS endorsement.

@@ -9,6 +9,10 @@ branch that took a number main has since used, and a text changed with no
 bump at all. specs/rules/versions.lock (tests/test_spec_versions.py) is the
 local half of the same guard.
 
+The same goes for the words a person reads for a test's questions
+(src/tobi508/ask.py): specs/rules/asks.lock holds their hash, and changed words
+need a higher spec_version than the base commit's.
+
     uv run python scripts/check_spec_versions.py <base commit>
 """
 
@@ -43,6 +47,31 @@ def version(text: str) -> tuple[int, ...] | None:
     return tuple(int(x) for x in m.groups()) if m else None
 
 
+ASKS_LOCK = "specs/rules/asks.lock"
+
+
+def _asks(text: str) -> dict[str, tuple[tuple[int, ...], str]]:
+    """TT test ID -> (spec_version, hash of its words), from asks.lock."""
+    rows = [x.split() for x in text.splitlines() if x.strip() and x[0] != "#"]
+    return {t: (tuple(map(int, v.split("."))), sha) for t, v, sha in rows}
+
+
+def asks_problems(base: str) -> list[str]:
+    try:
+        old = _asks(git("show", f"{base}:{ASKS_LOCK}"))
+    except subprocess.CalledProcessError:
+        return []  # the base has no lock yet
+    with open(ASKS_LOCK, encoding="utf-8") as f:
+        new = _asks(f.read())
+    return [
+        f"{t}: the words a person reads (src/tobi508/ask.py) changed, but its "
+        "spec_version is not above the base commit's. Take the next free version "
+        "(PATCH for wording) and run `uv run python -m tobi508.rules lock`."
+        for t, (ver, sha) in new.items()
+        if t in old and sha != old[t][1] and ver <= old[t][0]
+    ]
+
+
 def problems(base: str) -> list[str]:
     out: list[str] = []
     changed = git("diff", "--name-only", "--diff-filter=M", base, "HEAD", "--")
@@ -63,7 +92,7 @@ def problems(base: str) -> list[str]:
                 "change, PATCH for wording) and run "
                 "`uv run python -m tobi508.rules lock`."
             )
-    return out
+    return out + asks_problems(base)
 
 
 def main() -> int:

@@ -25,8 +25,9 @@ async def test_a_second_run_of_a_page_is_a_copy_and_answers_stay_apart(
     settings, server
 ):
     url = f"{server.base}/{PAGE}"
-    hits = harness.STATS["hits"]
+    # 4.A's own tests may have run this page in this worker already.
     a = await run_shared(settings, url, [TestId.T4A])
+    hits = harness.STATS["hits"]
     b = await run_shared(settings, url, [TestId.T4A])
     assert harness.STATS["hits"] == hits + 1  # the second did not record the page
     assert a.run_id != b.run_id and a.report.run_id == a.run_id
