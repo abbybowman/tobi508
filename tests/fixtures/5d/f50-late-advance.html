@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>F50 Badge number</title></head><body>
+<h1>Look up a badge</h1>
+<form onsubmit="return false"><label for="badge">Badge number</label> <input id="badge" name="badge">
+<button type="button" id="find">Find</button></form>
+<p><a href="#top">Back to top</a></p>
+<script>
+// A short wait after the last key (300 ms, or ?ms=), then focus moves to the
+// button, if the person has not moved on already.
+const badge = document.getElementById("badge");
+const wait = Number(new URLSearchParams(location.search).get("ms")) || 300;
+let timer;
+badge.addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (document.activeElement === badge) document.getElementById("find").focus();
+  }, wait);
+});
+</script>
+</body></html>

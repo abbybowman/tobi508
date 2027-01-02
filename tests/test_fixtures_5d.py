@@ -267,6 +267,9 @@ EXPECTED: dict[str, dict] = {
     # A poll the page set at load moves focus once the box has a value: not
     # the page's own (a poll can read the field), so today's rows: FAIL.
     "f37-poll-moves-focus": {"outcome": "FAIL", "rows": ["M9"], "answers": NOT_TOLD},
+    # The page reacts a fixed time after typing (#221), so a Tab pressed at once
+    # always comes first and lands where the page was about to put focus.
+    "f50-late-advance": {"outcome": "FAIL", "rows": ["M9"], "answers": NOT_TOLD},
 }
 HELPERS = {"f01-other", "f09-frame", "f20-frame", "f40-panel", "f42-frame", "f43-frame"}
 # Pages a pop-up opens on by itself on a timer (#167): tested only with the
