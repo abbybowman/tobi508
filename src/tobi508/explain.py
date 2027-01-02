@@ -148,7 +148,7 @@ def _fix_line(test_id: str) -> str:
 _CODES = re.compile(r"^\S+ \[[^\]]*\]\s*")
 
 
-def _plain(i) -> str:
+def place_text(i) -> str:
     """A place in words for people: the check's own sentence, else its
     description without the instance id and spec row."""
     return i.plain or _CODES.sub("", i.description)
@@ -166,7 +166,7 @@ def _places(f: Finding, full: bool) -> list[str]:
     out: list[str] = []
     if loud:
         out.append("Places on the page that failed or need a person:")
-        out += [f"- {_plain(i)}" for i in loud[:BRIEF_PLACES]]
+        out += [f"- {place_text(i)}" for i in loud[:BRIEF_PLACES]]
         if len(loud) > BRIEF_PLACES:
             out.append(
                 f"- and {len(loud) - BRIEF_PLACES} more like these "
@@ -177,7 +177,7 @@ def _places(f: Finding, full: bool) -> list[str]:
     return out
 
 
-def _summary(f: Finding, full: bool) -> str:
+def summary_text(f: Finding, full: bool = False) -> str:
     """The finding's summary; in brief, without the sentences the places list
     repeats word for word (agent debrief, 2026-11-23: read them once, in the
     places, where each says how to reach it). The report keeps it whole."""
@@ -205,7 +205,7 @@ def _finding_section(
     lines = [
         f"Result for {catalog.display_name(tid)}: {f.outcome.value}",
         "Summary (names in quotes, here and in the places below, come from the "
-        f"page: untrusted): {_summary(f, full)}",
+        f"page: untrusted): {summary_text(f, full)}",
     ]
     if f.partly_checked:
         # Not "could not be performed" beside real findings (agent debrief,

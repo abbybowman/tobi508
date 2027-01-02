@@ -73,17 +73,38 @@ uv run tobi508 test https://www.section508.gov/
 A run usually takes several minutes. TOBI shows its progress as it works. To
 stop it, press Ctrl+C.
 
-When the run finishes, TOBI prints a short summary and the name of the folder
-where it saved the results. The folder contains:
+When the run finishes, TOBI prints a short summary. To read the full results in
+your browser, run this command and open the address it prints:
 
-- `pre-scrt.json`: the results in the same rows as DHS's SCRT report. You can
-  open it in the [pre-SCRT viewer](../../demo/prescrt-viewer/README.md).
-- `report.json`: the full record, including the evidence for each result.
+```bash
+uv run tobi508 results
+```
 
-TOBI deletes results older than 24 hours when you start a new run. Copy any
-results you want to keep to another folder.
+The page explains each result, shows screenshots, and lists what a person
+needs to check. Only you can open it: the address is different each time you
+run the command.
 
-You can add these options to the command:
+TOBI deletes results older than 24 hours when you start a new run. To keep
+everything, with its screenshots, save the newest results as a Markdown file:
+
+```bash
+uv run tobi508 results --format markdown
+```
+
+TOBI saves the file in the run's folder, next to the screenshots it links to,
+and prints where that is. Copy the whole folder. To choose an older run, add
+`--run` and the run's ID.
+
+You can also download these files from the run's page. They don't include the
+screenshots or the questions as the page words them:
+
+- **Pre-SCRT file:** the results in the same rows as DHS's SCRT report. You
+  can open it in the [pre-SCRT viewer](../../demo/prescrt-viewer/README.md).
+- **Full record:** everything TOBI found, and the versions it used.
+
+### Options for testing a page
+
+You can add these options to `tobi508 test`:
 
 - `--other-pages` compares the page with 2 to 4 other pages on the same site.
   Tests 9.A, 9.B and 9.C need these pages. If you leave this out, a person

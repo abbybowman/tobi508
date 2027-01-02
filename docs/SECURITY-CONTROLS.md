@@ -115,6 +115,22 @@ until the items under "Before a hosted deployment" are done.
   and as a header, with `frame-ancestors 'none'`) blocks every request,
   so it cannot reach `/mcp`, `/live` or anywhere else
   (`tests/test_prescrt_viewer.py`).
+- **The results page** (`tobi508 results`, `resultspage.py`, 2026-12-31)
+  is a read-only app of its own, never a route of the MCP server. It
+  listens on 127.0.0.1 only, refuses a Host header that is not this
+  computer's (DNS rebinding), answers only GET, and does not start with
+  `AUTH=oidc`. Its pages have no script and a Content-Security-Policy that
+  allows none; every value is escaped. Of a run it serves only its PNG, JPEG
+  and GIF pictures, `report.json` and `pre-scrt.json`, confined to the run's
+  folder (`tests/test_resultspage.py`). It has no sign-in, but another
+  user signed in to the same computer cannot open it: every request needs a
+  random key, new at each start, that is in the address the command prints. The first request swaps it for an HttpOnly, SameSite cookie and
+  takes it off the address. This protects one person's own computer; it is
+  not a sign-in for a hosted page.
+  `--format markdown` writes the same content to `results.md` in the run's
+  folder, with page text escaped so that it cannot become a link, a picture,
+  HTML or a GitHub mention. It also writes copies of the run's screenshots,
+  with a border, to `results-pictures/` there; the originals do not change.
 - **No secrets in the repository.** Keys (for example the agent eval's
   model API keys) go in environment variables or `.env`, which git ignores.
 

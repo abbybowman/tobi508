@@ -485,11 +485,11 @@ class Check4B:
     uses_walk = True
     about = (
         "It reads the page for instructions about holding a key or pressing "
-        "keys quickly. If there are none, the test passes. If there are, your "
-        "assistant reads them; when they describe timed key presses, the tool "
-        "presses the key normally and then the timed way to confirm it, and "
-        "your assistant picks another control that may do the same thing "
-        "without timing, and the tool presses it normally to confirm."
+        "keys quickly. If there are none, the test passes. If there are, a "
+        "question asks what they mean; when the answer is timed key presses, the "
+        "tool presses the key normally and then the timed way to confirm it. A "
+        "second question asks whether another control does the same thing "
+        "without timing, and the tool presses that one normally to confirm."
     )
 
     def walk_extras(self) -> list:

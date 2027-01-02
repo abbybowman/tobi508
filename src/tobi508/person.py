@@ -25,6 +25,12 @@ _WORDS = (
     ("(the call can then take", "(the run can then take"),
     ("call again", "run it again"),
 )
+# With no agent there is no assistant to tell.
+_TELL = re.compile(
+    r" ?(?:If you (?:disagree|can see a focus indicator we missed), tell your "
+    r"assistant|Tell your assistant what happened|If the page documents a way out "
+    r"that we missed, tell your assistant the key and it will check it)\."
+)
 _TESTS = re.compile(r'\btests \["([\d.A-Z]+)"\]')
 _OPTIONS = (
     (re.compile(r"\bno_time_limit=true\b"), "--no-time-limit"),
@@ -47,6 +53,7 @@ def for_person(text: str) -> str:
     tools' inputs, safe to print."""
     for old, new in _WORDS:
         text = text.replace(old, new)
+    text = _TELL.sub("", text)
     text = _TESTS.sub(r"--tests \1", text)
     for pattern, new in _OPTIONS:
         text = pattern.sub(new, text)
