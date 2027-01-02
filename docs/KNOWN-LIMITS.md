@@ -147,6 +147,7 @@ Each section has two tables:
 | 9.C | PASS | Links in the pages' own content go to the same address under different names, and are in running text or built differently (a picture on one page, a title on the other) | Test page |
 | 9.C | PASS | A link in the content does the same job on each page ("Next story" / "Keep reading") but goes to another address under another name, and neither the code nor a page number says it is the next page | Test page |
 | 9.C | PASS | A button has the same name and code on both pages but does something else on one of them, which another button there does under another name | None recorded |
+| 9.C | PASS or FAIL | A control's code says that it opens or copies something, but using it does something else or nothing; 9.C reads the code and clicks only to confirm a difference in names | None recorded |
 | 9.C | PASS | The only controls the pages share have the same name but do different things, so the test should not apply | None recorded |
 | 9.C | PASS | A page's whole menu was renamed, so it looks like another part of the site and is left out | None recorded |
 | 9.C | PASS | Pictures that are not controls are named differently from page to page | None recorded |

@@ -293,6 +293,7 @@ NOT_CLICKED = {
 EVAL = {
     "files-menu-renamed": ("u50-files", "u51-files-renamed", "FAIL"),
     "menus-of-different-things": ("u50-files", "u52-projects", "PASS"),
+    "button-on-each-card-renamed": ("v11-each-file", "v12-each-file-b", "FAIL"),
 } | {
     case: (*CASES[case][:2], outcome)
     for outcome, cases in {
