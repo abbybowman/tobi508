@@ -88,6 +88,10 @@ async def test_one_repeated_button_is_one_entry_for_the_judge(settings, server):
     (q,) = report.open_questions
     assert q.question_id.endswith("-J2") and st.clicks == 0
     assert [len(q.input[side]) for side in ("here", "there")] == [1, 1]
+    # ... and that it stands on each card, each for its own file.
+    (here,) = q.input["here"]
+    assert here["copies_on_page"] == 3
+    assert here["other_copies_show"] == ["Deck plan 2 (PDF)", "Deck plan 3 (PDF)"]
 
 
 @pytest.mark.parametrize("case", sorted(FLOW))
