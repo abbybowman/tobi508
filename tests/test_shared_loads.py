@@ -68,7 +68,11 @@ async def test_the_shared_load_reads_what_its_own_load_reads(
 
 @pytest.mark.parametrize(
     "page",
-    ["4a/f01-click-only-text", "4b/f02-hold-with-alternative", "9x/u25-menu-words-on-page"],
+    [
+        "4a/f01-click-only-text",
+        "4b/f02-hold-with-alternative",
+        "9x/u25-menu-words-on-page",
+    ],
 )
 async def test_the_walks_first_load_reads_what_a_load_of_its_own_reads(
     page, opened, settings, server, monkeypatch
@@ -107,3 +111,15 @@ async def test_the_walks_first_load_reads_what_a_load_of_its_own_reads(
     own, more = await states()
     assert shared == own and shared[0]
     assert more == fewer + 1
+
+
+async def test_9c_reads_a_page_that_draws_itself_after_load(settings, server):
+    """On a load of its own the ANDI read did not wait, and found nothing on
+    round 3's applications."""
+    pagecache.clear()
+    here, there = (f"{server.base}/9x/app/{p}.html" for p in ("late-home", "forum"))
+    res = await run_tt_tests(settings, there, [TestId.T9C], other_pages=[here])
+    ev = settings.runs_dir / res.run_id / "evidence" / evidence_name(TestId.T9C)
+    st = t9c.State9C.model_validate_json(ev.read_text())
+    assert [len(p.comps) > 5 for p in st.pages] == [True, True]
+    assert st.matches
