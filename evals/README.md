@@ -179,26 +179,28 @@ certified Trusted Tester results; a development site, one repeat.
 
 9.C now works out what each link and control does before it looks at any name, and asks two questions: J1 (are these names consistent?) and J2 (which of these controls do the same thing?, their names left out). On the container's Chrome 159.0.8154.112, not the pinned 159.0.8154.6. Agent-assisted results, not certified.
 
-**Judge eval** (`prepare OUT 9.C`: 27 cases ask, 2 of them J2; the leak grep finds nothing):
+**Judge eval** (`prepare OUT 9.C`: 30 cases ask, 5 of them J2; the leak grep finds nothing):
 
-- **Fresh agent** (one Sonnet agent, told to open nothing outside the packets): **27 of 27.**
-- **Server judge** (`answer --backend api --repeat 2`, CLI route, `claude-sonnet-5-5`): **26 of 27 both times, no wrong PASS, none left open.** The miss both times is "Download" / "Save files" on cards: unsure, so NEEDS REVIEW where FAIL is expected. An earlier pair of repeats, before two test pages got names that do not give the answer away, gave the same.
+- **Fresh agent** (one Sonnet agent, told to open nothing outside the packets; it read back one saved printout of its own): **30 of 30.**
+- **Server judge** (`answer --backend api --repeat 2`, CLI route, `claude-sonnet-5-5`): **26 and 28 of 30, one wrong PASS in one repeat, none left open.** The other misses are "unsure", so NEEDS REVIEW where FAIL is expected.
+- **The wrong PASS is open.** A button stands on each card of both pages, each for its own PDF, "Downloads" here and "Get the papers" there. J2 often answers none: "deck plans and timetables are different kinds of thing". At first it saw only the first card's file; then the input said how many copies there are and what two others show (wrong PASS in 7 of 8 repeats); then the rubric said that a thing's kind is not its subject (5 of 8). The same pair of pages with videos, added after that, was matched in 8 of 8.
 
-**The three rounds' 29 frozen pages** (9.C alone, server judge on, one at a time, the round's other pages given; the key is Pass on all): **24 PASS, 5 NEEDS REVIEW (nothing matched, A3o), no false FAIL, no question left open** (29 J2 answers, all "none"; no J1 asked). These pages have no known 9.C failure, so they show only that it does not fail good pages; that it finds bad ones rests on the test pages and on the renaming check below.
+**The three rounds' 29 frozen pages** (9.C alone, one at a time, the round's other pages given; the key is Pass on all; server judge on the 11 that ask): **23 PASS, 6 NEEDS REVIEW, no false FAIL, no question left open.** Five match nothing (A3o); on round 2 p03 J2 found pairs it was not sure of (L3). These pages have no known 9.C failure, so they show only that it does not fail good pages; that it finds bad ones rests on the test pages and on the renaming check below.
 
-**Renaming check** (on the matching before it was wired in, which decides the same on all 29 pages): one name changed at a time on a matched component. 1,638 of 1,667 changes were noticed (1.14.1: 1,594). Missed: 28 links in running text and one card against a tag.
+**Renaming check** (on the matching before it was wired in, and before the code was read): one name changed at a time on a matched component. 1,638 of 1,667 changes were noticed (1.14.1: 1,594). Missed: 28 links in running text and one card against a tag.
 
-**Time** (4 CPUs, seconds for 9.C):
+**Time** (4 CPUs, one run at a time, 1.14.1 and 1.15.0 in turn on each page, judge off, 19.A left out; seconds):
 
-| Page | 1.14.1 | 1.15.0 | Clicks | Right after another page of the site |
-| --- | --- | --- | --- | --- |
-| Round 1 p02 | 41 | 83 | 25 | not measured |
-| Round 1 p04 | 41 | 93 | 25 | 24 (10 clicks) |
-| Round 2 p03 | 62 | 160 | 49 | 134 (37 clicks) |
-| Round 2 p06 | 60 | 114 | 24 | not measured |
-| Round 3 p01 | 13 | 26 | 20 | not measured |
+| What | 1.14.1 | 1.15.0 |
+| --- | --- | --- |
+| 9.C alone, mean of 29 pages | 41 | 51 (66 before the code was read) |
+| 9.C alone, slowest page | 71 | 129 (21 clicks) |
+| Clicks, mean | 0 | 4.8 (16.1 before the code was read) |
+| All tests, round 3 p02 (9.C's part) | 203 (5) | 205 (6) |
+| All tests, round 1 p02 (9.C's part) | 324 (19) | 340 (35) |
+| All tests, round 2 p06 (9.C's part) | 739 (32) | 736 (55) |
 
-Over the 29 pages: 66 s on average, 160 s at most. 9.C's budget went from 180 to 320 s for it. **Not verified here:** the time beside the other tests in one run, and live pages.
+**Where the time goes** (the three runs of all tests on 1.15.0, 1,281 s; parallel steps share the clock): opening the recorded page 44% (57 to 104 loads a run), waiting for the page to go quiet after an action 25%, scripts in the page 11%, screenshots 7%, fixed pauses 5%, the rest 8%. By test: 4.A 226 s (175 on round 2 p06), the walk with Tab 197 s, 9.C 96 s. One load of round 2 p06 (74 MB of pictures) takes 3.4 s, and 0.3 s without its pictures. 9.C alone loads each page twice, once for the site read (21 s) and once for ANDI (19 s). **Not verified here:** live pages.
 
 ## Gate 2026-11-30-142: Chrome 153 vs 159 on all three rounds (#142)
 
