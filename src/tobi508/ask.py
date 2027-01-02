@@ -5,18 +5,23 @@ inputs and choices, and its rubric covers every case the evals met. `ask`
 gives a person the same question in plain words, with what makes the place pass
 or fail, and `facts` the text TOBI recorded that the answer depends on.
 
-Each entry says what the test's rules spec does with that answer. Change them
-together. The LLM's own wording stays in report.json and is not used here, so
-nothing in this file can change an answer or an outcome.
+Each entry says what the test's rules spec does with that answer, so it is
+versioned with the spec: specs/rules/asks.lock records each test's words and the
+spec_version they were checked against (`lock_text`). The LLM's own wording
+stays in report.json and is not used here, so nothing in this file can change
+an answer or an outcome.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import Any
 
-from tobi508.models import OpenQuestion
+from tobi508.models import Answer, OpenQuestion
 from tobi508.person import printable
 
 LONGEST = 300  # of a recorded text, in characters
@@ -325,6 +330,20 @@ ASKS = {
             (FAIL, "no text says so, or the text only labels the field."),
         ),
     ),
+    # With J2, which decides first: rows M11 and M12.
+    "5.D-J1-after": Ask(
+        "If the change takes over the page: does the page say that this will happen, "
+        "before people reach the field?",
+        (
+            (
+                NOTE,
+                "skip this when the change only adds something. The place then passes, "
+                "whatever the page says.",
+            ),
+            (PASS, "text before the field says what will happen when it changes."),
+            (FAIL, "no text says so, or the text only labels the field."),
+        ),
+    ),
     "5.D-J2": Ask(
         "Does the change take over the page?",
         (
@@ -507,6 +526,41 @@ def ask(q: OpenQuestion) -> Ask:
     """The question for a person; the LLM's own wording when there is none."""
     found = ASKS.get(_key(q))
     return found or Ask(printable(q.question), ((NOTE, printable(q.rubric)),))
+
+
+def asks(questions: Iterable[OpenQuestion]) -> tuple[Ask, ...]:
+    """What to ask about one place, each question once, in the order a person
+    settles them, whatever order the check asked them in."""
+    found = {_key(q): q for q in questions}
+    first = ["5.D-J2", "5.D-J1"]
+    keys = sorted(found, key=lambda k: (first.index(k) if k in first else 9, k))
+    both = set(first) <= set(found)
+    return tuple(
+        dict.fromkeys(
+            ASKS["5.D-J1-after"] if both and k == "5.D-J1" else ask(found[k])
+            for k in keys
+        )
+    )
+
+
+def named(a: Ask, q: OpenQuestion) -> Ask:
+    """The question with its element's name, when it has one."""
+    name = element(q)
+    text = a.question.replace("this element", name) if name else a.question
+    return replace(a, question=text)
+
+
+def settled_by_another(q: OpenQuestion, answers: dict[str, Answer]) -> set[int]:
+    """Which of the places of `q` (0 for its first) no longer need it: 5.D's J1
+    does not count once J2 says that the change only adds content (row M11)."""
+    if _key(q) != "5.D-J1":
+        return set()
+    done = set()
+    for n, i in enumerate((q.instance, *q.also_instances)):
+        a = answers.get(f"5.D-{i}-J2")
+        if a and a.choice and a.choice.choice == "content_only":
+            done.add(n)
+    return done
 
 
 def element(q: OpenQuestion) -> str:
@@ -706,3 +760,35 @@ def without_open(summary: str) -> str:
     """A test's summary without saying that a question is open, when the
     questions follow it."""
     return _OPEN.sub("", summary)
+
+
+# ── The words' version ───────────────────────────────────────────────────────
+
+LOCK_NAME = "asks.lock"
+LOCK_HEAD = (
+    "# The words a person reads for each test's questions (src/tobi508/ask.py): the\n"
+    "# spec_version they were checked against, and their SHA-256. Changing the words\n"
+    "# takes a new spec_version; a new spec_version means reading the words again.\n"
+    "# Then: uv run python -m tobi508.rules lock (tests/test_spec_versions.py)\n"
+)
+
+
+def words_sha256() -> dict[str, str]:
+    """TT test ID -> the hash of everything ASKS says for that test."""
+    words: dict[str, list[str]] = {}
+    for key in sorted(ASKS):
+        a = ASKS[key]
+        text = [key, a.question, *(x for pair in a.decide for x in pair)]
+        words.setdefault(key.split("-")[0], []).append("\n".join(text))
+    return {
+        t: hashlib.sha256("\n\n".join(w).encode("utf-8")).hexdigest()
+        for t, w in words.items()
+    }
+
+
+def lock_text(rules_dir: Path) -> str:
+    from tobi508.rules import load_specs
+
+    versions = {t.value: s.spec_version for t, s in load_specs(rules_dir).items()}
+    rows = [f"{t} {versions[t]} {sha}\n" for t, sha in sorted(words_sha256().items())]
+    return LOCK_HEAD + "".join(rows)

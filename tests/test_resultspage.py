@@ -3,6 +3,8 @@ says to a person with no agent, and a hostile page's text stays text."""
 
 from __future__ import annotations
 
+import io
+import os
 import re
 import socket
 import threading
@@ -19,6 +21,7 @@ from starlette.testclient import TestClient
 
 from tobi508 import cli, config, resultspage, runmarkdown, runview
 from tobi508.models import (
+    NOT_CERTIFIED_DISCLAIMER,
     Answer,
     ChoiceAnswer,
     Finding,
@@ -34,6 +37,7 @@ from tobi508.models import (
 from tobi508.versions import collect_versions
 
 RUN = "20261231T120000Z-abc123"
+KEY = "the-key"
 EVIL = (
     '"\'><img src=x onerror="window.pwned=1"><script>window.pwned=2</script>'
     '<a href="javascript:window.pwned=3">x</a><style>*{display:none}</style>\u202e'
@@ -143,7 +147,9 @@ def make_run(settings, run_id: str = RUN, text: str = "", **kw) -> Path:
 
 @pytest.fixture
 def web(settings):
-    return TestClient(resultspage.build(settings), base_url="http://127.0.0.1")
+    client = TestClient(resultspage.build(settings, KEY), base_url="http://127.0.0.1")
+    assert client.get(f"/?key={KEY}").status_code == 200  # now it has the cookie
+    return client
 
 
 def test_no_runs_says_how_to_make_one(web):
@@ -169,7 +175,7 @@ def test_lists_every_run_newest_first(settings, web):
 def test_a_run_shows_results_explanations_pictures_and_what_to_check(settings, web):
     make_run(settings)
     text = web.get(f"/runs/{RUN}").text
-    assert "ertified" not in text
+    assert text.count(NOT_CERTIFIED_DISCLAIMER) == 1
     # What failed comes first, then what needs a person.
     heads = ["Failed (1)", "Needs a person (2)", "Passed (1)", "Does not apply (1)"]
     order = [text.index(x) for x in heads]
@@ -255,7 +261,7 @@ def test_markdown_says_what_the_page_says(settings, capsys, monkeypatch):
     make_run(settings)
     (settings.runs_dir / "20261231T140000Z-abc125").mkdir()  # not finished
     text = _markdown(settings, capsys, monkeypatch)
-    assert "ertified" not in text
+    assert text.count(NOT_CERTIFIED_DISCLAIMER) == 1
     assert text.index("## Failed (1)") < text.index("## Needs a person (2)")
     assert "| 4.D | Focus visible | Needs a person |" in text
     assert (
@@ -375,7 +381,7 @@ def served(settings):
     """The page as `tobi508 results` serves it, under uvicorn."""
     sock = socket.create_server((resultspage.HOST, 0))
     server = uvicorn.Server(
-        uvicorn.Config(resultspage.build(settings), log_level="error")
+        uvicorn.Config(resultspage.build(settings, KEY), log_level="error")
     )
     thread = threading.Thread(target=server.run, args=([sock],), daemon=True)
     thread.start()
@@ -398,6 +404,8 @@ async def test_a_hostile_pages_text_cannot_run_script(settings, served, policy):
         page = await context.new_page()
         asked: list[str] = []
         page.on("request", lambda r: asked.append(r.url))
+        await page.goto(f"{served}/?key={KEY}")
+        assert page.url == served + "/"  # the key is off the address
         for path in ("/", f"/runs/{RUN}"):
             await page.goto(served + path)
             for d in await page.query_selector_all("details"):
@@ -429,7 +437,7 @@ def test_the_command_serves_loopback_only(settings, monkeypatch, capsys):
     with pytest.raises(SystemExit) as e:
         cli.main(["results", "--port", "0"])
     assert e.value.code == 0 and seen["at"][0] == "127.0.0.1"
-    assert f"http://127.0.0.1:{seen['at'][1]}/" in capsys.readouterr().out
+    assert f"http://127.0.0.1:{seen['at'][1]}/?key=" in capsys.readouterr().out
 
 
 def test_a_busy_port_or_a_signed_in_server_is_refused(settings, capsys):
@@ -439,3 +447,104 @@ def test_a_busy_port_or_a_signed_in_server_is_refused(settings, capsys):
     settings.auth = "oidc"
     assert resultspage.serve(settings, 0) == 1
     assert "AUTH" in capsys.readouterr().out
+
+
+def test_only_a_browser_with_the_key_is_answered(settings):
+    """Another user signed in to this computer can reach the port (#210)."""
+    make_run(settings)
+    web = TestClient(resultspage.build(settings, KEY), base_url="http://127.0.0.1")
+    for path in ("/", f"/runs/{RUN}", f"/runs/{RUN}/report.json", "/?key=wrong"):
+        r = web.get(path)
+        assert r.status_code == 403 and RUN not in r.text, path
+    r = web.get(f"http://127.0.0.1//evil.example/?key={KEY}", follow_redirects=False)
+    assert r.headers["location"] == "/evil.example/"
+    r = web.get(f"/runs/{RUN}?key={KEY}", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (303, f"/runs/{RUN}")
+    assert "HttpOnly" in r.headers["set-cookie"]
+    assert web.get(f"/runs/{RUN}").status_code == 200
+
+
+def test_the_list_shows_a_page_that_flashes(settings, web):
+    """3.A is NOT TESTED exactly when it finds flashing."""
+    d = make_run(settings)
+    r = runview.load(d)
+    r.findings.append(_finding("3.A", Outcome.NOT_TESTED, summary="It flashes."))
+    (d / "report.json").write_text(r.model_dump_json(), encoding="utf-8")
+    text = web.get("/").text
+    assert "Not tested</th>" in text
+    counts = [int(n) for n in re.findall(r"<td>(\d+)</td>", text)]
+    assert sum(counts) == len(r.findings) and counts[-1] == 1
+
+
+def test_a_run_its_judge_still_answers_says_so(settings, web, monkeypatch, capsys):
+    steps = make_run(settings) / "steps.jsonl"
+    steps.write_text('{"step":"collected"}\n')
+    assert "This run is not finished" in web.get(f"/runs/{RUN}").text
+    monkeypatch.setattr(config, "settings", settings)
+    assert cli.write_markdown(settings, None) == 1  # not taken as the newest
+    assert cli.write_markdown(settings, RUN) == 0
+    md = settings.runs_dir / RUN / "results.md"
+    assert "This run is not finished" in md.read_text("utf-8")
+    steps.write_text('{"step":"run_end"}\n')
+    assert "This run is not finished" not in web.get(f"/runs/{RUN}").text
+
+
+def test_an_agents_unsure_answer_still_leaves_its_question(settings):
+    d = make_run(settings)
+    r = runview.load(d)
+    r.answers[0].answer.answered_by = "client:agent"
+    lists = [
+        p for g in runview.view(r, d, 24).groups for t in g.tests for p in t.places
+    ]
+    [asked] = [p for p in lists if p.asks and "Second" in p.asks[0].question]
+    assert asked.first[0].unsure == ["Too dark."]
+
+
+def test_markdown_says_everything_about_a_place_but_its_pictures():
+    pic = runview.Picture("evidence/shots/a.png", "Screenshot")
+    place = runview.Place('"X" (button)', [pic], [("Text near it", "row 9")], ["Dim."])
+    text = "\n".join(runmarkdown._list(runview.PlaceList("Check", (), [], [place])))
+    assert "Text near it: row 9" in text and "Why the LLM was unsure: Dim." in text
+    assert "Their pictures are on the results page." in text and "![" not in text
+
+
+def test_run_opens_that_runs_page_and_options_that_do_nothing_are_refused(
+    settings, monkeypatch, capsys
+):
+    make_run(settings)
+    monkeypatch.setattr(config, "settings", settings)
+    monkeypatch.setattr(uvicorn.Server, "run", lambda self, sockets: sockets[0].close())
+    for argv, code in (
+        (["--port", "0", "--run", RUN], 0),
+        (["--port", "0", "--run", "nope"], 1),
+        (["--format", "markdown", "--port", "1"], 2),
+    ):
+        with pytest.raises(SystemExit) as e:
+            cli.main(["results", *argv])
+        assert e.value.code == code
+    assert f"/runs/{RUN}?key=" in capsys.readouterr().out
+
+
+async def test_a_visited_skip_link_can_still_be_read(settings, served, tmp_path):
+    make_run(settings)
+    viewer = resultspage.REPO_ROOT / "demo" / "prescrt-viewer" / "viewer.html"
+    async with async_playwright() as pw:
+        for url in (f"{served}/?key={KEY}", viewer.as_uri()):
+            context = await pw.chromium.launch_persistent_context(
+                str(tmp_path / url.split(":")[0]),
+                channel=os.getenv("TEST_BROWSER_CHANNEL", "chromium"),
+            )
+            page = await context.new_page()
+            await page.goto(url)
+            link = page.locator(".skiplink")
+            await link.focus()
+            await page.keyboard.press("Enter")
+            await page.goto("about:blank")
+            await page.goto(url)
+            await link.focus()
+            # getComputedStyle hides a visited link's color: look at the pixels.
+            await page.wait_for_timeout(300)
+            shot = Image.open(io.BytesIO(await link.screenshot())).convert("L")
+            inner = shot.crop((6, 6, shot.width - 6, shot.height - 6))
+            assert inner.getextrema()[0] < 120, url
+            await context.close()

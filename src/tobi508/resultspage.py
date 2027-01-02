@@ -11,6 +11,9 @@ does not have it. How it is kept safe (docs/SECURITY-CONTROLS.md):
 
   * it listens on 127.0.0.1 only, answers only GET, and refuses a Host that
     is not this machine (a web page that points its own name here);
+  * it answers only a browser that opened the address the command printed: the
+    address holds a key, new each time, which becomes a cookie. Another user
+    signed in to the same computer can reach the port but not the results;
   * the pages have no script, and their Content-Security-Policy allows none.
     Every value goes through `h`, which escapes it: names, quotes and
     addresses in a report come from tested pages;
@@ -20,8 +23,10 @@ does not have it. How it is kept safe (docs/SECURITY-CONTROLS.md):
 
 from __future__ import annotations
 
+import hashlib
 import html
 import re
+import secrets
 import socket
 from collections import Counter
 from collections.abc import Iterable
@@ -30,9 +35,10 @@ from urllib.parse import quote, urlsplit
 
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import Request
-from starlette.responses import FileResponse, Response
+from starlette.responses import FileResponse, RedirectResponse, Response
 from starlette.routing import Route
 
 from tobi508.config import REPO_ROOT, Settings
@@ -75,6 +81,7 @@ HEADERS = {
     "Cross-Origin-Resource-Policy": "same-origin",
     "Content-Security-Policy": CSP,
 }
+MARKDOWN = "uv run tobi508 results --format markdown --run "
 DOWNLOADS = ("pre-scrt.json", "report.json")
 FILES = (
     (
@@ -171,6 +178,20 @@ def _not_found() -> Response:
     )
 
 
+def _no_key() -> Response:
+    return _page(
+        "Open the address the command printed",
+        h("h1", "Open the address the command printed"),
+        h(
+            "p",
+            "Only you can open these results. Go to the address that ",
+            h("code", "uv run tobi508 results"),
+            " printed when it started. It is different each time.",
+        ),
+        status=403,
+    )
+
+
 # ── Runs ─────────────────────────────────────────────────────────────────────
 
 
@@ -207,7 +228,7 @@ def _runs_page(s: Settings) -> Response:
         r = load(d)
         link = f"/runs/{d.name}"
         if isinstance(r, str):
-            cells = [h("td", r, colspan=5)]
+            cells = [h("td", r, colspan=len(GROUPS) + 1)]
             rows.append(h("tr", h("th", d.name, scope="row"), cells))
             continue
         n = Counter(f.outcome for f in r.findings)
@@ -216,7 +237,7 @@ def _runs_page(s: Settings) -> Response:
                 "tr",
                 h("th", h("a", address(r), href=link), scope="row"),
                 h("td", when(r.started_at)),
-                [h("td", n[o]) for o, _ in GROUPS[:4]],
+                [h("td", n[o]) for o, _ in GROUPS],
             )
         )
     title = "Tested pages"
@@ -231,7 +252,7 @@ def _runs_page(s: Settings) -> Response:
                 ", then reload this page.",
             ),
         )
-    head = ["Page", "Tested", *(name for _, name in GROUPS[:4])]
+    head = ["Page", "Tested", *(name for _, name in GROUPS)]
     table = _table(head, rows, "Newest first. The numbers count tests.")
     return _page(title, h("h1", title), table, _expiry_note(s))
 
@@ -240,7 +261,7 @@ def _expiry_note(s: Settings) -> Html:
     return h(
         "p",
         f"Runs are working files: a new run deletes those older than "
-        f"{s.run_ttl_hours:g} hours. Open a run and download its files to keep it.",
+        f"{s.run_ttl_hours:g} hours. Open a run to see how to keep it.",
         class_="note",
     )
 
@@ -360,8 +381,21 @@ def _run_page(s: Settings, run_id: str) -> Response:
     return _page(
         title,
         h("h1", "Results for ", h("a", v.link, href=v.link) if v.link else v.address),
+        h("p", v.disclaimer, class_="note"),
         h("dl", facts, class_="fields"),
-        h("h2", "Download to keep"),
+        h("h2", "Keep these results"),
+        h(
+            "p",
+            "To keep everything on this page, with its pictures, write it as Markdown "
+            "and then copy the run's folder:",
+        ),
+        h(
+            "ul",
+            h("li", h("code", MARKDOWN + run_id)),
+            h("li", h("code", run_dir)),
+            class_="plain",
+        ),
+        h("p", "Or download one file, without the pictures or the questions below:"),
         h("ul", files, class_="plain"),
         [
             h("h2", "Problems during the run"),
@@ -424,7 +458,31 @@ def _file(s: Settings, run_id: str, path: str) -> Response:
 # ── The app ──────────────────────────────────────────────────────────────────
 
 
-def build(s: Settings) -> Starlette:
+def _keyed(key: str) -> Middleware:
+    """Answers a request that holds the key, in its address once and then in a
+    cookie. The cookie is named for its key, so two servers on one computer
+    (cookies ignore the port) do not replace each other's."""
+    cookie = "tobi-results-" + hashlib.sha256(key.encode()).hexdigest()[:12]
+
+    def same(given: str | None) -> bool:
+        return secrets.compare_digest((given or "").encode(), key.encode())
+
+    async def check(request: Request, call_next) -> Response:
+        if same(request.query_params.get("key")):
+            # Off the address, so that it is not in the history or a bookmark.
+            # One leading slash: "//host" would be another site.
+            to = quote("/" + request.url.path.lstrip("/"))
+            r = RedirectResponse(to, status_code=303, headers=HEADERS)
+            r.set_cookie(cookie, key, httponly=True, samesite="lax")
+            return r
+        if same(request.cookies.get(cookie)):
+            return await call_next(request)
+        return _no_key()
+
+    return Middleware(BaseHTTPMiddleware, dispatch=check)
+
+
+def build(s: Settings, key: str) -> Starlette:
     # Plain functions: Starlette runs them in a thread, so a large report
     # does not hold up the rest of a page's pictures.
     def listing(request: Request) -> Response:
@@ -452,28 +510,35 @@ def build(s: Settings) -> Starlette:
                 TrustedHostMiddleware,
                 allowed_hosts=[HOST, "localhost"],
                 www_redirect=False,
-            )
+            ),
+            _keyed(key),
         ],
     )
 
 
-def serve(s: Settings, port: int = PORT) -> int:
-    """Serve the page until Ctrl+C. Returns the exit status."""
+def serve(s: Settings, port: int = PORT, run_id: str | None = None) -> int:
+    """Serve the page until Ctrl+C, and print its address, or one run's.
+    Returns the exit status."""
     import uvicorn
 
     if s.auth != "none":
         # A signed-in server's runs belong to the people who made them.
         print("The results page shows every run, so it is not for a server with AUTH.")
         return 1
+    if run_id is not None and run_id not in [d.name for d in runs(s)]:
+        print(f"No run {run_id} here.")
+        return 1
     try:
         sock = socket.create_server((HOST, port))
     except (OSError, OverflowError):
         print(f"Port {port} is in use or not allowed; choose another with --port.")
         return 1
-    address = f"http://{HOST}:{sock.getsockname()[1]}/"
+    key = secrets.token_urlsafe(24)
+    page = f"runs/{run_id}" if run_id else ""
+    address = f"http://{HOST}:{sock.getsockname()[1]}/{page}?key={key}"
     print(f"Results: open {address} in a browser. Ctrl+C stops it.", flush=True)
     server = uvicorn.Server(
-        uvicorn.Config(build(s), log_level="warning", access_log=False)
+        uvicorn.Config(build(s, key), log_level="warning", access_log=False)
     )
     try:
         server.run(sockets=[sock])

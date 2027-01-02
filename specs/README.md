@@ -11,6 +11,7 @@ Write what the rule is and, where it helps a reader, why, with the evidence: a T
 
 - Each spec's `spec_version` is recorded in every report: 0.y.z is a draft that gives no outcome, 1.0.0 is approved and built, then MINOR for a change that can move an outcome and PATCH for wording only (`rules/_template.md`).
 - One version is one text. After any change, take a number `main` has not used and run `uv run python -m tobi508.rules lock` (`rules/versions.lock`; checked by `tests/test_spec_versions.py` locally and by `scripts/check_spec_versions.py` in CI against `main`).
+- The words a person reads for a test's questions (`src/tobi508/ask.py`) belong to its spec's version. Changing them takes a new number (PATCH), and after any new number, read them against the spec before you run the same command: `rules/asks.lock` records the version they were checked against, and the same checks hold it.
 
 ## Outcomes
 

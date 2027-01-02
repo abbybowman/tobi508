@@ -81,24 +81,26 @@ uv run tobi508 results
 ```
 
 The page explains each result, shows screenshots, and lists what a person
-needs to check. Only your computer can open it.
+needs to check. Only you can open it: the address is different each time you
+run the command.
 
-TOBI deletes results older than 24 hours when you start a new run. To keep a
-run, download these files from its page:
-
-- **Pre-SCRT file:** the results in the same rows as DHS's SCRT report. You
-  can open it in the [pre-SCRT viewer](../../demo/prescrt-viewer/README.md).
-- **Full record:** everything TOBI found, and the versions it used.
-
-To save the newest results as a Markdown file instead, run:
+TOBI deletes results older than 24 hours when you start a new run. To keep
+everything, with its screenshots, save the newest results as a Markdown file:
 
 ```bash
 uv run tobi508 results --format markdown
 ```
 
-TOBI saves the file in the run's folder, next to the screenshots it links to.
-To keep both, copy the whole folder. To choose an older run, add `--run` and
-the run's ID.
+TOBI saves the file in the run's folder, next to the screenshots it links to,
+and prints where that is. Copy the whole folder. To choose an older run, add
+`--run` and the run's ID.
+
+You can also download these files from the run's page. They don't include the
+screenshots or the questions as the page words them:
+
+- **Pre-SCRT file:** the results in the same rows as DHS's SCRT report. You
+  can open it in the [pre-SCRT viewer](../../demo/prescrt-viewer/README.md).
+- **Full record:** everything TOBI found, and the versions it used.
 
 ### Options for testing a page
 

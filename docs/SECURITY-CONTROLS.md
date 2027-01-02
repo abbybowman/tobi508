@@ -122,8 +122,11 @@ until the items under "Before a hosted deployment" are done.
   `AUTH=oidc`. Its pages have no script and a Content-Security-Policy that
   allows none; every value is escaped. Of a run it serves only its PNG, JPEG
   and GIF pictures, `report.json` and `pre-scrt.json`, confined to the run's
-  folder (`tests/test_resultspage.py`). It has no sign-in: while it runs,
-  another user signed in to the same computer can open it.
+  folder (`tests/test_resultspage.py`). It has no sign-in, but another
+  user signed in to the same computer cannot open it: every request needs a
+  random key, new at each start, that is in the address the command prints. The first request swaps it for an HttpOnly, SameSite cookie and
+  takes it off the address. This protects one person's own computer; it is
+  not a sign-in for a hosted page.
   `--format markdown` writes the same content to `results.md` in the run's
   folder, with page text escaped so that it cannot become a link, a picture,
   HTML or a GitHub mention. It also writes copies of the run's screenshots,

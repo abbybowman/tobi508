@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -31,13 +31,13 @@ from tobi508.explain import (
 )
 from tobi508.models import (
     REVIEW_HEAD,
+    Answer,
     Finding,
     Instance,
     OpenQuestion,
     Outcome,
     Report,
     TestId,
-    unsure_by_server,
 )
 from tobi508.person import command, for_person, printable
 from tobi508.resources.runs import SCHEME
@@ -72,6 +72,12 @@ CHECK = "What to check"
 _WAITING = re.compile(
     r"^This test is not finished yet: \d+ questions? about it (?:is|are) still open\."
     f"|^{re.escape(REVIEW_HEAD)}"
+)
+# The judge's enlarged copy of a small picture (t4d.judge_copy).
+_ENLARGED = re.compile(r"-x\d+(?=\.png$)")
+UNFINISHED = (
+    "This run is not finished: an LLM is still answering its questions, or it "
+    "stopped before it finished. Some results below may still change."
 )
 _BELOW = " (Each place below says what was found there.)"
 
@@ -129,6 +135,7 @@ class Group:
 
 @dataclass
 class RunView:
+    disclaimer: str
     run_id: str
     address: str
     link: str | None  # the address, when it is a web address
@@ -168,6 +175,16 @@ def load(run_dir: Path) -> Report | str:
         return "Its report cannot be read by this version of TOBI"
 
 
+def finished(run_dir: Path) -> bool:
+    """False while the server's judge still answers: the report is written
+    before it and again after. A run with no step log is taken as finished."""
+    try:
+        steps = (run_dir / "steps.jsonl").read_text("utf-8")
+    except OSError:
+        return True
+    return '"step":"run_end"' in steps
+
+
 def _pictures(run_dir: Path, refs: Iterable[str], name: str = "") -> list[Picture]:
     """The pictures among evidence paths (relative to the run, or run://
     links to this same run), once each, in order. `name` is the element when
@@ -179,6 +196,9 @@ def _pictures(run_dir: Path, refs: Iterable[str], name: str = "") -> list[Pictur
         path = ref.removeprefix(f"{SCHEME}{run_dir.name}/")
         if "://" in path or Path(path).suffix.lower() not in IMAGES:
             continue
+        # A person sees the picture itself, not the judge's enlarged copy.
+        original = _ENLARGED.sub("", path)
+        path = original if (root / original).is_file() else path
         target = (root / path).resolve()
         if target.is_relative_to(root) and target.is_file():
             paths[path] = None
@@ -204,15 +224,37 @@ def _pictures(run_dir: Path, refs: Iterable[str], name: str = "") -> list[Pictur
 
 
 def _waiting(r: Report, f: Finding) -> list[tuple[OpenQuestion, str]]:
-    """What is still to be judged: questions nobody answered, and those the
-    judge LLM was unsure about, with its reasons."""
+    """What is still to be judged: questions nobody answered, and those an LLM
+    (the server's judge or a calling agent) was unsure about, with its reasons."""
     waiting = [(q, "") for q in r.open_questions if q.test_id == f.test_id]
-    unsure = set(unsure_by_server(r))
-    for a in r.answers:
-        if a.question.question_id in unsure and a.question.test_id == f.test_id:
-            chosen = a.answer.choice.reasons if a.answer.choice else ""
-            waiting.append((a.question, chosen or a.answer.rationale))
-    return waiting
+    latest = {a.question.question_id: a for a in r.answers}
+    for a in latest.values():
+        choice = a.answer.choice
+        if choice and choice.choice == "unsure" and a.question.test_id == f.test_id:
+            waiting.append((a.question, choice.reasons or a.answer.rationale))
+    answers = _in_force(r)
+    return [
+        (q, why)
+        for q, why in waiting
+        if len(ask.settled_by_another(q, answers)) <= len(q.also_instances)
+    ]
+
+
+def _in_force(r: Report) -> dict[str, Answer]:
+    return {a.question.question_id: a.answer for a in r.answers}
+
+
+def to_settle(r: Report, f: Finding) -> list[str]:
+    """The test's questions for a person, each once, the first to settle
+    first."""
+    by_place: dict[str, list[OpenQuestion]] = {}
+    for q, _ in _waiting(r, f):
+        for i in (q.instance, *q.also_instances):
+            by_place.setdefault(i, []).append(q)
+    found = (
+        ask.named(a, qs[0]).question for qs in by_place.values() for a in ask.asks(qs)
+    )
+    return list(dict.fromkeys(found))
 
 
 def _about(q: OpenQuestion, i: Instance) -> int | None:
@@ -235,10 +277,16 @@ def _check(
     """What a person has to settle: each place with its question, so that the
     two are read together, and places with the same question under one."""
     asked = _waiting(r, f)
+    answers = _in_force(r)
+    settled = {q.question_id: ask.settled_by_another(q, answers) for q, _ in asked}
     out: dict[tuple[ask.Ask, ...], list[Place]] = {}
     places: dict[str, list[Place]] = {q.question_id: [] for q, _ in asked}
     for i in left:
-        mine = [(q, n) for q, _ in asked if (n := _about(q, i)) is not None]
+        mine = [
+            (q, n)
+            for q, _ in asked
+            if (n := _about(q, i)) is not None and n not in settled[q.question_id]
+        ]
         text = place_text(i)
         p = Place(
             _sentence(ask.without_the_question(text) if mine else text),
@@ -249,7 +297,7 @@ def _check(
             ),
             list(dict.fromkeys(x for q, n in mine for x in ask.facts(q, n))),
         )
-        out.setdefault(tuple(dict.fromkeys(ask.ask(q) for q, _ in mine)), []).append(p)
+        out.setdefault(ask.asks(q for q, _ in mine), []).append(p)
         for q, _ in mine:
             places[q.question_id].append(p)
     for q, why in asked:
@@ -260,10 +308,9 @@ def _check(
         for p in about:
             p.unsure += [printable(why)] if why else []
         # A question about one element can name it.
-        key, name = (ask.ask(q),), ask.element(q)
-        if name and len(about) == 1 and out.get(key) == about:
-            text = key[0].question.replace("this element", name)
-            out[(replace(key[0], question=text),)] = out.pop(key)
+        key = (ask.ask(q),)
+        if ask.element(q) and len(about) == 1 and out.get(key) == about:
+            out[(ask.named(key[0], q),)] = out.pop(key)
     return out
 
 
@@ -325,6 +372,7 @@ def view(r: Report, run_dir: Path, ttl_hours: float) -> RunView:
     browser = f"{r.versions.browser_channel} {r.versions.browser or ''}".strip()
     others = ", ".join(printable(p.url) for p in r.other_pages)
     return RunView(
+        disclaimer=r.disclaimer,
         run_id=run_dir.name,
         address=where,
         link=where if urlsplit(where).scheme in ("http", "https") else None,
@@ -335,7 +383,8 @@ def view(r: Report, run_dir: Path, ttl_hours: float) -> RunView:
             ("Run", run_dir.name),
             ("Kept until", f"{until}; a later run deletes it"),
         ],
-        errors=[for_person(e) for e in r.errors],
+        errors=([] if finished(run_dir) else [UNFINISHED])
+        + [for_person(e) for e in r.errors],
         again=[c for c in (command(c) for c in r.follow_up_calls) if c],
         groups=[
             Group(o, word, tests)

@@ -30,7 +30,7 @@ def test_every_question_a_check_asks_has_words_for_a_person():
     asked = {"-".join(m) for m in _IDS.findall(source)}
     asked |= {"5.F-J0", "5.G-J0"}  # 5.F writes both, as f"{t}-…-J0"
     assert len(asked) > 25
-    assert asked == {k.removesuffix("-buttons") for k in ask.ASKS}
+    assert asked == {re.sub("-(buttons|after)$", "", k) for k in ask.ASKS}
 
 
 @pytest.mark.parametrize("key", ask.ASKS)

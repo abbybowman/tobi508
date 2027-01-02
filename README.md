@@ -116,18 +116,18 @@ Time limits, per-test budgets, measured timings and running several pages at onc
 
 **[Get started](docs/how-to/get-started.md)** has step-by-step instructions for Windows, macOS, Linux and Docker. You don't need to sign in to run TOBI yourself.
 
-If you have [uv](https://docs.astral.sh/uv/) and Google Chrome, download this repository and run these commands in its folder to connect TOBI to Claude Code:
+**Without an LLM.** If you have [uv](https://docs.astral.sh/uv/) and Google Chrome, download this repository and run these commands in its folder to [test a page](docs/how-to/get-started.md#test-a-page-without-an-llm) and open the results in your browser. Anything TOBI's rules can't decide is left for a person:
 
 ```bash
 cp .env.example .env && uv sync
-claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
-```
-
-You can also [test a page without an LLM](docs/how-to/get-started.md#test-a-page-without-an-llm): anything TOBI's rules can't decide is left for a person. Run the first command above, then test the page and open the results in your browser:
-
-```bash
 uv run tobi508 test https://www.section508.gov/
 uv run tobi508 results
+```
+
+**With Claude Code.** After the first command above, connect TOBI to it:
+
+```bash
+claude mcp add tobi508 -- uv --directory /full/path/to/tobi508 run tobi508
 ```
 
 To use TOBI with Claude Code and Docker, without downloading the repository:

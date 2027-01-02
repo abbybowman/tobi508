@@ -53,7 +53,7 @@ def _pictures(pictures: list[Picture], indent: str) -> list[str]:
     return out
 
 
-def _places(places: list[Place]) -> list[str]:
+def _places(places: list[Place], pictures: bool = True) -> list[str]:
     out = []
     for p in places:
         notes = [f"{k}: {esc(x)}" for k, x in p.facts]
@@ -63,8 +63,9 @@ def _places(places: list[Place]) -> list[str]:
         out.append(f"- {text}")
         for n in notes:
             out += ["", f"  {n}"]
-        out += _pictures(p.pictures, "  ")
-        if notes or p.pictures:
+        shown = p.pictures if pictures else []
+        out += _pictures(shown, "  ")
+        if notes or shown:
             out.append("")
     return out
 
@@ -80,9 +81,10 @@ def _list(p: PlaceList) -> list[str]:
         return out
     out += _places(p.first)
     if p.more:
-        # The rest as text: their pictures are on the results page.
-        out += ["", f"**{len(p.more)} more like these:**", ""]
-        out += [f"- {esc(x.text)}" for x in p.more]
+        left_out = any(x.pictures for x in p.more)
+        where = " Their pictures are on the results page." if left_out else ""
+        out += ["", f"**{len(p.more)} more like these:**{where}", ""]
+        out += _places(p.more, pictures=False)
     return out
 
 
@@ -101,6 +103,8 @@ def _test(t: Test, word: str) -> list[str]:
 def markdown(v: RunView) -> str:
     out = [
         f"# Results for {esc(v.address)}",
+        "",
+        esc(v.disclaimer),
         "",
     ]
     out += [f"- **{k}:** {esc(x)}" for k, x in v.facts]

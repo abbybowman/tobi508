@@ -38,6 +38,7 @@ from tobi508.models import (
 )
 from tobi508.person import command, for_person, printable
 from tobi508.resultspage import PORT
+from tobi508.runview import to_settle
 
 WIDTH = 78
 # In the order a person reads them: what to fix, what to check, the rest.
@@ -139,13 +140,13 @@ def _parser() -> argparse.ArgumentParser:
     r.add_argument(
         "--run",
         metavar="ID",
-        help="with --format markdown: which run (default: the newest finished one)",
+        help="which run: open its page, or write its Markdown (default: every run "
+        "on the page; the newest finished one as Markdown)",
     )
     r.add_argument(
         "--port",
         type=int,
-        default=PORT,
-        help="the port to listen on (default: %(default)s)",
+        help=f"the port the page listens on (default: {PORT})",
     )
     return parser
 
@@ -162,10 +163,16 @@ def _wrap(text: str, indent: str = "  ") -> str:
 
 
 def _line(view: FindingView, report: Report) -> str:
-    """A finding's summary in short. The head every unfinished test starts
-    with is dropped (its heading says so): what to check comes after it."""
+    """What a finding says, in short. For a test that needs a person, what to
+    check: its first question, as the results page asks it, or what comes after
+    the head every unfinished test starts with (its heading says that)."""
     if view.outcome is Outcome.NEEDS_REVIEW:
-        whole = next(f.summary for f in report.findings if f.test_id == view.test_id)
+        found = next(f for f in report.findings if f.test_id == view.test_id)
+        if questions := to_settle(report, found):
+            n = len(questions) - 1
+            more = f" And {n} more question{'s' if n > 1 else ''}." if n else ""
+            return for_person(questions[0] + more)
+        whole = found.summary
         rest = whole.removeprefix(REVIEW_HEAD).strip()
         if rest and rest != whole:
             return for_person(first_sentence(rest))
@@ -287,6 +294,8 @@ def write_markdown(s: Settings, run_id: str | None) -> int:
         if run_id is not None and d.name != run_id:
             continue
         r = runview.load(d)
+        if run_id is None and not runview.finished(d):
+            continue  # its judge may still change the results
         if isinstance(r, str):
             if run_id is None:
                 continue
@@ -311,13 +320,20 @@ def main(argv: list[str] | None = None) -> None:
         # A page's text may hold characters this console cannot show.
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
     if args.command == "results":
         from tobi508 import config, resultspage
 
         if args.format == "markdown":
+            if args.port is not None:
+                parser.error("--port is for the page; --format markdown has none")
             raise SystemExit(write_markdown(config.settings, args.run))
-        raise SystemExit(resultspage.serve(config.settings, args.port))
+        raise SystemExit(
+            resultspage.serve(
+                config.settings, PORT if args.port is None else args.port, args.run
+            )
+        )
     raise SystemExit(run_test(args))
 
 

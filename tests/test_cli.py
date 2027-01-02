@@ -169,14 +169,18 @@ def test_page_text_cannot_drive_the_terminal():
     assert for_person(evil) == shown
 
 
+def _report(f: Finding) -> SimpleNamespace:
+    return SimpleNamespace(findings=[f], open_questions=[], answers=[])
+
+
 def test_an_unfinished_test_says_what_to_check_not_only_that_it_is_unfinished():
     tid = TestId("4.D")
     f = Finding.needs_review(tid, "r")
     f.summary = REVIEW_HEAD + ' Check "Go" (link). ' + "More. " * 90
-    line = cli._line(FindingView.of(f), SimpleNamespace(findings=[f]))
+    line = cli._line(FindingView.of(f), _report(f))
     assert line == 'Check "Go" (link).'
     f.summary = REVIEW_HEAD
-    assert cli._line(FindingView.of(f), SimpleNamespace(findings=[f])) == REVIEW_HEAD
+    assert cli._line(FindingView.of(f), _report(f)) == REVIEW_HEAD
 
 
 def test_an_agents_wording_becomes_the_commands():
