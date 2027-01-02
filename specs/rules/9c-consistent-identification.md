@@ -99,6 +99,7 @@ Each match is an *instance*, and so is each pair J2 lists in `same_pairs`.
 | L1 | Unmatched components on both pages that show content, by a read or a click, not the same; J2 not answered | NEEDS REVIEW | Open question |
 | L2 | J2 lists a pair in `same_pairs` | That pair is a match: C0 to C6 | p. 44 Identify Content |
 | L3 | J2 lists a pair in `maybe_pairs`, or answers unsure | NEEDS REVIEW, naming the pair | Spec rule |
+| L3r | J2 has answered, and on each page a control that stands at least three times (`REPEATED_MIN`), each copy showing something else, is in no pair it lists | NEEDS REVIEW, naming them: a control on every card of both pages looks like one component, and J2 may take the cards' subjects for different kinds of thing | CONTRIBUTING.md principle 2 |
 | L4 | J2 answers none | Not an instance | p. 44 Note |
 | U1 | A component whose function is unclear on one page, and on the other page a component of the same role that matched nothing and whose function is unclear too or known only from a read, a click or its form, whatever their names (not a link to another address, which is known to do something else; not one with no name: 5.C) | NEEDS REVIEW, naming them: a person decides whether they do the same thing | CONTRIBUTING.md principle 2 |
 
@@ -173,7 +174,7 @@ Asked once per other page, about components on both pages that show content, by 
 | A button on each card that opens one recipe here, and on each card there that opens another recipe | pairs, in same_pairs |
 | A short notice here, an empty panel there | pairs, in maybe_pairs |
 
-**Use:** L1 to L4.
+**Use:** L1 to L4 (L3r included).
 
 ## 5. Edge cases
 

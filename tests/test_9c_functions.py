@@ -290,46 +290,49 @@ NOT_CLICKED = {
 # For the judge eval (evals/judge_eval.py): the cases that ask, with the
 # outcome a right answer gives. J2's pages first: what the clicks showed is
 # one job under two names, or two jobs.
-EVAL = {
-    "files-menu-renamed": ("u50-files", "u51-files-renamed", "FAIL"),
-    "menus-of-different-things": ("u50-files", "u52-projects", "PASS"),
-    "button-on-each-card-renamed": ("v11-each-file", "v12-each-file-b", "FAIL"),
-    "video-button-on-each-card-renamed": (
-        "v14-each-video",
-        "v15-each-video-b",
-        "FAIL",
-    ),
-    "buttons-on-cards-of-different-things": (
-        "v11-each-file",
-        "v13-each-person",
-        "PASS",
-    ),
-} | {
-    case: (*CASES[case][:2], outcome)
-    for outcome, cases in {
-        "PASS": ["tt-page-4-and-5"],
-        "FAIL": [
-            "next-renamed",
-            "skip-renamed",
-            "cards-renamed",
-            "callout-renamed",
-            "copy-renamed",
-            "reset-renamed",
-            "menu-words-on-page",
-            "off-screen-until-scrolled",
-            "bar-on-scroll-renamed",
-            "icon-menu-renamed",
-            "card-buttons-renamed",
-            "next-in-other-block",
-            "share-this-page-renamed",
-            "styled-link-renamed",
-            "scripted-next-renamed",
-            "scripted-submit-renamed",
-            "scripted-share-renamed",
-        ],
-    }.items()
-    for case in cases
-}
+EVAL = (
+    {
+        "files-menu-renamed": ("u50-files", "u51-files-renamed", "FAIL"),
+        "menus-of-different-things": ("u50-files", "u52-projects", "PASS"),
+        "button-on-each-card-renamed": ("v11-each-file", "v12-each-file-b", "FAIL"),
+        "video-button-on-each-card-renamed": (
+            "v14-each-video",
+            "v15-each-video-b",
+            "FAIL",
+        ),
+        "buttons-on-cards-of-different-things": (
+            "v11-each-file",
+            "v13-each-person",
+            "NEEDS_REVIEW",  # L3r, whatever J2 says
+        ),
+    }
+    | {
+        case: (*CASES[case][:2], outcome)
+        for outcome, cases in {
+            "PASS": ["tt-page-4-and-5"],
+            "FAIL": [
+                "next-renamed",
+                "skip-renamed",
+                "cards-renamed",
+                "callout-renamed",
+                "copy-renamed",
+                "reset-renamed",
+                "menu-words-on-page",
+                "off-screen-until-scrolled",
+                "bar-on-scroll-renamed",
+                "icon-menu-renamed",
+                "card-buttons-renamed",
+                "next-in-other-block",
+                "share-this-page-renamed",
+                "styled-link-renamed",
+                "scripted-next-renamed",
+                "scripted-submit-renamed",
+                "scripted-share-renamed",
+            ],
+        }.items()
+        for case in cases
+    }
+)
 
 
 async def read(settings, server, here, there, tests=("9.C",)):

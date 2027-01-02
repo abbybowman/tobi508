@@ -144,7 +144,7 @@ class Match(BaseModel):
 
 class Ask(BaseModel):
     """Components on both pages that show content, and that matched
-    nothing: J2's two lists (rows L1 to L4)."""
+    nothing: J2's two lists (rows L1 to L4, L3r)."""
 
     id: str  # "p<page>-shown"
     page: int
@@ -554,6 +554,7 @@ J2_RUBRIC = (
 )
 J2_CHOICES = ["pairs", "none", "unsure"]
 APPEARED_MAX = 300  # characters of what appeared, per control (J2)
+REPEATED_MIN = 3  # copies that make a control one on every card (row L3r)
 COPIES_SHOWN = 2  # of a repeated control's other copies, what they show (J2)
 
 
@@ -630,6 +631,30 @@ def _copies(shows: list[str]) -> dict[str, Any]:
     if not others:
         return {}
     return {"copies_on_page": len(shows), "other_copies_show": others[:COPIES_SHOWN]}
+
+
+def _repeated_left(
+    st: State9C, a: Ask, lists: tuple[list[list[Comp]], list[list[Comp]]]
+) -> tuple[list[Comp], list[Comp]] | None:
+    """Row L3r: a control on every card of each page, each copy showing
+    something else, that J2 put in no pair."""
+    if not a.j2 or a.j2["choice"] == "unsure":
+        return None
+    paired = [*a.j2["same_pairs"], *a.j2["maybe_pairs"]]
+    out = []
+    for i, n in enumerate((0, a.page)):
+        p = next(p for p in st.pages if p.n == n)
+        out.append(
+            [
+                c
+                for k, cs in enumerate(lists[i], 1)
+                if len(cs) >= REPEATED_MIN
+                and len({tuple(result(c, p)[1]) for c in cs}) > 1
+                and not any(pair[i] == k for pair in paired)
+                for c in cs
+            ]
+        )
+    return (out[0], out[1]) if out[0] and out[1] else None
 
 
 def _j2_input(st: State9C, a: Ask) -> dict[str, Any]:
@@ -814,8 +839,13 @@ def _decide(st: State9C, evidence_refs: list[str]) -> Finding:
         if p.truncated
     ]
     unread += st.incomplete
+    repeated = {a.id: _repeated_left(st, a, _lists(st, a)) for a in st.asks}
     # L4: J2 found no pair, so its lists have no component both pages have.
-    asks = [a for a in st.asks if (a.j2 or {}).get("choice") != "none"]
+    asks = [
+        a
+        for a in st.asks
+        if (a.j2 or {}).get("choice") != "none" or repeated[a.id] is not None
+    ]
     nothing = not (st.matches or asks or st.unclear)
     if nothing and unread:
         return _finding(
@@ -892,7 +922,13 @@ def _decide(st: State9C, evidence_refs: list[str]) -> Finding:
         for here, there in pairs:
             trace.append(f"{a.id}:{rid}")
             plain = f"A person should check whether {_quoted(here)} here and {_quoted(there)} on other page {a.page} do the same thing; if they do, they need the same name."
-            add(a, rid, Outcome.NEEDS_REVIEW, here, there, plain, "clicked")
+            add(a, rid, Outcome.NEEDS_REVIEW, here, there, plain, "what each shows")
+        if (left := repeated[a.id]) is not None:
+            here, there = left
+            trace.append(f"{a.id}:L3r")
+            plain = f"{_quoted(here)} here and {_quoted(there)} on other page {a.page} each appear several times, like a button on every card. A person should check whether they do the same thing; if they do, they need the same name."
+            unclear.append(plain)
+            add(a, "L3r", Outcome.NEEDS_REVIEW, here, there, plain, "on every card")
     for u in st.unclear:
         here, there = _sides(st, u)
         trace.append(f"{u.id}:U1")

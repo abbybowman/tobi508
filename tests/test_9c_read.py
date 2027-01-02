@@ -5,6 +5,7 @@ that a click would contradict. No judge runs here."""
 
 import pytest
 
+from .harness import run_tests
 from .test_9c_functions import asked, read
 
 # Every control of v10-reads.html: the result its code gives. Any control not
@@ -92,6 +93,40 @@ async def test_one_repeated_button_is_one_entry_for_the_judge(settings, server):
     (here,) = q.input["here"]
     assert here["copies_on_page"] == 3
     assert here["other_copies_show"] == ["Deck plan 2 (PDF)", "Deck plan 3 (PDF)"]
+
+
+@pytest.mark.parametrize(
+    ("here", "there", "answer", "outcome", "row"),
+    [
+        # On three cards of each page: "none" is not enough for a PASS.
+        ("v11-each-file", "v12-each-file-b", {"choice": "none"}, "NEEDS_REVIEW", "L3r"),
+        ("v11-each-file", "v13-each-person", {"choice": "none"}, "NEEDS_REVIEW", "L3r"),
+        # J2 paired them: its answer stands.
+        (
+            "v11-each-file",
+            "v12-each-file-b",
+            {"choice": "pairs", "same_pairs": [[1, 1]]},
+            "FAIL",
+            "C4",
+        ),
+        # Repeated on one page only, or on neither: "none" stands.
+        ("v11-each-file", "u51-files-renamed", {"choice": "none"}, "PASS", "G5"),
+        ("u50-files", "u52-projects", {"choice": "none"}, "PASS", "G5"),
+    ],
+)
+async def test_a_button_on_every_card_is_never_passed_on_none(
+    here, there, answer, outcome, row, settings, server
+):
+    got = await run_tests(
+        settings,
+        f"{server.base}/9x/{here}.html",
+        ["9.C"],
+        {"9.C": {"J2": answer, "J1": {"choice": "inconsistent"}}},
+        other_pages=[f"{server.base}/9x/{there}.html"],
+    )
+    f = got["9.C"]
+    assert f.outcome.value == outcome, f.rows
+    assert row in {r.rpartition(":")[2] for r in f.rows}, f.rows
 
 
 @pytest.mark.parametrize("case", sorted(FLOW))
