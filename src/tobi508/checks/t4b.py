@@ -16,10 +16,11 @@ from pydantic import BaseModel, Field
 
 from tobi508.checks import t4a
 from tobi508.checks.base import RunContext
+from tobi508.count import as_loaded
 from tobi508.engine import Row, first_match
 from tobi508.models import DecidedBy, Finding, OpenQuestion, Outcome, TestId
 from tobi508.observe import Effect, observe
-from tobi508.traverse import open_session, page_text
+from tobi508.traverse import page_text
 from tobi508.walk import KeyboardWalk
 
 MAX_MATCHES = 20
@@ -99,16 +100,13 @@ async def collect(ctx: RunContext, walk: KeyboardWalk) -> State4B:
     if st.stops == 0:
         return st
     found: list[str] = []
-    s = await open_session(ctx.new_page, ctx.quiet_ms)
     try:
-        st.texts = await page_text(s.page)
+        st.texts = [dict(t) for t in (await as_loaded(ctx))["texts"]]
         for part in st.texts:
             found += [x for x in _sentences(part["text"]) if TIMING.search(x)]
         st.text_read = True
     except Exception:
         st.text_read = False
-    finally:
-        await s.close()
     for step in p1.steps:
         title = (step.extras.get(t4a.HOOK) or {}).get("title") or ""
         for x in (step.stop.name or "", title):

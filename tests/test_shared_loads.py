@@ -2,6 +2,8 @@
 reads what a load of its own reads (docs/ARCHITECTURE.md, "One load for what
 only reads")."""
 
+import json
+
 import pytest
 
 from tobi508 import pagecache, pipeline, site
@@ -62,3 +64,46 @@ async def test_the_shared_load_reads_what_its_own_load_reads(
     monkeypatch.setattr(site, "_after", lambda ctx, ref=None: None)
     own = await read(settings, server)
     assert facts(shared) == facts(own) and facts(own)[0]
+
+
+@pytest.mark.parametrize(
+    "page",
+    ["4a/f01-click-only-text", "4b/f02-hold-with-alternative", "9x/u25-menu-words-on-page"],
+)
+async def test_the_walks_first_load_reads_what_a_load_of_its_own_reads(
+    page, opened, settings, server, monkeypatch
+):
+    """4.A, 4.B and 4.C: the page's text, and what the keyboard cannot reach."""
+    from tobi508 import count
+
+    async def states():
+        res = await run_tt_tests(
+            settings,
+            f"{server.base}/{page}.html",
+            [TestId.T4A, TestId.T4B, TestId.T4C],
+        )
+        assert res.errors == [], res.errors
+        ev = settings.runs_dir / res.run_id / "evidence"
+        b, c = (
+            json.loads((ev / evidence_name(t)).read_text())
+            for t in (TestId.T4B, TestId.T4C)
+        )
+        n = len(opened)
+        opened.clear()
+        return (
+            b["texts"],
+            b["matches"],
+            c["texts"],
+            c["keyboard_unreachable"],
+            [f.outcome for f in res.report.findings],
+        ), n
+
+    shared, fewer = await states()
+
+    async def none(_page):
+        return None
+
+    monkeypatch.setattr(count, "read_as_loaded", none)
+    own, more = await states()
+    assert shared == own and shared[0]
+    assert more == fewer + 1

@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 
 from tobi508 import opened, reveal
 from tobi508.checks.base import OUT_OF_TIME_MSG, RunContext, element_name
+from tobi508.count import as_loaded
 from tobi508.engine import PageEvidence, Row, first_match, page_outcome
 from tobi508.models import (
     REVIEW_HEAD,
@@ -863,12 +864,9 @@ async def collect(ctx: RunContext, walk: KeyboardWalk) -> State4C:
         st.incomplete.append(st.late)
     if st.stops == 0:
         return st  # section 1 decides
-    s = await c.session()
-    try:
-        st.texts = await page_text(s.page)
-        st.keyboard_unreachable = s.inventory.keyboard_unreachable
-    finally:
-        await s.close()
+    seen = await as_loaded(ctx)
+    st.texts = [dict(t) for t in seen["texts"]]
+    st.keyboard_unreachable = seen["keyboard_unreachable"]
     if st.keyboard_unreachable:
         st.notes.append(
             f"{st.keyboard_unreachable} element(s) inside an embedded frame cannot be "

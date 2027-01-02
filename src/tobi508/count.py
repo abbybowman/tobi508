@@ -299,10 +299,11 @@ async def played(page: Page) -> tuple[Part, Part] | None:
 
 
 class CountHook:
-    """A walk extra the pipeline adds for P1: takes the inventory once the
-    first load has settled (`Traversal.start` runs `on_start` after the
-    settle rule; C-09), so no extra load is made. A confirming second P1
-    does not count again."""
+    """A walk extra the pipeline adds for P1: takes the inventory, and the
+    page's visible text (`as_loaded`), once the first load has settled
+    (`Traversal.start` runs `on_start` after the settle rule; C-09) and before
+    any key, so no extra load is made. A confirming second P1 does not read
+    again."""
 
     name = "count"
 
@@ -312,9 +313,43 @@ class CountHook:
     async def on_start(self, t: Any) -> None:
         if self.active and "count" not in self.sink:
             self.sink["count"] = await take(t.page, "walk")
+            self.sink["as_loaded"] = await read_as_loaded(t.page)
 
     async def on_step(self, t: Any, step: Any) -> None:
         return None
+
+
+async def read_as_loaded(page: Page) -> dict[str, Any] | None:
+    """What 4.A, 4.B and 4.C read of the page before any key: its visible
+    text, and how many elements the keyboard cannot reach because their frame
+    is out of its reach. Reads only. None when it could not be read."""
+    from tobi508.traverse import dom_inventory, page_text
+
+    try:
+        return {
+            "texts": await page_text(page),
+            "keyboard_unreachable": (await dom_inventory(page)).keyboard_unreachable,
+        }
+    except Exception:
+        return None
+
+
+async def as_loaded(ctx: Any) -> dict[str, Any]:
+    """`read_as_loaded` from the walk's first load, else on a load of its own."""
+    got = ctx.cache.get("as_loaded")
+    if got is None:
+        from tobi508.traverse import open_session, page_text
+
+        s = await open_session(ctx.new_page, ctx.quiet_ms)
+        try:
+            got = {
+                "texts": await page_text(s.page),
+                "keyboard_unreachable": s.inventory.keyboard_unreachable,
+            }
+        finally:
+            await s.close()
+        ctx.cache["as_loaded"] = got
+    return got
 
 
 def walk_extra(sink: dict[str, Any]):
