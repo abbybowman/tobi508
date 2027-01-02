@@ -294,6 +294,11 @@ EVAL = {
     "files-menu-renamed": ("u50-files", "u51-files-renamed", "FAIL"),
     "menus-of-different-things": ("u50-files", "u52-projects", "PASS"),
     "button-on-each-card-renamed": ("v11-each-file", "v12-each-file-b", "FAIL"),
+    "video-button-on-each-card-renamed": (
+        "v14-each-video",
+        "v15-each-video-b",
+        "FAIL",
+    ),
     "buttons-on-cards-of-different-things": (
         "v11-each-file",
         "v13-each-person",
