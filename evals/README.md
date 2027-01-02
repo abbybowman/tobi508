@@ -185,22 +185,28 @@ certified Trusted Tester results; a development site, one repeat.
 - **Server judge** (`answer --backend api --repeat 2`, CLI route, `claude-sonnet-5-5`): **28 and 28 of 30, no wrong PASS, none left open.** Both misses are NEEDS REVIEW where FAIL is expected.
 - **Why row L3r is there.** A button stands on each card of both pages, each for its own PDF, "Downloads" here and "Get the papers" there. J2 often answers none: "deck plans and timetables are different kinds of thing", which was a wrong PASS. Saying how many copies there are and what two others show left it at 7 of 8 repeats, and saying that a thing's kind is not its subject at 5 of 8. L3r gives it to a person: 0 wrong PASS in 8 repeats, in all of which J2 still answered none. The same pair with videos was matched in 8 of 8. On the 29 frozen pages L3r fires on none, even with "none" put in for all 29 J2 answers; with 2 copies in place of 3 it would fire on 4.
 
-**The three rounds' 29 frozen pages** (9.C alone, one at a time, the round's other pages given; the key is Pass on all; server judge on the 11 that ask): **23 PASS, 6 NEEDS REVIEW, no false FAIL, no question left open.** Five match nothing (A3o); on round 2 p03 J2 found pairs it was not sure of (L3). These pages have no known 9.C failure, so they show only that it does not fail good pages; that it finds bad ones rests on the test pages and on the renaming check below.
+**The three rounds' 29 frozen pages** (9.C alone, one at a time, the round's other pages given; the key is Pass on all; server judge on the 11 that ask): **23 PASS, 6 NEEDS REVIEW, no false FAIL, no question left open.** Round 2 p05 matches nothing (A3o); round 3 p07 to p10 have controls whose function is not known (U1); on round 2 p03 J2 found pairs it was not sure of (L3). These pages have no known 9.C failure, so they show only that it does not fail good pages; that it finds bad ones rests on the test pages and on the renaming check below.
 
 **Renaming check** (on the matching before it was wired in, and before the code was read): one name changed at a time on a matched component. 1,638 of 1,667 changes were noticed (1.14.1: 1,594). Missed: 28 links in running text and one card against a tag.
 
-**Time** (4 CPUs, one run at a time, 1.14.1 and 1.15.0 in turn on each page, judge off, 19.A left out; seconds):
+**Time** (4 CPUs, one run at a time, in turn on each page, judge off, 19.A left out; seconds). *Own loads*: 1.15.0 with the ANDI read, and the page text of 4.A, 4.B and 4.C, each on a load of its own, as before; *shared*: as released.
 
-| What | 1.14.1 | 1.15.0 |
-| --- | --- | --- |
-| 9.C alone, mean of 29 pages | 41 | 51 (66 before the code was read) |
-| 9.C alone, slowest page | 71 | 129 (21 clicks) |
-| Clicks, mean | 0 | 4.8 (16.1 before the code was read) |
-| All tests, round 3 p02 (9.C's part) | 203 (5) | 205 (6) |
-| All tests, round 1 p02 (9.C's part) | 324 (19) | 340 (35) |
-| All tests, round 2 p06 (9.C's part) | 739 (32) | 736 (55) |
+| What | 1.14.1 | 1.15.0, own loads | 1.15.0, shared |
+| --- | --- | --- | --- |
+| 9.C alone, mean of 29 pages | 38 | 48 | **38** |
+| 9.C alone, mean without round 3 p07 to p10 | 42 | 54 | **37** |
+| 9.C alone, slowest page | 68 | 113 | 98 (21 clicks) |
+| All tests, round 3 p02 (loads) | | 200 (57) | 189 (44) |
+| All tests, round 1 p02 (loads) | | 333 (67) | 302 (57) |
+| All tests, round 2 p06 (loads) | | 721 (104) | 633 (91) |
 
-**Where the time goes** (the three runs of all tests on 1.15.0, 1,281 s; parallel steps share the clock): opening the recorded page 44% (57 to 104 loads a run), waiting for the page to go quiet after an action 25%, scripts in the page 11%, screenshots 7%, fixed pauses 5%, the rest 8%. By test: 4.A 226 s (175 on round 2 p06), the walk with Tab 197 s, 9.C 96 s. One load of round 2 p06 (74 MB of pictures) takes 3.4 s, and 0.3 s without its pictures. 9.C alone loads each page twice, once for the site read (21 s) and once for ANDI (19 s). **Not verified here:** live pages.
+**The shared loads read the same.**
+
+- *9.C:* 20,339 controls of 29 pages. 25 pages read alike but for 29 controls of one search page that its own load had read before the results were drawn. On round 3 p07 to p10, applications that draw themselves after load, the own load read no control at all (1.14.1 too: A3o, "nothing matched"); the shared load waits for the drawing, as the site read does, and reads 6 to 38. They stay NEEDS REVIEW, for controls whose function is not known (U1), and take longer (13 s before, 25 to 74 now).
+- *The page text:* identical on 25 of 29 pages. On the other 4 the page itself varies (a clock, a feedback box, lists that change): three of them also differ between two loads of their own, the fourth was alike on eight more.
+- *All tests* on the three pages above: every outcome alike.
+
+**Where the time goes** (the three runs of all tests, shared, 1,125 s; parallel steps share the clock): opening the recorded page 39%, waiting for the page to go quiet after an action 28%, scripts in the page 11%, screenshots 8%, fixed pauses 5%, the rest 9%. One load of round 2 p06 (74 MB of pictures) takes 3.4 s, and 0.3 s without its pictures. **Not verified here:** live pages.
 
 ## Gate 2026-11-30-142: Chrome 153 vs 159 on all three rounds (#142)
 
