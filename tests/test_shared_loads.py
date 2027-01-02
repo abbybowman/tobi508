@@ -1,0 +1,64 @@
+"""Reads that only look at a page share one load of it, and the shared load
+reads what a load of its own reads (docs/ARCHITECTURE.md, "One load for what
+only reads")."""
+
+import pytest
+
+from tobi508 import pagecache, pipeline, site
+from tobi508.checks import t9c
+from tobi508.models import TestId
+from tobi508.pipeline import evidence_name, run_tt_tests
+
+
+@pytest.fixture
+def opened(monkeypatch):
+    """The address of every page load of a recording, in order."""
+    got: list[str] = []
+    real = pipeline._opener
+
+    def counting(get_browser, settings, har, final_url, *a, **k):
+        new_page = real(get_browser, settings, har, final_url, *a, **k)
+
+        async def one():
+            got.append(final_url.rpartition("/")[2])
+            return await new_page()
+
+        return one
+
+    monkeypatch.setattr(pipeline, "_opener", counting)
+    return got
+
+
+async def read(settings, server):
+    """9.C's state, from a run of its own (harness.run_shared keeps runs)."""
+    pagecache.clear()
+    here, there = (
+        f"{server.base}/9x/{p}.html" for p in ("u25-menu-words-on-page", "u26-menu")
+    )
+    res = await run_tt_tests(settings, here, [TestId.T9C], other_pages=[there])
+    assert res.errors == [], res.errors
+    ev = settings.runs_dir / res.run_id / "evidence" / evidence_name(TestId.T9C)
+    return t9c.State9C.model_validate_json(ev.read_text())
+
+
+async def test_9c_reads_each_page_on_the_site_reads_load(opened, settings, server):
+    """9.C alone: one load of each page, one for each click, and the one a run
+    without the Tab walk counts the page on (pipeline._own_count)."""
+    st = await read(settings, server)
+    assert all(p.ran for p in st.pages) and st.clicks
+    assert len(opened) == len(st.pages) + st.clicks + 1, opened
+
+
+async def test_the_shared_load_reads_what_its_own_load_reads(
+    settings, server, monkeypatch
+):
+    def facts(st):
+        return [
+            [(c.css, c.role, c.href, c.andi_name, c.andi_desc, c.read) for c in p.comps]
+            for p in st.pages
+        ]
+
+    shared = await read(settings, server)
+    monkeypatch.setattr(site, "_after", lambda ctx, ref=None: None)
+    own = await read(settings, server)
+    assert facts(shared) == facts(own) and facts(own)[0]

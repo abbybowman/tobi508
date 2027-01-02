@@ -177,26 +177,48 @@ class State9C(BaseModel):
     read: dict[str, dict[str, int]] = Field(default_factory=dict)
 
 
-async def _cached_andi(p, third_party) -> AndiPage:
-    """An other page's ANDI read, from pagecache when this recording was read
-    in an earlier call of this server session."""
-    sha = getattr(p, "har_sha", None)
-    hit = pagecache.read("andi", sha)
-    if hit is not None:
-        return hit.model_copy(update={"n": p.n}, deep=True)
-    got = await andi_page(p.n, p.new_page, third_party)
-    if got.ran:
-        pagecache.keep_read("andi", sha, got.model_copy(deep=True))
-    return got
+def andi_after(ctx: RunContext, ref: Any = None) -> Any:
+    """The ANDI read of the tested page, or of other page `ref`, for the site
+    read to make on its own load once it is done with it. None when
+    pagecache has it from an earlier call of this server session."""
+    if ref is not None and pagecache.read("andi", ref.har_sha) is not None:
+        return None
+
+    async def after(context, page) -> None:
+        n = ref.n if ref is not None else 0
+        got = await read_andi(n, context, page, ctx.third_party)
+        ctx.cache.setdefault("andi", {})[n] = got
+        if ref is not None and got.ran:
+            pagecache.keep_read("andi", ref.har_sha, got.model_copy(deep=True))
+
+    return after
 
 
-async def andi_page(n: int, new_page, third_party) -> AndiPage:
+async def _andi(ctx: RunContext, ref: Any = None) -> AndiPage:
+    """A page's ANDI read: the site read's, pagecache's, or, when neither has
+    it (pagecache had the site read alone), on a load of its own."""
+    n = ref.n if ref is not None else 0
+    got = ctx.cache.setdefault("andi", {})
+    if n not in got and ref is not None:
+        hit = pagecache.read("andi", ref.har_sha)
+        if hit is not None:
+            got[n] = hit.model_copy(update={"n": n}, deep=True)
+    if n not in got:
+        try:
+            context, page = await (ref or ctx).new_page()
+        except Exception as exc:
+            return AndiPage(n=n, error=type(exc).__name__)
+        try:
+            await andi_after(ctx, ref)(context, page)
+        finally:
+            await context.close()
+    return got[n]
+
+
+async def read_andi(n: int, context, page, third_party) -> AndiPage:
+    """Every component of an open page, what its code says it does, and its
+    name and description by ANDI, which changes the page."""
     out = AndiPage(n=n)
-    try:
-        context, page = await new_page()
-    except Exception as exc:
-        out.error = type(exc).__name__
-        return out
     try:
         await page.wait_for_load_state("load")
         got = await page.evaluate(MARK_JS, UNIT_CAP)
@@ -250,21 +272,15 @@ async def andi_page(n: int, new_page, third_party) -> AndiPage:
                 c.andi_desc = r.get("desc") or ""
     except Exception as exc:
         out.error = f"ANDI could not run ({type(exc).__name__})"
-    finally:
-        await context.close()
     return out
 
 
 async def collect(ctx: RunContext, walk: KeyboardWalk | None) -> State9C:
     if not ctx.pages:
         return State9C(no_pages=True)
-    pages = await asyncio.gather(
-        andi_page(0, ctx.new_page, ctx.third_party),
-        *(_cached_andi(p, ctx.third_party) for p in ctx.pages),
-    )
-    pages = list(pages)
     # Another part of the site is left out (#138 draft G).
     site = (await site_read(ctx)).same_part()
+    pages = list(await asyncio.gather(_andi(ctx), *(_andi(ctx, p) for p in ctx.pages)))
     # Step 26 (#134): an other page ANDI or the site read could not read, or
     # that is the tested page again, is left out; the rest are compared. The
     # tested page unread, or no other page left, is row A2.

@@ -458,9 +458,15 @@ def page_label(p: PageRead) -> str:
 
 
 async def read_page(
-    n: int, url: str, new_page: NewPage, results: bool = False
+    n: int,
+    url: str,
+    new_page: NewPage,
+    results: bool = False,
+    after: Any = None,
 ) -> PageRead:
     """One fresh load of a page's HAR and one DOM read (no key pressed).
+    `after(context, page)`: what else reads this load, once all of this is
+    taken from it (it may change the page).
     `results`: a site search's results page, read after its scripts have
     fetched what they fetch, with a larger cap."""
     try:
@@ -484,6 +490,8 @@ async def read_page(
             count = await inventory.take(page, "site read")
         except Exception as exc:
             count = Count(where="site read", error=type(exc).__name__)
+        if after is not None:
+            await after(context, page)
         return PageRead(
             count=count,
             n=n,
@@ -503,7 +511,7 @@ async def read_page(
         await context.close()
 
 
-async def _cached_read(p: Any) -> PageRead:
+async def _cached_read(p: Any, after: Any = None) -> PageRead:
     """An other page's read, from pagecache when this recording was read in
     an earlier call of this server session."""
     from tobi508 import pagecache
@@ -511,7 +519,7 @@ async def _cached_read(p: Any) -> PageRead:
     hit = pagecache.read("site", getattr(p, "har_sha", None))
     if hit is not None:
         return hit.model_copy(update={"n": p.n})
-    got = await read_page(p.n, p.final_url, p.new_page)
+    got = await read_page(p.n, p.final_url, p.new_page, after=after)
     if got.drew_late and not got.error:
         got = await _read_again(p, got)
     pagecache.keep_read("site", getattr(p, "har_sha", None), got)
@@ -582,12 +590,22 @@ def near_copy(main: PageRead, other: PageRead) -> bool:
     return text_share(main, other) >= NEAR_COPY
 
 
+def _after(ctx: Any, ref: Any = None) -> Any:
+    """9.C's ANDI read, when this run has 9.C, on the site read's load of the
+    tested page or of `ref`: opening a page is most of what either costs."""
+    if "9.C" not in ctx.selected:
+        return None
+    from tobi508.checks.t9c import andi_after
+
+    return andi_after(ctx, ref)
+
+
 async def site_read(ctx: Any) -> SiteRead:
     """The tested page and every other page, read once per run (cached)."""
     if "site" not in ctx.cache:
         reads = await asyncio.gather(
-            read_page(0, "", ctx.new_page),
-            *(_cached_read(p) for p in ctx.pages),
+            read_page(0, "", ctx.new_page, after=_after(ctx)),
+            *(_cached_read(p, _after(ctx, p)) for p in ctx.pages),
         )
         pages = list(reads)
         # A copy: the read may be the one pagecache keeps for other runs.
