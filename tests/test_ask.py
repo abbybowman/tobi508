@@ -144,7 +144,7 @@ def test_no_sentence_tells_a_person_without_an_agent_to_tell_it():
 def test_9c_j2_shows_what_each_control_did():
     """Every 9.C question has words for a person; J2's say what appeared."""
     q = _question(
-        "9.C-p1-shown-J2",
+        "9.C-J2",
         input={
             "here": [{"n": 1, "role": "button", "appeared": "Soup recipe"}],
             "there": [{"n": 1, "role": "button", "appeared": "Cake recipe"}],
